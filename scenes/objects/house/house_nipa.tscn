@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://1hwprusqp3r6"]
+
+[ext_resource type="Script" uid="uid://musg2dsi6ns4" path="res://scenes/objects/house/house.gd" id="1_house_script"]
+[ext_resource type="Texture2D" uid="uid://c3khta73gplxc" path="res://assets/sprites/objects/buildings/house2.png" id="2_sqw6m"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_w1d0y"]
+radius = 114.21289
+height = 324.11273
+
+[node name="House" type="StaticBody2D" unique_id=1836429152]
+y_sort_enabled = true
+script = ExtResource("1_house_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1972101460]
+position = Vector2(1, -306)
+texture = ExtResource("2_sqw6m")
+offset = Vector2(0, -111)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=518042811]
+z_index = 1
+position = Vector2(-6.999995, -341)
+rotation = -1.0279989
+scale = Vector2(0.9999998, 0.9999998)
+shape = SubResource("CapsuleShape2D_w1d0y")

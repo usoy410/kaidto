@@ -1,0 +1,13 @@
+class_name TreeLarge
+extends StaticBody2D
+
+## Modular Tree prop for barrio environments.
+## Features trunk-only collision and accurate Y-sort ground alignment,
+## allowing characters to pass behind the foliage canopy while blocking the trunk base.
+
+@export_group("Visuals")
+## Reference to the Sprite2D displaying the tree texture.
+@onready var sprite: Sprite2D = $Sprite2D
+
+## Reference to the trunk collision shape.
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D

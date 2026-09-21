@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://c0eq7powq5mpa"]
+
+[ext_resource type="Script" uid="uid://ce66wrcjj85ek" path="res://scenes/objects/trees/tree_large.gd" id="1_tree_script"]
+[ext_resource type="Texture2D" uid="uid://bejdw6thblw48" path="res://assets/sprites/environment/tilesets/props_tilesets.png" id="2_8o1cm"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_trunk"]
+radius = 25.000006
+height = 90.00001
+
+[node name="TreeLarge" type="StaticBody2D" unique_id=928394703]
+y_sort_enabled = true
+script = ExtResource("1_tree_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1202487641]
+position = Vector2(9, -31)
+texture = ExtResource("2_8o1cm")
+offset = Vector2(0, -125)
+region_enabled = true
+region_rect = Rect2(35.573486, 53.46338, 272, 384)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=605921087]
+position = Vector2(5, -25)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_trunk")

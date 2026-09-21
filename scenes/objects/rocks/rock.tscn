@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://k5pjip63okmh"]
+
+[ext_resource type="Script" uid="uid://ckyorkygnoy87" path="res://scenes/objects/rocks/rock.gd" id="1_rock_script"]
+[ext_resource type="Texture2D" uid="uid://b4slm7gty2ndu" path="res://assets/sprites/environment/tilesets/tilesets1.png" id="2_tileset"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_rock"]
+radius = 19.000004
+height = 68.91559
+
+[node name="Rock" type="StaticBody2D" unique_id=37682850]
+y_sort_enabled = true
+script = ExtResource("1_rock_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=20271193]
+position = Vector2(10.5, -32)
+texture = ExtResource("2_tileset")
+region_enabled = true
+region_rect = Rect2(672, 496, 96, 96)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1994722261]
+position = Vector2(10, -21.000002)
+rotation = 1.2479104
+shape = SubResource("CapsuleShape2D_rock")

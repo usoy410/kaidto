@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://tol54l34ioh3"]
+
+[ext_resource type="Script" uid="uid://ce66wrcjj85ek" path="res://scenes/objects/trees/tree_large.gd" id="1_oyln6"]
+[ext_resource type="Texture2D" uid="uid://bejdw6thblw48" path="res://assets/sprites/environment/tilesets/props_tilesets.png" id="2_oyln6"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_trunk"]
+radius = 22.992752
+height = 52.955032
+
+[node name="CoconutTree" type="StaticBody2D" unique_id=928394703]
+y_sort_enabled = true
+script = ExtResource("1_oyln6")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1202487641]
+position = Vector2(32, -19)
+texture = ExtResource("2_oyln6")
+offset = Vector2(9, -166)
+region_enabled = true
+region_rect = Rect2(682.4791, 32.31796, 297.10168, 399.68204)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=605921087]
+position = Vector2(6.999999, -25.999996)
+rotation = 0.2617994
+shape = SubResource("CapsuleShape2D_trunk")

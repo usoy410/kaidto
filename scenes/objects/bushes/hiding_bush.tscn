@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bblg4802s7gqk"]
+
+[ext_resource type="Script" uid="uid://bkodjddd5tvov" path="res://scenes/objects/bushes/hiding_bush.gd" id="1_bush_script"]
+[ext_resource type="Texture2D" uid="uid://b4slm7gty2ndu" path="res://assets/sprites/environment/tilesets/tilesets1.png" id="2_tileset"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hiding_zone"]
+radius = 32.0
+height = 136.0
+
+[node name="HidingBush" type="Area2D" unique_id=501675742]
+y_sort_enabled = true
+script = ExtResource("1_bush_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=387042993]
+position = Vector2(-2, 3)
+texture = ExtResource("2_tileset")
+offset = Vector2(0, -63)
+region_enabled = true
+region_rect = Rect2(1296, 464, 208, 144)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1205425284]
+position = Vector2(4, -34)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_hiding_zone")
