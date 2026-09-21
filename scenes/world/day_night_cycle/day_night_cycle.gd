@@ -26,6 +26,12 @@ signal curfew_started()
 ## Emitted at 5:00 AM when morning curfew is lifted.
 signal curfew_ended()
 
+## Emitted when nocturnal hours / darkness begins (18:00 / curfew).
+signal night_started()
+
+## Emitted when morning hours / daylight begins (06:00 / dawn).
+signal morning_started()
+
 ## Periods of the day reflecting traditional rural Philippine barrio life.
 enum TimePeriod {
 	DAWN,           ## 05:00 - 06:59 (Bukang-liwayway)
@@ -99,12 +105,17 @@ var current_period: TimePeriod = TimePeriod.AFTERNOON
 ## Whether curfew is currently in effect.
 var is_curfew_active: bool = false
 
+## Tracks nocturnal state to detect and emit night/morning transitions.
+var _was_night: bool = false
+
 func _ready() -> void:
+	add_to_group("day_night_cycle")
 	current_hour = initial_hour
 	current_day = initial_day
 	_update_lighting()
 	_check_period(true)
 	_check_curfew(true)
+	_check_day_night_transition(true)
 
 func _process(delta: float) -> void:
 	if is_paused:
@@ -122,6 +133,7 @@ func _process(delta: float) -> void:
 	_update_signals()
 	_check_period(false)
 	_check_curfew(false)
+	_check_day_night_transition(false)
 
 ## Calculates and applies the ambient CanvasModulate color for the current time.
 func _update_lighting() -> void:
@@ -250,6 +262,24 @@ func get_weekday_tagalog(day_num: int) -> String:
 	var days: Array[String] = ["Lunes", "Martes", "Miyerkules", "Huwebes", "Biyernes", "Sabado", "Linggo"]
 	return days[(day_num - 1) % 7]
 
+## Returns whether the current hour is considered night / nocturnal curfew darkness (18:00 to 06:00).
+func is_night() -> bool:
+	return current_hour >= curfew_hour or current_hour < 6.0
+
+## Returns whether the current hour is considered daytime / morning hours (06:00 to 18:00).
+func is_day() -> bool:
+	return not is_night()
+
+## Checks nocturnal state transitions and emits night_started / morning_started.
+func _check_day_night_transition(force: bool = false) -> void:
+	var now_night := is_night()
+	if now_night != _was_night or force:
+		_was_night = now_night
+		if now_night:
+			night_started.emit()
+		else:
+			morning_started.emit()
+
 ## Jumps directly to a specified hour (useful for testing or event triggers).
 func set_time(hour: float) -> void:
 	current_hour = fmod(hour, 24.0)
@@ -257,3 +287,4 @@ func set_time(hour: float) -> void:
 	_update_signals()
 	_check_period(true)
 	_check_curfew(true)
+	_check_day_night_transition(true)

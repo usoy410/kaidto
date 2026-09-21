@@ -11,6 +11,9 @@ signal flashlight_equipped_changed(is_equipped: bool)
 ## Emitted when the flashlight beam is toggled on or off.
 signal flashlight_toggled(is_on: bool)
 
+## Emitted when running mode is toggled on or off via Shift or sprint action.
+signal running_mode_toggled(is_running: bool)
+
 @export_group("Lighting References")
 ## Directional flashlight PointLight2D cone node.
 @onready var flashlight: PointLight2D = $flashlight
@@ -21,11 +24,28 @@ signal flashlight_toggled(is_on: bool)
 ## Dedicated subtle PointLight2D that illuminates the player figure in pitch dark environments.
 @onready var player_glow: PointLight2D = $PlayerGlow
 
+@export_group("Day & Night Integration")
+## Reference to the active DayNightCycle in the scene. Auto-detected if null.
+@export var day_night_cycle: DayNightCycle
+
+## If true, automatically hides circle light during morning/daytime and shows it at night.
+@export var auto_circle_light: bool = true
+
+## Base energy intensity for the ground circle light when illuminated at night.
+@export var circle_light_energy: float = 0.8:
+	set(value):
+		circle_light_energy = value
+		if circle_light != null and circle_light.enabled:
+			circle_light.energy = circle_light_energy
+
 @export_group("Lighting Settings")
 ## Whether the ambient circle light around the player is active.
-@export var circle_light_enabled: bool = true:
+## When auto_circle_light is true, this is automatically managed by the day/night cycle.
+@export var circle_light_enabled: bool = false:
 	set(value):
 		circle_light_enabled = value
+		if circle_light == null and has_node("PointLight2D"):
+			circle_light = $PointLight2D
 		if circle_light != null:
 			circle_light.enabled = circle_light_enabled
 
@@ -44,8 +64,8 @@ signal flashlight_toggled(is_on: bool)
 		_update_flashlight_visibility()
 		flashlight_equipped_changed.emit(flashlight_equipped)
 
-## Whether the flashlight beam is turned on.
-@export var flashlight_on: bool = true:
+## Whether the flashlight beam is turned on. Toggleable with the F key.
+@export var flashlight_on: bool = false:
 	set(value):
 		flashlight_on = value
 		_update_flashlight_visibility()
@@ -57,6 +77,22 @@ signal flashlight_toggled(is_on: bool)
 		flashlight_color = value
 		if flashlight != null:
 			flashlight.color = flashlight_color
+
+## Whether the flashlight casts dynamic 2D shadows behind solid obstacles (trees, rocks, houses).
+## Enables dynamic stealth gameplay in Taguan where hiders can conceal themselves in cast shadows.
+@export var flashlight_shadow_enabled: bool = true:
+	set(value):
+		flashlight_shadow_enabled = value
+		if flashlight != null:
+			flashlight.shadow_enabled = flashlight_shadow_enabled
+
+## Soft shadow blur amount for the flashlight (PCF5 filter).
+## Softens shadow edges for realistic nighttime penumbra without harsh pixel aliasing.
+@export var flashlight_shadow_smooth: float = 2.0:
+	set(value):
+		flashlight_shadow_smooth = value
+		if flashlight != null:
+			flashlight.shadow_filter_smooth = flashlight_shadow_smooth
 
 ## Whether the subtle figure glow on the player is active, keeping the player visible in 100% dark CanvasModulate.
 @export var player_glow_enabled: bool = true:
@@ -88,8 +124,12 @@ signal flashlight_toggled(is_on: bool)
 ## Pivot origin relative to player root for flashlight beam rotation (torso / hand height).
 @export var flashlight_pivot: Vector2 = Vector2(0, -14)
 
-## Local offset of the flashlight node when facing East (0 radians).
-@export var flashlight_east_offset: Vector2 = Vector2(146, 9)
+## Distance in pixels from the pivot origin to the flashlight bulb in the player's hands.
+@export var flashlight_hand_distance: float = 12.0
+
+## Texture offset that aligns the tip of the flashlight beam cone to the light source origin.
+## Calibrated for assets/sprites/characters/player/flashlight.png (tip at x=80, y=126.5, center at 218.5, 135.5).
+@export var flashlight_beam_offset: Vector2 = Vector2(138.5, 9.0)
 
 ## Current angle in radians of the flashlight beam.
 var _current_flashlight_angle: float = 0.0
@@ -120,8 +160,15 @@ enum FacingDirection {
 ## Prevents abrupt jarring stops while remaining responsive.
 @export var friction: float = 1200.0
 
-## Optional sprint speed when holding the sprint key (Shift) or gamepad sprint button.
+## Running speed in pixels per second when running mode is toggled on.
 @export var sprint_speed: float = 200.0
+
+## Whether running mode is currently toggled on. Toggleable via Shift key or sprint action.
+@export var is_running: bool = false:
+	set(value):
+		if is_running != value:
+			is_running = value
+			running_mode_toggled.emit(is_running)
 
 ## When enabled, snaps analog stick movement vector to the nearest of 8 discrete directions.
 @export var snap_to_8_directions: bool = false
@@ -163,33 +210,63 @@ func _ready() -> void:
 	_ensure_input_fallbacks()
 	# Initialize ground circle light around player's feet
 	if circle_light != null:
-		circle_light.enabled = circle_light_enabled
 		circle_light.color = circle_light_color
 		circle_light.show_behind_parent = true
 		circle_light.z_index = -1
+		circle_light.energy = circle_light_energy if circle_light_enabled else 0.0
+		circle_light.enabled = circle_light_enabled
 	# Initialize player figure glow so player remains visible in 100% dark CanvasModulate
 	if player_glow != null:
 		player_glow.enabled = player_glow_enabled
 		player_glow.energy = player_glow_energy
 		player_glow.color = player_glow_color
-	# Initialize flashlight beam orientation, color, and power state
+	# Initialize flashlight beam orientation, color, power state, and dynamic shadows
 	if flashlight != null:
 		flashlight.color = flashlight_color
 		flashlight.show_behind_parent = true
 		flashlight.z_index = -1
+		flashlight.offset = flashlight_beam_offset
+		flashlight.shadow_enabled = flashlight_shadow_enabled
+		flashlight.shadow_filter = PointLight2D.SHADOW_FILTER_PCF5
+		flashlight.shadow_filter_smooth = flashlight_shadow_smooth
 	_current_flashlight_angle = _get_direction_angle(facing_direction)
 	_update_flashlight_transform(0.0, true)
 	_update_flashlight_visibility()
+	# Bind to DayNightCycle for automatic morning hiding / night appearance of ground circle light
+	_setup_day_night_cycle()
 	# Start with default idle animation
 	_update_animation(false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_flashlight"):
+	var key_event := event as InputEventKey
+
+	# Toggle flashlight with F key or toggle_flashlight action
+	var is_f_pressed: bool = key_event != null and key_event.pressed and not key_event.echo and (key_event.physical_keycode == KEY_F or key_event.keycode == KEY_F)
+	var is_flashlight_action: bool = event.is_action_pressed("toggle_flashlight") and not event.is_echo()
+	if is_flashlight_action or is_f_pressed:
 		toggle_flashlight()
+		var vp := get_viewport()
+		if vp != null:
+			vp.set_input_as_handled()
+		return
+
+	# Toggle running mode with Shift key or sprint action
+	var is_shift_pressed: bool = key_event != null and key_event.pressed and not key_event.echo and (key_event.physical_keycode == KEY_SHIFT or key_event.keycode == KEY_SHIFT)
+	var is_sprint_action: bool = event.is_action_pressed("sprint") and not event.is_echo()
+	if is_sprint_action or is_shift_pressed:
+		toggle_running_mode()
+		var vp := get_viewport()
+		if vp != null:
+			vp.set_input_as_handled()
+		return
 
 
 func _physics_process(delta: float) -> void:
+	# Failsafe discovery for DayNightCycle if added to scene tree dynamically or after player
+	if auto_circle_light and day_night_cycle == null:
+		_setup_day_night_cycle()
+
 	var input_vector: Vector2 = _get_movement_input()
 	var is_moving: bool = input_vector != Vector2.ZERO
 
@@ -231,14 +308,29 @@ func _get_movement_input() -> Vector2:
 	return raw_input
 
 
-## Returns whether sprint input is active via standard "sprint" action or Shift key.
+## Toggles running mode between walking and sprinting.
+func toggle_running_mode() -> void:
+	set_running_mode(not is_running)
+
+
+## Sets the running mode state explicitly.
+func set_running_mode(enabled: bool) -> void:
+	is_running = enabled
+
+
+## Returns whether running mode is currently active.
+func is_running_mode_active() -> bool:
+	return is_running
+
+
+## Returns whether sprint / running mode is active (backwards-compatible alias).
 func _is_sprinting() -> bool:
-	return Input.is_action_pressed("sprint") or Input.is_key_pressed(KEY_SHIFT)
+	return is_running
 
 
 ## Smoothly accelerates or decelerates velocity toward the target velocity.
 func _apply_movement(input_vector: Vector2, delta: float) -> void:
-	var target_speed := sprint_speed if _is_sprinting() else speed
+	var target_speed := sprint_speed if is_running else speed
 	var target_velocity := input_vector * target_speed
 
 	if input_vector != Vector2.ZERO:
@@ -334,6 +426,12 @@ func _update_animation(is_moving: bool) -> void:
 	var target_animation := _resolve_animation_name(facing_direction, is_moving)
 	if target_animation != "" and animated_sprite.animation != target_animation:
 		animated_sprite.play(target_animation)
+
+	# Scale walk animation playback speed when running mode is active
+	if is_moving and is_running and speed > 0.0:
+		animated_sprite.speed_scale = sprint_speed / speed
+	else:
+		animated_sprite.speed_scale = 1.0
 
 
 ## Resolves available animation name in SpriteFrames, falling back gracefully if assets are missing.
@@ -478,14 +576,133 @@ func toggle_circle_light() -> void:
 	set_circle_light_on(not circle_light_enabled)
 
 
-## Sets the ambient circle light state.
+## Sets the ambient circle light state manually.
 func set_circle_light_on(turn_on: bool) -> void:
-	circle_light_enabled = turn_on
+	_set_circle_light_visible(turn_on, false)
 
 
 ## Returns whether the ambient circle light is enabled.
 func is_circle_light_on() -> bool:
 	return circle_light_enabled
+
+
+var _circle_light_tween: Tween
+
+## Sets up signal listeners and initial state for DayNightCycle integration.
+func _setup_day_night_cycle() -> void:
+	if day_night_cycle == null:
+		day_night_cycle = _find_day_night_cycle()
+
+	if day_night_cycle != null:
+		if not day_night_cycle.time_tick.is_connected(_on_day_night_time_tick):
+			day_night_cycle.time_tick.connect(_on_day_night_time_tick)
+		if not day_night_cycle.period_changed.is_connected(_on_day_night_period_changed):
+			day_night_cycle.period_changed.connect(_on_day_night_period_changed)
+		if not day_night_cycle.night_started.is_connected(_on_night_started):
+			day_night_cycle.night_started.connect(_on_night_started)
+		if not day_night_cycle.morning_started.is_connected(_on_morning_started):
+			day_night_cycle.morning_started.connect(_on_morning_started)
+
+		# Initial state update based on current time (immediate, no tween)
+		_update_circle_light_for_time(day_night_cycle.current_hour, true)
+
+
+## Dynamically locates the DayNightCycle instance in the scene tree.
+func _find_day_night_cycle() -> DayNightCycle:
+	if get_parent() != null:
+		var sibling = get_parent().get_node_or_null("DayNightCycle")
+		if sibling is DayNightCycle:
+			return sibling
+		for child in get_parent().get_children():
+			if child is DayNightCycle:
+				return child
+
+	var tree := get_tree()
+	if tree != null:
+		var group_node = tree.get_first_node_in_group("day_night_cycle")
+		if group_node is DayNightCycle:
+			return group_node
+		if tree.current_scene != null:
+			for child in tree.current_scene.get_children():
+				if child is DayNightCycle:
+					return child
+		if tree.root != null:
+			var found = tree.root.find_child("DayNightCycle", true, false)
+			if found is DayNightCycle:
+				return found
+	return null
+
+
+## Responds to minute time ticks from DayNightCycle.
+func _on_day_night_time_tick(_day: int, hour: int, _minute: int) -> void:
+	if auto_circle_light:
+		_update_circle_light_for_time(float(hour), false)
+
+
+## Responds to period changes from DayNightCycle.
+func _on_day_night_period_changed(_period: DayNightCycle.TimePeriod, _period_name: String) -> void:
+	if auto_circle_light and day_night_cycle != null:
+		_update_circle_light_for_time(day_night_cycle.current_hour, false)
+
+
+## Responds when nocturnal curfew darkness begins.
+func _on_night_started() -> void:
+	if auto_circle_light:
+		_set_circle_light_visible(true, false)
+
+
+## Responds when morning daylight begins.
+func _on_morning_started() -> void:
+	if auto_circle_light:
+		_set_circle_light_visible(false, false)
+
+
+## Updates ground circle light visibility depending on time of day.
+## Hides circle light during morning/daytime, shows it at night.
+func _update_circle_light_for_time(hour: float, immediate: bool = false) -> void:
+	if not auto_circle_light or circle_light == null:
+		return
+
+	var is_night_time: bool = false
+	if day_night_cycle != null:
+		is_night_time = day_night_cycle.is_night()
+	else:
+		is_night_time = (hour >= 18.0 or hour < 6.0)
+
+	_set_circle_light_visible(is_night_time, immediate)
+
+
+## Controls ground circle light visibility with smooth energy tweening during runtime transitions.
+func _set_circle_light_visible(visible_state: bool, immediate: bool = false) -> void:
+	if circle_light == null and has_node("PointLight2D"):
+		circle_light = $PointLight2D
+	if circle_light == null:
+		return
+
+	if _circle_light_tween != null and _circle_light_tween.is_valid():
+		_circle_light_tween.kill()
+
+	if immediate:
+		circle_light_enabled = visible_state
+		circle_light.enabled = visible_state
+		circle_light.energy = circle_light_energy if visible_state else 0.0
+		return
+
+	if visible_state:
+		# Becoming night: activate light and smoothly fade energy in
+		circle_light_enabled = true
+		circle_light.enabled = true
+		_circle_light_tween = create_tween()
+		_circle_light_tween.tween_property(circle_light, "energy", circle_light_energy, 1.0)
+	else:
+		# Becoming morning: smoothly fade energy down to zero, then disable node
+		_circle_light_tween = create_tween()
+		_circle_light_tween.tween_property(circle_light, "energy", 0.0, 1.0)
+		_circle_light_tween.tween_callback(func() -> void:
+			if circle_light != null:
+				circle_light.enabled = false
+			circle_light_enabled = false
+		)
 
 
 ## Toggles the subtle player figure glow illumination.
@@ -505,6 +722,8 @@ func is_player_glow_on() -> bool:
 
 ## Updates the enabled property on the PointLight2D node based on equip and power states.
 func _update_flashlight_visibility() -> void:
+	if flashlight == null and has_node("flashlight"):
+		flashlight = $flashlight
 	if flashlight != null:
 		flashlight.enabled = flashlight_equipped and flashlight_on
 
@@ -546,7 +765,8 @@ func _update_flashlight_transform(delta: float, snap_immediate: bool = false) ->
 		_current_flashlight_angle = target_angle
 
 	flashlight.rotation = _current_flashlight_angle
-	flashlight.position = flashlight_pivot + flashlight_east_offset.rotated(_current_flashlight_angle)
+	flashlight.position = flashlight_pivot + Vector2(flashlight_hand_distance, 0.0).rotated(_current_flashlight_angle)
+	flashlight.offset = flashlight_beam_offset
 	flashlight.show_behind_parent = true
 	flashlight.z_index = -1
 
@@ -570,11 +790,14 @@ func _ensure_input_fallbacks() -> void:
 			var exists := false
 			for ev in InputMap.action_get_events(action):
 				if ev is InputEventKey and (ev.physical_keycode == key_code or ev.keycode == key_code):
+					if ev.device != -1:
+						ev.device = -1
 					exists = true
 					break
 			if not exists:
 				var event := InputEventKey.new()
 				event.physical_keycode = key_code
+				event.device = -1
 				InputMap.action_add_event(action, event)
 
 	_ensure_joypad_fallbacks()

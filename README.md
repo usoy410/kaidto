@@ -68,7 +68,7 @@ The player controller supports both keyboard layouts and gamepad controllers out
 | **Move Down** | <kbd>S</kbd> | <kbd>↓</kbd> | D-Pad Down / Left Stick Down |
 | **Move Left** | <kbd>A</kbd> | <kbd>←</kbd> | D-Pad Left / Left Stick Left |
 | **Move Right** | <kbd>D</kbd> | <kbd>→</kbd> | D-Pad Right / Left Stick Right |
-| **Sprint** | <kbd>Shift</kbd> | — | Button B / Left Stick Click |
+| **Toggle Running Mode** | <kbd>Shift</kbd> | — | Button B / Left Stick Click |
 | **Toggle Flashlight** | <kbd>F</kbd> | — | Button Y / Button X |
 | **Advance Time (+1 Hour)** | <kbd>T</kbd> | — | — |
 | **Jump to Curfew Eve (5:55 PM)** | <kbd>C</kbd> | — | — |
@@ -83,6 +83,7 @@ The `Player` character (`CharacterBody2D`) is powered by [`player.gd`](file:///h
 
 - **Top-Down 2D Physics**: Completely eliminates gravity and platformer jump mechanics in favor of smooth ground-plane movement.
 - **Full 8-Directional Movement & Facing**: Inputs are resolved into 8 equal 45-degree angular sectors (East, South-East, South, South-West, West, North-West, North, North-East), preserving diagonal orientation when moving and idling.
+- **Toggleable Running Mode**: Pressing <kbd>Shift</kbd> or Gamepad <kbd>B</kbd> toggles running mode on/off (`is_running`). While active, movement accelerates to `sprint_speed` (200.0 px/s) and sprite animations dynamically scale up to prevent foot sliding.
 - **Normalized Vector Movement**: Standard `Input.get_vector` normalizes diagonal input with built-in circular deadzone handling to prevent diagonal speed exploitation.
 - **Inertia & Smooth Game Feel**: Movement features acceleration and friction curves via `Vector2.move_toward`, providing satisfying responsiveness without abrupt visual snapping.
 - **Missing Asset Resilient Animation State Machine**: Dynamically searches for 8-way directional animations (`east_south_walk`, `south_east_walk`, etc.). If diagonal walk animations are still pending import, it falls back seamlessly to cardinal walk or diagonal idle without logging runtime errors.
@@ -95,8 +96,10 @@ The `Player` character (`CharacterBody2D`) is powered by [`player.gd`](file:///h
   - **Natural Depth Layering (Below Player)**: The flashlight and ground circle light have `z_index = -1` and `show_behind_parent = true`. When the player faces Up (North), the flashlight beam projects forward into the darkness while the player's head and body cleanly render in front, eliminating awkward light overlapping.
   - **Light Cull Mask Isolation (Layer 1 vs Layer 2)**: The world terrain, trees, and props receive light on Light Mask Layer 1 (`range_item_cull_mask = 1`). The player's sprite is placed on Light Mask Layer 2 (`light_mask = 2`), preventing the flashlight beam and foot light from washing out the character sprite.
   - **Player Figure Visibility in Pitch Darkness**: A dedicated ambient figure glow node (`$PlayerGlow`, `range_item_cull_mask = 2`) softly illuminates the player sprite, making the player's silhouette and figure pop out even under 100% dark `CanvasModulate` (`Color(0, 0, 0, 1)`).
-  - **Equippable & Toggleable Flashlight**: State machine (`flashlight_equipped`, `flashlight_on`) allowing the flashlight to be equipped/unequipped (via code/inventory) and toggled on/off with <kbd>F</kbd> or Gamepad.
+  - **Toggleable Flashlight (<kbd>F</kbd>)**: Flashlight is toggleable with the <kbd>F</kbd> key or Gamepad <kbd>Y</kbd>/<kbd>X</kbd>. Starts unlit by default in the morning/afternoon, allowing players to turn it on when needed.
+  - **Automated Day/Night Ground Circle Light**: The ground light circle (`$PointLight2D`) automatically integrates with [`day_night_cycle.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/day_night_cycle/day_night_cycle.gd). It is automatically hidden during morning and daytime hours, and automatically smoothly fades in when night falls (18:00 curfew darkness to 06:00 dawn).
   - **8-Directional Beam Aiming**: The flashlight beam pivots around the character's hand/torso and smoothly rotates (`lerp_angle`) to illuminate the direction the player is facing.
+  - **Dynamic 2D Shadows & Stealth Occlusion**: The flashlight casts dynamic 2D shadows (`shadow_enabled = true`, `PointLight2D.SHADOW_FILTER_PCF5`, `shadow_filter_smooth = 2.0`) behind solid obstacles (trees, rocks, houses). Shadows project naturally across the ground, creating dark hiding zones for traditional *Taguan* (hide-and-seek) gameplay where hiders can evade the seeker's (*taya*) gaze.
 
 ### Inspector Configuration
 
@@ -105,16 +108,21 @@ The `Player` character (`CharacterBody2D`) is powered by [`player.gd`](file:///h
 | `speed` | `float` | `120.0` | Normal walking speed in pixels per second. |
 | `acceleration` | `float` | `900.0` | Rate of acceleration when speeding up or turning. |
 | `friction` | `float` | `1200.0` | Rate of deceleration when releasing movement keys. |
-| `sprint_speed` | `float` | `200.0` | Movement speed while holding <kbd>Shift</kbd> or gamepad sprint button. |
+| `sprint_speed` | `float` | `200.0` | Movement speed while running mode is toggled on. |
+| `is_running` | `bool` | `false` | Whether running mode is toggled on (via <kbd>Shift</kbd>). |
 | `diagonal_buffer_time` | `float` | `0.12` | Buffer window (seconds) to preserve diagonal facing when releasing movement keys. |
 | `snap_to_8_directions` | `bool` | `false` | When true, snaps analog stick movement vector to 8 discrete angles. |
 | `isometric_controls` | `bool` | `false` | When true, aligns input vector to 2:1 isometric ground grid. |
 | `flashlight_equipped` | `bool` | `true` | Whether the flashlight is equipped in the player's inventory/hands. |
-| `flashlight_on` | `bool` | `true` | Whether the flashlight beam is currently illuminated. |
+| `flashlight_on` | `bool` | `false` | Whether the flashlight beam is illuminated (toggled with <kbd>F</kbd>). |
 | `flashlight_color` | `Color` | `Color(1, 0.94, 0.78, 1)` | Realistic nocturnal flashlight beam color tint. |
+| `flashlight_shadow_enabled` | `bool` | `true` | Whether the flashlight casts dynamic 2D shadows behind obstacles. |
+| `flashlight_shadow_smooth` | `float` | `2.0` | Soft shadow blur factor (PCF5) for nocturnal penumbra. |
 | `smooth_flashlight_rotation` | `bool` | `true` | When true, smoothly sweeps the beam cone towards the facing direction. |
 | `flashlight_rotation_speed` | `float` | `18.0` | Angular interpolation speed for the flashlight beam. |
-| `circle_light_enabled` | `bool` | `true` | Whether the ambient ground circle light around the player's feet is enabled. |
+| `auto_circle_light` | `bool` | `true` | Automatically hides circle light in morning and shows at night. |
+| `circle_light_enabled` | `bool` | `false` | Current visibility state of the ambient ground circle light. |
+| `circle_light_energy` | `float` | `0.8` | Energy intensity of the ground circle light when illuminated at night. |
 | `circle_light_color` | `Color` | `Color(0.98, 0.94, 0.82, 0.85)` | Color tint for the ground circle light around player's feet. |
 | `player_glow_enabled` | `bool` | `true` | Whether the player figure glow is active in pitch darkness. |
 | `player_glow_energy` | `float` | `0.45` | Energy intensity for the player figure glow. |
@@ -133,6 +141,13 @@ Project Kaidto utilizes Godot 4's 2D Y-Sorting engine to achieve natural depth p
   - The player's origin `(0, 0)` is aligned with the character's feet.
   - The house origin is placed at the foundation contact line; collision blocks only the foundation so the player can walk behind the roof and be visually layered behind it.
   - Trees have collision only at the trunk, allowing the player to walk behind the canopy.
+- **Ground-Level Light Occluders (`LightOccluder2D`)**:
+  - `TreeLarge`, `CoconutTree`, `Rock`, and `House` (including `House_Nipa`) feature dedicated `LightOccluder2D` nodes strictly contoured to their ground base footprints (trunk, rock base, or foundation).
+  - Crucially, tree occluders avoid the elevated foliage canopy, ensuring flashlight shadows stretch naturally along the ground without cutting through or occluding treetops.
+  - Houses cast expansive, solid shadows across the ground behind them, serving as primary team hiding zones for *Taguan*.
+- **Adding New Props With Automatic Shadows (`scenes/objects/common/ground_occluder_2d.gd`)**:
+  - For any new tree, rock, building, crate, or fence asset, simply add a `LightOccluder2D` node and attach the [`GroundOccluder2D`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/objects/common/ground_occluder_2d.gd) script.
+  - It automatically detects the obstacle's `CollisionShape2D` (supporting `CapsuleShape2D`, `CircleShape2D`, `RectangleShape2D`, and `ConvexPolygonShape2D`) and generates a matching ground-level `OccluderPolygon2D` with 360-degree culling disabled (`CULL_DISABLED`), eliminating manual vertex plotting.
 - **Taguan (Hide & Seek) Stealth Bushes (`hiding_bush.gd`)**:
   - Functions as an interactive concealment zone (`Area2D`).
   - Smoothly interpolates opacity to `0.65` on entry so the player can see their position while remaining concealed, and emits `player_hidden(bool)` for seeker AI.

@@ -434,6 +434,7 @@ y_sort_enabled = true
 script = ExtResource("1_00nrh")
 
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=1367666232]
+enabled = false
 show_behind_parent = true
 z_index = -1
 position = Vector2(-2, -35)
@@ -442,10 +443,15 @@ energy = 0.8
 texture = ExtResource("4_hss88")
 
 [node name="flashlight" type="PointLight2D" parent="." unique_id=410826410]
+enabled = false
 show_behind_parent = true
 z_index = -1
-position = Vector2(150, -2)
+position = Vector2(12, -14)
+offset = Vector2(138.5, 9)
 color = Color(1, 0.94, 0.78, 1)
+shadow_enabled = true
+shadow_filter = 1
+shadow_filter_smooth = 2.0
 texture = ExtResource("5_qd3e3")
 
 [node name="PlayerGlow" type="PointLight2D" parent="." unique_id=1528394711]
