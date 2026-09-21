@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AnalogClockScript = preload("res://scenes/ui/hud/analog_clock.gd")
+
 ## Automated test verifying DayNightCycle and DayNightHUD logic, signals, and curfew events.
 func _init() -> void:
 	print("--- Running DayNightCycle & HUD Verification ---")
@@ -81,7 +83,31 @@ func _init() -> void:
 	dnc._process(0.1) # advances 6 minutes -> passes 24.0
 	assert(day_state.fired == true, "day_tick signal should fire when crossing midnight")
 	assert(day_state.day == 2, "Day should advance to 2")
-	print("[PASS] Midnight transition and day_tick signal verified")
+	# Test analog clock hand rotation across cardinal hours
+	var hand_node = hud.get_node_or_null("%ClockHand")
+	assert(hand_node != null, "ClockHand node should be present on DayNightHUD")
+	hud.clock_hand = hand_node
 	
+	# 18:00 (Curfew / Orasyon -> North / Up towards divider)
+	hud._update_clock_hand(18.0)
+	var rot_18 = hud.clock_hand.rotation_degrees
+	assert(is_equal_approx(rot_18, 270.0 - AnalogClockScript.HAND_REST_ANGLE_DEG), "18:00 should point North (270 deg)")
+	
+	# 12:00 (Noon / Tanghali -> West / Left towards Sun)
+	hud._update_clock_hand(12.0)
+	var rot_12 = hud.clock_hand.rotation_degrees
+	assert(is_equal_approx(rot_12, 180.0 - AnalogClockScript.HAND_REST_ANGLE_DEG), "12:00 should point West (180 deg, towards Sun)")
+	
+	# 06:00 (Dawn / Bukang-liwayway -> South / Down towards bottom tie)
+	hud._update_clock_hand(6.0)
+	var rot_6 = hud.clock_hand.rotation_degrees
+	assert(is_equal_approx(rot_6, 90.0 - AnalogClockScript.HAND_REST_ANGLE_DEG), "06:00 should point South (90 deg, towards Dawn)")
+	
+	# 00:00 (Midnight / Hatinggabi -> East / Right towards Moon)
+	hud._update_clock_hand(0.0)
+	var rot_0 = hud.clock_hand.rotation_degrees
+	assert(is_equal_approx(rot_0, 0.0 - AnalogClockScript.HAND_REST_ANGLE_DEG), "00:00 should point East (0 deg, towards Moon)")
+	print("[PASS] Analog clock hand rotations verified (18:00 North, 12:00 Sun, 06:00 Dawn, 00:00 Moon)")
+
 	print("\nALL DAY/NIGHT CYCLE AND HUD TESTS PASSED SUCCESSFULLY!")
 	quit(0)

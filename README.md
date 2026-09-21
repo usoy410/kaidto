@@ -11,17 +11,23 @@ The project follows the official Godot 4 best practices and GDQuest modular desi
 ```
 res://
 ├── assets/
+│   ├── fonts/                            # Pixelated typography (pixelated.ttf)
 │   ├── raw/                              # Source & unimported artwork (e.g., .aseprite, master PSDs)
 │   │   └── test_isometric_ground.aseprite
-│   └── sprites/                          # In-game textures & sprites
-│       ├── characters/
-│       │   └── player/                   # 8-directional player character spritesheets
-│       │       └── character_1_idle_spritesheet.png
-│       ├── environment/                  # World terrain and nature tilesets
-│       │   ├── terrain/                  # Ground tiles (grass, dirt, isometric tiles)
-│       │   └── tilesets/                 # Prop and environment tilesets (tilesets1.png)
-│       └── objects/                      # World structure sprites
-│           └── buildings/                # Houses & sari-sari stores (house1.png, house2.png)
+│   ├── sprites/                          # In-game textures & sprites
+│   │   ├── characters/
+│   │   │   └── player/                   # 8-directional player character spritesheets
+│   │   │       └── character_1_idle_spritesheet.png
+│   │   ├── environment/                  # World terrain and nature tilesets
+│   │   │   ├── terrain/                  # Ground tiles (grass, dirt, isometric tiles)
+│   │   │   └── tilesets/                 # Prop and environment tilesets (tilesets1.png)
+│   │   └── objects/                      # World structure sprites
+│   │       └── buildings/                # Houses & sari-sari stores (house1.png, house2.png)
+│   └── ui/                               # Authentic barrio analog clock and button components
+│       ├── clock_frame.png               # 24h Sun/Moon wooden dial frame with parchment box
+│       ├── clock_hand.png                # Carved wooden clock hand with concentric hub
+│       ├── disabled-ui.png               # Action button disabled states
+│       └── enabled-ui.png                # Action button enabled states
 ├── scenes/
 │   ├── characters/
 │   │   └── player/                       # Player character scene and controller
@@ -43,7 +49,8 @@ res://
 │   │       └── tree_large.tscn
 │   ├── ui/
 │   │   └── hud/                          # Retro barrio HUD widgets
-│   │       ├── day_night_hud.gd
+│   │       ├── analog_clock.gd           # Modular 24h/12h analog clock controller & hand rotation
+│   │       ├── day_night_hud.gd          # HUD coordinator & curfew banner alerts
 │   │       └── day_night_hud.tscn
 │   └── world/
 │       ├── barrio_map/                   # Isometric level maps
@@ -183,12 +190,24 @@ Adapted from 2D lighting references and transformed into a culturally authentic 
 
 ---
 
-## 📟 Retro Barrio HUD (`day_night_hud.gd`)
+## 📟 Cozy Barrio Analog Clock HUD (`day_night_hud.gd` & `analog_clock.gd`)
 
-A cozy, pixel-styled HUD widget (`CanvasLayer`) rendered in the top corner of the screen:
+A cozy, hand-drawn rustic analog clock and atmospheric HUD (`CanvasLayer`) positioned in the top-right corner of the screen:
 
-- **Clock & Day Counter**: Displays `Araw 1 • Lunes` and 12-hour formatted time (`01:00 PM`).
-- **Atmospheric Period Pill**: Displays period badge with matching emoji and Tagalog stage (`🌤️ Hapon`, `🌇 Dapit-hapon`, `🔔 Orasyon`, `🌙 Gabi`, `🌅 Bukang-liwayway`).
+- **24-Hour Sun & Moon Analog Dial (`clock_frame.png` & `clock_hand.png`)**:
+  - **Thematic Dial**: Features a wooden circular frame with tied ropes. The left hemisphere depicts daytime (bright sun and fluffy clouds over blue sky), and the right hemisphere depicts nighttime (crescent moon and stars over midnight indigo).
+  - **Concentric Rotating Hand**: The carved wooden pointer's hub is pixel-fitted to `(274.7, 272.9)` so it rotates with zero wobble.
+  - **Time Progression Mapping**:
+    - `06:00` (Dawn / *Bukang-liwayway*): Points South (90°, bottom rope tie) entering the daytime/sun hemisphere.
+    - `12:00` (Noon / *Tanghali*): Points West (180°, left rope tie) directly at the bright Sun.
+    - `18:00` (Curfew / *Orasyon*): Points North (270°, top rope tie) entering the nighttime/moon hemisphere.
+    - `00:00` (Midnight / *Hatinggabi*): Points East (0°, right rope tie) directly at the Crescent Moon.
+  - **Flexible Modes**: Inspector toggle `use_24_hour_dial` defaults to `true` (24h Day/Night dial), and can be toggled to `false` for standard 12-hour wall clock movement.
+- **Parchment Time Box**:
+  - Set inside the wooden-framed parchment box beside the dial, presenting time in warm, readable typography:
+    - **Current Time**: 12-hour formatted time (e.g. `01:00 PM`) in deep espresso typography (`#29170a`).
+    - **Day Counter**: Current in-game day and Tagalog day of week (e.g. `Araw 1 • Lunes`) in warm mahogany (`#5c3d1f`).
+    - **Atmospheric Period Badge**: Dynamically tinted stage with matching icon (e.g. `🌤️ Hapon`, `🌇 Dapit-hapon`, `🔔 Orasyon`, `🌙 Gabi`).
 - **Angelus Curfew Banner Toast**: Animated popup notification that slides in at 6:00 PM:
   > *"🔔 6:00 PM — ORASYON! Tumunog na ang kampana! Umuwi na sa bahay bago mag-curfew."*
 - **Developer Debug Shortcuts**:
@@ -207,6 +226,10 @@ Open the project in **Godot 4.7+** or execute via CLI:
 # Run main scene
 godot --scene res://scenes/world/barrio_map/barrio_map.tscn
 
+# Run test suite
+godot --headless -s test/test_day_night_cycle.gd
+
 # Or launch Godot editor
 godot --editor
 ```
+

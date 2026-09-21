@@ -1,47 +1,25 @@
 [gd_scene format=3 uid="uid://c6yv8xq5f4s2h"]
 
 [ext_resource type="Script" path="res://scenes/ui/hud/day_night_hud.gd" id="1_dnhud"]
+[ext_resource type="Script" path="res://scenes/ui/hud/analog_clock.gd" id="2_aclock"]
 [ext_resource type="FontFile" uid="uid://caeqawfpmliu2" path="res://assets/fonts/pixelated.ttf" id="2_font"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_clock"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
-bg_color = Color(0.117647, 0.137255, 0.176471, 0.882353)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.85, 0.72, 0.42, 0.9)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 4
-shadow_offset = Vector2(0, 2)
+[ext_resource type="Texture2D" uid="uid://b0ie0atcq7duq" path="res://assets/ui/clock_frame.png" id="3_frame"]
+[ext_resource type="Texture2D" uid="uid://b8ckg4aq7us4f" path="res://assets/ui/clock_hand.png" id="4_hand"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_day"]
 font = ExtResource("2_font")
-font_size = 14
-font_color = Color(0.92, 0.88, 0.8, 1)
-outline_size = 2
-outline_color = Color(0.08, 0.08, 0.08, 0.9)
+font_size = 44
+font_color = Color(0.36, 0.24, 0.12, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_clock"]
 font = ExtResource("2_font")
-font_size = 22
-font_color = Color(1, 0.98, 0.92, 1)
-outline_size = 3
-outline_color = Color(0.08, 0.08, 0.08, 0.95)
+font_size = 80
+font_color = Color(0.16, 0.09, 0.04, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_period"]
 font = ExtResource("2_font")
-font_size = 14
-font_color = Color(1, 0.85, 0.5, 1)
-outline_size = 2
-outline_color = Color(0.08, 0.08, 0.08, 0.9)
+font_size = 44
+font_color = Color(0.36, 0.24, 0.12, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_curfew"]
 content_margin_left = 20.0
@@ -84,35 +62,66 @@ script = ExtResource("1_dnhud")
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -190.0
+offset_left = -310.0
 offset_top = 16.0
 offset_right = -16.0
-offset_bottom = 100.0
+offset_bottom = 176.0
 grow_horizontal = 0
 
-[node name="ClockPanel" type="PanelContainer" parent="ClockMargin"]
+[node name="AnalogClock" type="Control" parent="ClockMargin"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(294, 160)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_clock")
+script = ExtResource("2_aclock")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ClockMargin/ClockPanel"]
-layout_mode = 2
+[node name="ScaledContainer" type="Control" parent="ClockMargin/AnalogClock"]
+custom_minimum_size = Vector2(979, 534)
+layout_mode = 0
+offset_right = 979.0
+offset_bottom = 534.0
+scale = Vector2(0.3, 0.3)
+
+[node name="ClockFrame" type="TextureRect" parent="ClockMargin/AnalogClock/ScaledContainer"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 979.0
+offset_bottom = 534.0
+mouse_filter = 2
+texture = ExtResource("3_frame")
+
+[node name="ClockHand" type="TextureRect" parent="ClockMargin/AnalogClock/ScaledContainer"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 979.0
+offset_bottom = 534.0
+pivot_offset = Vector2(274.7, 272.9)
+mouse_filter = 2
+texture = ExtResource("4_hand")
+
+[node name="ParchmentBox" type="VBoxContainer" parent="ClockMargin/AnalogClock/ScaledContainer"]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 135.0
+offset_right = 910.0
+offset_bottom = 385.0
 theme_override_constants/separation = 2
+alignment = 1
 
-[node name="DayLabel" type="Label" parent="ClockMargin/ClockPanel/VBoxContainer"]
+[node name="DayLabel" type="Label" parent="ClockMargin/AnalogClock/ScaledContainer/ParchmentBox"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Araw 1 • Lunes"
 label_settings = SubResource("LabelSettings_day")
 horizontal_alignment = 1
 
-[node name="ClockLabel" type="Label" parent="ClockMargin/ClockPanel/VBoxContainer"]
+[node name="ClockLabel" type="Label" parent="ClockMargin/AnalogClock/ScaledContainer/ParchmentBox"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "01:00 PM"
 label_settings = SubResource("LabelSettings_clock")
 horizontal_alignment = 1
 
-[node name="PeriodBadge" type="Label" parent="ClockMargin/ClockPanel/VBoxContainer"]
+[node name="PeriodBadge" type="Label" parent="ClockMargin/AnalogClock/ScaledContainer/ParchmentBox"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "🌤️ Hapon"

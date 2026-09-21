@@ -1,10 +1,15 @@
 class_name DayNightHUD
 extends CanvasLayer
 
-## Cozy Barrio Life HUD displaying the in-game clock, day counter, period badge,
+## Cozy Barrio Life HUD coordinating the analog clock, day counter, period badge,
 ## and Angelus / Curfew alert banner for Project Kaidto.
 ##
 ## Subscribes to DayNightCycle signals and provides developer hotkeys for rapid time testing.
+
+const AnalogClockScript = preload("res://scenes/ui/hud/analog_clock.gd")
+
+## Base angle (in degrees) of the hand pointer in the clock_hand.png source sprite.
+const HAND_REST_ANGLE_DEG: float = AnalogClockScript.HAND_REST_ANGLE_DEG
 
 @export_group("References")
 ## Reference to the active DayNightCycle in the scene.
@@ -16,12 +21,40 @@ extends CanvasLayer
 ## and P (pause/resume) can be used for rapid feature testing during development.
 @export var enable_debug_keys: bool = true
 
-@onready var clock_label: Label = %ClockLabel
-@onready var day_label: Label = %DayLabel
-@onready var period_badge: Label = %PeriodBadge
+@onready var analog_clock: Control = %AnalogClock
 @onready var curfew_banner: PanelContainer = %CurfewBanner
 @onready var curfew_title: Label = %CurfewTitle
 @onready var curfew_subtitle: Label = %CurfewSubtitle
+
+func _get_analog_clock() -> Control:
+	if analog_clock == null:
+		analog_clock = get_node_or_null("%AnalogClock")
+	return analog_clock
+
+## Compatibility accessors for existing tests and external references
+var clock_hand: TextureRect:
+	get:
+		var ac = _get_analog_clock()
+		return ac.clock_hand if ac != null else get_node_or_null("%ClockHand")
+	set(val):
+		var ac = _get_analog_clock()
+		if ac != null:
+			ac.clock_hand = val
+
+var clock_label: Label:
+	get:
+		var ac = _get_analog_clock()
+		return ac.clock_label if ac != null else get_node_or_null("%ClockLabel")
+
+var day_label: Label:
+	get:
+		var ac = _get_analog_clock()
+		return ac.day_label if ac != null else get_node_or_null("%DayLabel")
+
+var period_badge: Label:
+	get:
+		var ac = _get_analog_clock()
+		return ac.period_badge if ac != null else get_node_or_null("%PeriodBadge")
 
 var _banner_tween: Tween
 
@@ -31,6 +64,7 @@ func _ready() -> void:
 	
 	if day_night_cycle != null:
 		day_night_cycle.time_tick.connect(_on_time_tick)
+		day_night_cycle.hour_tick.connect(_on_hour_tick)
 		day_night_cycle.period_changed.connect(_on_period_changed)
 		day_night_cycle.curfew_started.connect(_on_curfew_started)
 		day_night_cycle.curfew_ended.connect(_on_curfew_ended)
@@ -38,6 +72,14 @@ func _ready() -> void:
 	
 	curfew_banner.modulate.a = 0.0
 	curfew_banner.visible = false
+
+func _process(_delta: float) -> void:
+	var ac = _get_analog_clock()
+	if day_night_cycle != null and ac != null:
+		ac.update_hand(day_night_cycle.current_hour)
+		var current_time_str := day_night_cycle.get_time_string_12h()
+		if clock_label != null and clock_label.text != current_time_str:
+			_refresh_display()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not enable_debug_keys or day_night_cycle == null or not (event is InputEventKey):
@@ -50,17 +92,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_T:
 			day_night_cycle.set_time(day_night_cycle.current_hour + 1.0)
 		KEY_C:
-			# Jump to 17:55 (5 minutes before Angelus curfew) to test curfew triggers
-			day_night_cycle.set_time(17.916)
+			day_night_cycle.set_time(17.916) # Jump to 17:55 (5m before Angelus curfew)
 		KEY_N:
-			# Jump directly to 21:00 (full night Tanod patrol hours)
-			day_night_cycle.set_time(21.0)
+			day_night_cycle.set_time(21.0) # Jump to 21:00 (full night Tanod patrol hours)
 		KEY_P:
 			day_night_cycle.is_paused = not day_night_cycle.is_paused
 
 ## Dynamically locates the DayNightCycle instance in the current tree if not explicitly assigned.
 func _find_day_night_cycle() -> DayNightCycle:
 	var tree := get_tree()
+	if tree != null:
+		var found = tree.get_first_node_in_group("day_night_cycle")
+		if found is DayNightCycle:
+			return found
+	
+	var parent_node := get_parent()
+	if parent_node != null:
+		var sibling = parent_node.get_node_or_null("DayNightCycle")
+		if sibling is DayNightCycle:
+			return sibling
+	
 	if tree != null and tree.current_scene != null:
 		for child in tree.current_scene.get_children():
 			if child is DayNightCycle:
@@ -69,37 +120,47 @@ func _find_day_night_cycle() -> DayNightCycle:
 
 ## Refreshes clock, day, and period display using DayNightCycle state.
 func _refresh_display() -> void:
-	if day_night_cycle == null:
+	var ac = _get_analog_clock()
+	if day_night_cycle == null or ac == null:
 		return
 	var d: int = day_night_cycle.current_day
 	var weekday: String = day_night_cycle.get_weekday_tagalog(d)
-	day_label.text = "Araw %d • %s" % [d, weekday]
-	clock_label.text = day_night_cycle.get_time_string_12h()
-	_update_period_display(day_night_cycle.current_period)
-
-func _on_time_tick(day: int, _hour: int, _minute: int) -> void:
-	var weekday: String = day_night_cycle.get_weekday_tagalog(day)
-	day_label.text = "Araw %d • %s" % [day, weekday]
-	clock_label.text = day_night_cycle.get_time_string_12h()
-
-func _on_period_changed(new_period: DayNightCycle.TimePeriod, _period_name: String) -> void:
-	_update_period_display(new_period)
-
-func _update_period_display(period: DayNightCycle.TimePeriod) -> void:
+	var day_str: String = "Araw %d • %s" % [d, weekday]
+	var time_str: String = day_night_cycle.get_time_string_12h()
+	var period: DayNightCycle.TimePeriod = day_night_cycle.current_period
 	var icon_str: String = day_night_cycle.get_period_icon(period)
 	var name_str: String = day_night_cycle.get_period_tagalog_name(period)
-	period_badge.text = "%s %s" % [icon_str, name_str]
+	var period_str: String = "%s %s" % [icon_str, name_str]
+	var period_color: Color = _get_period_color(period)
 	
-	# Tint period badge to match daylight stage
+	ac.set_time_display(time_str, day_str, period_str, period_color)
+	ac.update_hand(day_night_cycle.current_hour)
+
+## Backwards-compatible helper to rotate the clock hand.
+func _update_clock_hand(hour: float) -> void:
+	var ac = _get_analog_clock()
+	if ac != null:
+		ac.update_hand(hour)
+
+func _on_time_tick(_day: int, _hour: int, _minute: int) -> void:
+	_refresh_display()
+
+func _on_hour_tick(_day: int, _hour: int) -> void:
+	_refresh_display()
+
+func _on_period_changed(_new_period: DayNightCycle.TimePeriod, _period_name: String) -> void:
+	_refresh_display()
+
+func _get_period_color(period: DayNightCycle.TimePeriod) -> Color:
 	match period:
 		DayNightCycle.TimePeriod.DAPIT_HAPON:
-			period_badge.modulate = Color(1.0, 0.75, 0.4)
+			return Color(0.78, 0.35, 0.08) # Warm sunset terracotta
 		DayNightCycle.TimePeriod.ANGELUS_CURFEW:
-			period_badge.modulate = Color(1.0, 0.4, 0.4)
+			return Color(0.82, 0.12, 0.12) # Urgent curfew crimson
 		DayNightCycle.TimePeriod.NIGHT, DayNightCycle.TimePeriod.DUSK:
-			period_badge.modulate = Color(0.65, 0.75, 1.0)
+			return Color(0.18, 0.28, 0.55) # Deep night indigo
 		_:
-			period_badge.modulate = Color(1.0, 0.95, 0.75)
+			return Color(0.36, 0.24, 0.12) # Warm sepia earth
 
 ## Shows the dramatic Angelus / Curfew warning toast banner.
 func _on_curfew_started() -> void:
