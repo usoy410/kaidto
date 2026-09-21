@@ -14,3 +14,6 @@ extends StaticBody2D
 
 ## Reference to the foundation collision shape.
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
+
+## Reference to the LightOccluder2D node casting dynamic flashlight shadows behind the house.
+@onready var light_occluder: LightOccluder2D = $LightOccluder2D

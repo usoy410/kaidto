@@ -7,6 +7,10 @@
 radius = 114.21289
 height = 324.11273
 
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_house_nipa"]
+cull_mode = 0
+polygon = PackedVector2Array(-107.0, -267.9, -158.8, -338.3, -145.8, -424.7, -75.4, -476.6, 11.0, -463.5, 93.0, -414.1, 144.8, -343.7, 131.8, -257.3, 61.4, -205.4, -25.0, -218.5)
+
 [node name="House" type="StaticBody2D" unique_id=1836429152]
 y_sort_enabled = true
 script = ExtResource("1_house_script")
@@ -22,3 +26,6 @@ position = Vector2(-6.999995, -341)
 rotation = -1.0279989
 scale = Vector2(0.9999998, 0.9999998)
 shape = SubResource("CapsuleShape2D_w1d0y")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=981273642]
+occluder = SubResource("OccluderPolygon2D_house_nipa")

@@ -10,3 +10,6 @@ extends StaticBody2D
 
 ## Reference to the rock collision shape.
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
+
+## Reference to the rock base LightOccluder2D for dynamic flashlight shadows.
+@onready var light_occluder: LightOccluder2D = $LightOccluder2D

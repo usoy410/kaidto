@@ -7,6 +7,10 @@
 radius = 22.992752
 height = 52.955032
 
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_coco_trunk"]
+cull_mode = 0
+polygon = PackedVector2Array(-14, -26, -8, -45, 7, -50, 22, -45, 28, -26, 22, -7, 7, -2, -8, -7)
+
 [node name="CoconutTree" type="StaticBody2D" unique_id=928394703]
 y_sort_enabled = true
 script = ExtResource("1_oyln6")
@@ -22,3 +26,6 @@ region_rect = Rect2(682.4791, 32.31796, 297.10168, 399.68204)
 position = Vector2(6.999999, -25.999996)
 rotation = 0.2617994
 shape = SubResource("CapsuleShape2D_trunk")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=184918231]
+occluder = SubResource("OccluderPolygon2D_coco_trunk")

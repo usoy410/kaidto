@@ -7,6 +7,10 @@
 radius = 19.000004
 height = 68.91559
 
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_rock"]
+cull_mode = 0
+polygon = PackedVector2Array(-22, -21, -14, -36, 10, -40, 32, -32, 40, -18, 30, -5, 10, -3, -14, -7)
+
 [node name="Rock" type="StaticBody2D" unique_id=37682850]
 y_sort_enabled = true
 script = ExtResource("1_rock_script")
@@ -21,3 +25,6 @@ region_rect = Rect2(672, 496, 96, 96)
 position = Vector2(10, -21.000002)
 rotation = 1.2479104
 shape = SubResource("CapsuleShape2D_rock")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=741029481]
+occluder = SubResource("OccluderPolygon2D_rock")

@@ -11,3 +11,8 @@ extends StaticBody2D
 
 ## Reference to the trunk collision shape.
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
+
+## Reference to the trunk base LightOccluder2D for dynamic flashlight shadows.
+## Placed strictly around the trunk ground contact footprint to cast natural shadows
+## on the ground without cutting through or occluding elevated tree leaves.
+@onready var light_occluder: LightOccluder2D = $LightOccluder2D

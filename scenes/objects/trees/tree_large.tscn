@@ -7,6 +7,10 @@
 radius = 25.000006
 height = 90.00001
 
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_trunk"]
+cull_mode = 0
+polygon = PackedVector2Array(-35, -25, -25, -42, 5, -48, 35, -42, 45, -25, 35, -8, 5, -2, -25, -8)
+
 [node name="TreeLarge" type="StaticBody2D" unique_id=928394703]
 y_sort_enabled = true
 script = ExtResource("1_tree_script")
@@ -22,3 +26,6 @@ region_rect = Rect2(35.573486, 53.46338, 272, 384)
 position = Vector2(5, -25)
 rotation = 1.5708
 shape = SubResource("CapsuleShape2D_trunk")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=148192837]
+occluder = SubResource("OccluderPolygon2D_trunk")
