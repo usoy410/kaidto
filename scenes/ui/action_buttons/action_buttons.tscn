@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/action_buttons/action_buttons.gd" id="1_actbtn"]
+[ext_resource type="Script" path="res://scenes/ui/action_buttons/action_button.gd" id="2_actsingle"]
+[ext_resource type="Texture2D" uid="uid://cxtoiy6kd6hmo" path="res://assets/ui/flashlight_button.png" id="3_flash"]
+[ext_resource type="Texture2D" uid="uid://d1lo3cuw6alo1" path="res://assets/ui/run_button.png" id="4_run"]
+[ext_resource type="Texture2D" uid="uid://c04wyjyiofwp" path="res://assets/ui/interact_button.png" id="5_inter"]
+[ext_resource type="FontFile" uid="uid://caeqawfpmliu2" path="res://assets/fonts/pixelated.ttf" id="6_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint"]
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+bg_color = Color(0.14, 0.09, 0.05, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.58, 0.38, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font = ExtResource("6_font")
+font_size = 11
+font_color = Color(0.98, 0.94, 0.86, 1)
+outline_size = 2
+outline_color = Color(0.08, 0.05, 0.03, 0.95)
+
+[node name="ActionButtons" type="Control"]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -230.0
+offset_top = -230.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("1_actbtn")
+
+[node name="FlashlightButton" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 130.0
+offset_top = 22.0
+offset_right = 206.0
+offset_bottom = 98.0
+pivot_offset = Vector2(38, 38)
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("3_flash")
+script = ExtResource("2_actsingle")
+active_modulate = Color(1.2, 1.15, 0.9, 1)
+
+[node name="RunButton" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 22.0
+offset_top = 130.0
+offset_right = 98.0
+offset_bottom = 206.0
+pivot_offset = Vector2(38, 38)
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("4_run")
+script = ExtResource("2_actsingle")
+active_modulate = Color(1.15, 1.15, 1, 1)
+
+[node name="InteractButton" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 126.0
+offset_top = 126.0
+offset_right = 210.0
+offset_bottom = 210.0
+pivot_offset = Vector2(42, 42)
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("5_inter")
+script = ExtResource("2_actsingle")
+
+[node name="KeyboardHints" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FlashlightHint" type="PanelContainer" parent="KeyboardHints"]
+layout_mode = 0
+offset_left = 159.0
+offset_top = 86.0
+offset_right = 177.0
+offset_bottom = 103.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint")
+
+[node name="Label" type="Label" parent="KeyboardHints/FlashlightHint"]
+layout_mode = 2
+text = "F"
+label_settings = SubResource("LabelSettings_hint")
+horizontal_alignment = 1
+
+[node name="RunHint" type="PanelContainer" parent="KeyboardHints"]
+layout_mode = 0
+offset_left = 41.0
+offset_top = 194.0
+offset_right = 79.0
+offset_bottom = 211.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint")
+
+[node name="Label" type="Label" parent="KeyboardHints/RunHint"]
+layout_mode = 2
+text = "SHIFT"
+label_settings = SubResource("LabelSettings_hint")
+horizontal_alignment = 1
+
+[node name="InteractHint" type="PanelContainer" parent="KeyboardHints"]
+layout_mode = 0
+offset_left = 159.0
+offset_top = 198.0
+offset_right = 177.0
+offset_bottom = 215.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint")
+
+[node name="Label" type="Label" parent="KeyboardHints/InteractHint"]
+layout_mode = 2
+text = "E"
+label_settings = SubResource("LabelSettings_hint")
+horizontal_alignment = 1

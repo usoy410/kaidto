@@ -48,6 +48,10 @@ res://
 │   │       ├── tree_large.gd
 │   │       └── tree_large.tscn
 │   ├── ui/
+│   │   ├── action_buttons/               # Tactile action button cluster (Flashlight, Run, Interact)
+│   │   │   ├── action_button.gd          # Reusable button with press & bounce animation
+│   │   │   ├── action_buttons.gd         # Cluster coordinator & Player signal synchronization
+│   │   │   └── action_buttons.tscn       # Ergonomic bottom-right HUD layout
 │   │   └── hud/                          # Retro barrio HUD widgets
 │   │       ├── analog_clock.gd           # Modular 24h/12h analog clock controller & hand rotation
 │   │       ├── day_night_hud.gd          # HUD coordinator & curfew banner alerts
@@ -69,14 +73,15 @@ res://
 
 The player controller supports both keyboard layouts and gamepad controllers out of the box:
 
-| Action | Primary Key (WASD) | Secondary Key (Arrows) | Gamepad |
+| Action | Primary Key (WASD) | Secondary Key (Arrows) | Gamepad / Touch UI |
 | :--- | :--- | :--- | :--- |
 | **Move Up** | <kbd>W</kbd> | <kbd>↑</kbd> | D-Pad Up / Left Stick Up |
 | **Move Down** | <kbd>S</kbd> | <kbd>↓</kbd> | D-Pad Down / Left Stick Down |
 | **Move Left** | <kbd>A</kbd> | <kbd>←</kbd> | D-Pad Left / Left Stick Left |
 | **Move Right** | <kbd>D</kbd> | <kbd>→</kbd> | D-Pad Right / Left Stick Right |
-| **Toggle Running Mode** | <kbd>Shift</kbd> | — | Button B / Left Stick Click |
-| **Toggle Flashlight** | <kbd>F</kbd> | — | Button Y / Button X |
+| **Interact** | <kbd>E</kbd> | <kbd>Space</kbd> | Button A (Cross) / UI Interact Button |
+| **Toggle Running Mode** | <kbd>Shift</kbd> | — | Button B / Left Stick / UI Run Button |
+| **Toggle Flashlight** | <kbd>F</kbd> | — | Button Y / Button X / UI Flashlight Button |
 | **Advance Time (+1 Hour)** | <kbd>T</kbd> | — | — |
 | **Jump to Curfew Eve (5:55 PM)** | <kbd>C</kbd> | — | — |
 | **Jump to Night (9:00 PM)** | <kbd>N</kbd> | — | — |
@@ -218,6 +223,61 @@ A cozy, hand-drawn rustic analog clock and atmospheric HUD (`CanvasLayer`) posit
 
 ---
 
+## 🕹️ Tactile Action Buttons HUD Cluster (`scenes/ui/action_buttons/`)
+
+An ergonomic, thumb-friendly cluster of rustic carved wooden action buttons positioned in the **bottom-right corner** of the screen:
+
+- **Button Elements**:
+  - **Interact (`interact_button.png`)**: Primary action button featuring the hand glyph. Anchored in the bottom-right focal point (`84x84 px`, pivot `(42, 42)`), bound to <kbd>E</kbd> / <kbd>Space</kbd> / Gamepad <kbd>A</kbd>.
+  - **Run / Sprint (`run_button.png`)**: Mobility toggle button featuring the running figure glyph. Positioned horizontally adjacent to Interact (`76x76 px`, pivot `(38, 38)`), bound to <kbd>Shift</kbd> / Gamepad <kbd>B</kbd>. Toggles sprinting speed (`200 px/s`) and updates with an active energetic glow.
+  - **Flashlight (`flashlight_button.png`)**: Utility toggle button featuring the torch light glyph. Positioned vertically above Interact (`76x76 px`, pivot `(38, 38)`), bound to <kbd>F</kbd> / Gamepad <kbd>Y</kbd>/<kbd>X</kbd>. Toggles the nocturnal beam with an active warm halogen glow.
+- **Ergonomic Layout Geometry**:
+  - Arranged in an intuitive triangular/arc cluster in the bottom-right quadrant (`anchor_right = 1.0`, `anchor_bottom = 1.0`).
+  - Comfortably spaced with 30px touch margins to prevent accidental mis-taps on touch devices while preserving full screen visibility.
+- **Bidirectional Player Synchronization**:
+  - Clicking or tapping on-screen buttons instantly triggers corresponding actions on the `Player` controller.
+  - Pressing keyboard hotkeys or gamepad buttons causes the corresponding on-screen buttons to animate their press and bounce effects in real time.
+- **Tactile Visual Feedback**:
+  - **Press Compression**: Buttons smoothly scale down to `0.9x` on `button_down` and spring back to `1.0x` on release via `Tween`.
+  - **State Modulate**: Active toggles illuminate warmly (`Color(1.15, 1.15, 1.0, 1.0)`), while inactive states remain restful (`Color(0.85, 0.85, 0.85, 0.92)`).
+  - **Action Bounce**: Emitting actions triggers an elastic pop animation (`Vector2(1.12, 1.12)`).
+- **Keyboard Shortcut Badges**:
+  - Pixel-art hotkey badges (`[F]`, `[SHIFT]`, `[E]`) rendered with `pixelated.ttf` on cozy rustic stylebox pills.
+  - Can be toggled on/off via inspector property `show_keyboard_hints`.
+- **Modular Component Architecture**:
+  - [`action_button.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/ui/action_buttons/action_button.gd): Reusable single button component managing press tweens and state modulation (~50 lines).
+  - [`action_buttons.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/ui/action_buttons/action_buttons.gd): Cluster manager coordinating Player signals, action dispatch, and hint visibility (~148 lines).
+
+---
+
+## 🎯 Hybrid Mobile Movement Controller (`scenes/ui/movement_controller/`)
+
+An authentic, thumb-friendly hybrid controller combining a **360-degree analog virtual joystick** with a **4-way directional arrow D-pad**, positioned in the **bottom-left corner** of the screen (`ideal_control.png` design):
+
+- **Unique Dual Control Mechanics**:
+  - **360° Analog Dragging**: Touching anywhere within the base ring allows smooth analog steering of the center wooden puck (`joystick_knob.png`). The vector is normalized with deadzone filtering and clamped strictly to `max_radius` (46 px).
+  - **Direct Arrow Tap (D-Pad)**: Tapping directly on any of the 4 cardinal arrows (Up, Right, Down, Left) activates an immediate cardinal movement vector with tactile press compression (`scale(0.95)`) and bounce feedback.
+  - **Dynamic Directional Highlighting**: As the player drags the analog stick in any direction, the corresponding arrow(s) illuminate warmly (`Color(1.35, 1.25, 0.95)`) to communicate facing direction.
+  - **Snappy Spring-Back Return**: Releasing the thumb triggers a smooth elastic quadratic tween (`< 150ms`) snapping the puck back to center and clearing all active movement vectors and simulated actions.
+- **Symmetric Arrow Asset Optimization**:
+  - Eliminates redundant image assets by reusing a single master arrow texture (`joystick_arrow.png`) duplicated 4 times and rotated symmetrically around the central pivot:
+    - **Up Arrow**: `0°` rotation (`Vector2(0, -1)`).
+    - **Right Arrow**: `90°` rotation (`Vector2(1, 0)`).
+    - **Down Arrow**: `180°` rotation (`Vector2(0, 1)`).
+    - **Left Arrow**: `270°` rotation (`Vector2(-1, 0)`).
+- **Player & InputMap Integration**:
+  - Directly feeds high-precision analog vector to `Player.touch_movement_vector` for 8-way and isometric navigation.
+  - Dispatches standard synthetic Godot InputMap actions (`move_up`, `move_down`, `move_left`, `move_right`) to support legacy scripts and seamless multi-input play.
+- **Touch & Mouse Emulation**:
+  - Configured with `pointing/emulate_touch_from_mouse=true` in `project.godot` for seamless testing on desktop and mobile devices.
+- **Modular Component Architecture**:
+  - [`movement_arrow.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/ui/movement_controller/movement_arrow.gd): Reusable arrow component managing highlight modulate, press compression, and bounce animation (65 lines).
+  - [`movement_controller.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/ui/movement_controller/movement_controller.gd): Main controller coordinating touch events, knob dragging, clamping, and arrow states (141 lines).
+  - [`joystick_input_bridge.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/ui/movement_controller/joystick_input_bridge.gd): Decoupled helper bridging vector outputs to Player and Godot InputMap actions (51 lines).
+  - [`movement_controller.tscn`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/ui/movement_controller/movement_controller.tscn): Pre-configured bottom-left UI layout.
+
+---
+
 ## 🚀 Running the Project
 
 Open the project in **Godot 4.7+** or execute via CLI:
@@ -226,8 +286,12 @@ Open the project in **Godot 4.7+** or execute via CLI:
 # Run main scene
 godot --scene res://scenes/world/barrio_map/barrio_map.tscn
 
-# Run test suite
+# Run test suites
+godot --headless -s test/test_movement_controller.gd
+godot --headless -s test/test_action_buttons.gd
 godot --headless -s test/test_day_night_cycle.gd
+godot --headless -s test/test_flashlight_running_circle.gd
+godot --headless -s test/test_flashlight_shadows.gd
 
 # Or launch Godot editor
 godot --editor

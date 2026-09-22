@@ -141,7 +141,6 @@ position = Vector2(350, 100)
 [node name="Rock2" parent="Props" unique_id=1248814532 instance=ExtResource("8_rock_prop")]
 position = Vector2(997, -64)
 
-[node name="DayNightCycle" parent="." instance=ExtResource("9_dnc")]
+[node name="DayNightCycle" parent="." unique_id=954092573 instance=ExtResource("9_dnc")]
 
-[node name="DayNightHUD" parent="." instance=ExtResource("10_dnhud")]
-
+[node name="DayNightHUD" parent="." unique_id=1064187770 instance=ExtResource("10_dnhud")]

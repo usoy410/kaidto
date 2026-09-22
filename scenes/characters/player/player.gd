@@ -14,6 +14,9 @@ signal flashlight_toggled(is_on: bool)
 ## Emitted when running mode is toggled on or off via Shift or sprint action.
 signal running_mode_toggled(is_running: bool)
 
+## Emitted when the player activates the interaction action or button.
+signal interacted()
+
 @export_group("Lighting References")
 ## Directional flashlight PointLight2D cone node.
 @onready var flashlight: PointLight2D = $flashlight
@@ -170,6 +173,9 @@ enum FacingDirection {
 			is_running = value
 			running_mode_toggled.emit(is_running)
 
+## Direct analog movement vector supplied by mobile virtual joystick or touch controls.
+var touch_movement_vector: Vector2 = Vector2.ZERO
+
 ## When enabled, snaps analog stick movement vector to the nearest of 8 discrete directions.
 @export var snap_to_8_directions: bool = false
 
@@ -206,6 +212,7 @@ var _was_moving: bool = false
 
 
 func _ready() -> void:
+	add_to_group("player")
 	# Ensure fallback actions exist in InputMap in case project settings are modified
 	_ensure_input_fallbacks()
 	# Initialize ground circle light around player's feet
@@ -261,6 +268,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			vp.set_input_as_handled()
 		return
 
+	# Trigger interaction with E key, Space, or interact action
+	var is_e_pressed: bool = key_event != null and key_event.pressed and not key_event.echo and (key_event.physical_keycode == KEY_E or key_event.keycode == KEY_E or key_event.physical_keycode == KEY_SPACE or key_event.keycode == KEY_SPACE)
+	var is_interact_action: bool = event.is_action_pressed("interact") and not event.is_echo()
+	if is_interact_action or is_e_pressed:
+		interact()
+		var vp := get_viewport()
+		if vp != null:
+			vp.set_input_as_handled()
+		return
+
 
 func _physics_process(delta: float) -> void:
 	# Failsafe discovery for DayNightCycle if added to scene tree dynamically or after player
@@ -287,8 +304,11 @@ func _physics_process(delta: float) -> void:
 ## Gathers normalized directional input from input actions with fallback to UI actions.
 ## Handles circular deadzones, optional 8-way snapping, and isometric coordinate projection.
 func _get_movement_input() -> Vector2:
-	# Standard Godot 4 directional vector with circular deadzone handling
-	var raw_input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	# Prioritize direct analog vector from mobile virtual joystick if active
+	var raw_input := touch_movement_vector
+	if raw_input == Vector2.ZERO:
+		# Standard Godot 4 directional vector with circular deadzone handling
+		raw_input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
 	# Fallback to default ui_* actions if custom move_* actions have no input
 	if raw_input == Vector2.ZERO:
@@ -326,6 +346,12 @@ func is_running_mode_active() -> bool:
 ## Returns whether sprint / running mode is active (backwards-compatible alias).
 func _is_sprinting() -> bool:
 	return is_running
+
+
+## Triggers an interaction attempt with any nearby interactive objects, NPCs, or props.
+## Emits the `interacted` signal for UI feedback and gameplay quest / minigame hooks.
+func interact() -> void:
+	interacted.emit()
 
 
 ## Smoothly accelerates or decelerates velocity toward the target velocity.
@@ -617,6 +643,9 @@ func _find_day_night_cycle() -> DayNightCycle:
 			if child is DayNightCycle:
 				return child
 
+	if not is_inside_tree():
+		return null
+
 	var tree := get_tree()
 	if tree != null:
 		var group_node = tree.get_first_node_in_group("day_night_cycle")
@@ -780,6 +809,7 @@ func _ensure_input_fallbacks() -> void:
 		"move_right": [KEY_D, KEY_RIGHT],
 		"sprint": [KEY_SHIFT],
 		"toggle_flashlight": [KEY_F],
+		"interact": [KEY_E, KEY_SPACE],
 	}
 
 	for action in key_mappings:
@@ -829,6 +859,9 @@ func _ensure_joypad_fallbacks() -> void:
 		"toggle_flashlight": [
 			{"type": "button", "button": JOY_BUTTON_Y},
 			{"type": "button", "button": JOY_BUTTON_X}
+		],
+		"interact": [
+			{"type": "button", "button": JOY_BUTTON_A}
 		]
 	}
 
