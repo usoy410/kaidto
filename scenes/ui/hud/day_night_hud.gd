@@ -2,14 +2,32 @@ class_name DayNightHUD
 extends CanvasLayer
 
 ## Cozy Barrio Life HUD coordinating the analog clock, day counter, period badge,
-## and Angelus / Curfew alert banner for Project Kaidto.
+## and tactile hanging wooden notification banner for Project Kaidto.
 ##
-## Subscribes to DayNightCycle signals and provides developer hotkeys for rapid time testing.
+## Subscribes to DayNightCycle signals and coordinates the slide-down wooden notification
+## signboard suspended beneath the clock frame with rope ties.
 
 const AnalogClockScript = preload("res://scenes/ui/hud/analog_clock.gd")
 
 ## Base angle (in degrees) of the hand pointer in the clock_hand.png source sprite.
 const HAND_REST_ANGLE_DEG: float = AnalogClockScript.HAND_REST_ANGLE_DEG
+
+## Vertical position of the notification popup when resting open below the clock frame.
+## In clipper local coordinates, this perfectly aligns ropes and signboard with ideal reference.
+const POPUP_REST_Y: float = -440.0
+
+## Vertical position of the notification popup when retracted behind the clock frame.
+## Fully concealed above the clipper top edge (y < 0 in clipper coordinates).
+const POPUP_RETRACTED_Y: float = -900.0
+
+## Duration of slide down transition in seconds.
+const SLIDE_DOWN_DURATION: float = 0.65
+
+## Duration of slide up transition in seconds.
+const SLIDE_UP_DURATION: float = 0.45
+
+## Default duration to display the notification before retracting.
+const DEFAULT_DISPLAY_DURATION: float = 4.0
 
 @export_group("References")
 ## Reference to the active DayNightCycle in the scene.
@@ -22,14 +40,46 @@ const HAND_REST_ANGLE_DEG: float = AnalogClockScript.HAND_REST_ANGLE_DEG
 @export var enable_debug_keys: bool = true
 
 @onready var analog_clock: Control = %AnalogClock
-@onready var curfew_banner: PanelContainer = %CurfewBanner
-@onready var curfew_title: Label = %CurfewTitle
-@onready var curfew_subtitle: Label = %CurfewSubtitle
+@onready var notification_clipper: Control = %NotificationClipper
+@onready var notification_popup: Control = %NotificationPopup
+@onready var notification_title: Label = %NotificationTitle
+@onready var notification_subtitle: Label = %NotificationSubtitle
 
 func _get_analog_clock() -> Control:
 	if analog_clock == null:
 		analog_clock = get_node_or_null("%AnalogClock")
 	return analog_clock
+
+func _get_notification_clipper() -> Control:
+	if notification_clipper == null:
+		notification_clipper = get_node_or_null("%NotificationClipper")
+	return notification_clipper
+
+func _get_notification_popup() -> Control:
+	if notification_popup == null:
+		notification_popup = get_node_or_null("%NotificationPopup")
+	return notification_popup
+
+func _get_notification_title() -> Label:
+	if notification_title == null:
+		notification_title = get_node_or_null("%NotificationTitle")
+	return notification_title
+
+func _get_notification_subtitle() -> Label:
+	if notification_subtitle == null:
+		notification_subtitle = get_node_or_null("%NotificationSubtitle")
+	return notification_subtitle
+
+## Compatibility accessors for legacy banner and label references
+var curfew_banner: Control:
+	get:
+		return _get_notification_popup()
+var curfew_title: Label:
+	get:
+		return _get_notification_title()
+var curfew_subtitle: Label:
+	get:
+		return _get_notification_subtitle()
 
 ## Compatibility accessors for existing tests and external references
 var clock_hand: TextureRect:
@@ -70,8 +120,10 @@ func _ready() -> void:
 		day_night_cycle.curfew_ended.connect(_on_curfew_ended)
 		_refresh_display()
 	
-	curfew_banner.modulate.a = 0.0
-	curfew_banner.visible = false
+	if notification_popup != null:
+		notification_popup.position.y = POPUP_RETRACTED_Y
+	if notification_clipper != null:
+		notification_clipper.visible = false
 
 func _process(_delta: float) -> void:
 	var ac = _get_analog_clock()
@@ -162,24 +214,60 @@ func _get_period_color(period: DayNightCycle.TimePeriod) -> Color:
 		_:
 			return Color(0.36, 0.24, 0.12) # Warm sepia earth
 
-## Shows the dramatic Angelus / Curfew warning toast banner.
+## Displays the concise Curfew Alert hanging notification signboard beneath the clock frame.
 func _on_curfew_started() -> void:
-	curfew_title.text = "🔔 6:00 PM — ORASYON!"
-	curfew_subtitle.text = "Tumunog na ang kampana! Umuwi na sa bahay bago mag-curfew."
-	_show_banner()
+	show_notification("Curfew Alert")
 
+## Displays the Curfew Lifted notification signboard when dawn breaks.
 func _on_curfew_ended() -> void:
-	curfew_title.text = "🌅 5:00 AM — BUKANG-LIWAYWAY"
-	curfew_subtitle.text = "Tapos na ang curfew. Ligtas nang lumabas sa barangay."
-	_show_banner()
+	show_notification("Curfew Lifted")
 
-func _show_banner() -> void:
-	curfew_banner.visible = true
+## Displays a hanging wooden signboard that slides down from under the clock frame.
+##
+## Uses clip_contents and layered z-ordering so the ropes and signboard emerge
+## seamlessly from behind the wooden clock frame, matching the ideal notification reference.
+##
+## [param title]: Primary heading shown in clean retro font on the wooden plaque.
+## [param subtitle]: Optional secondary subtitle line; hidden when empty.
+## [param hold_seconds]: Duration in seconds the notification stays open before sliding back up.
+func show_notification(title: String, subtitle: String = "", hold_seconds: float = DEFAULT_DISPLAY_DURATION) -> void:
+	var clipper = _get_notification_clipper()
+	var popup = _get_notification_popup()
+	var title_node = _get_notification_title()
+	var sub_node = _get_notification_subtitle()
+	if clipper == null or popup == null or title_node == null:
+		return
+	
+	title_node.text = title
+	if subtitle != "":
+		if sub_node != null:
+			sub_node.text = subtitle
+			sub_node.visible = true
+	else:
+		if sub_node != null:
+			sub_node.text = ""
+			sub_node.visible = false
+	
+	clipper.visible = true
+	
 	if _banner_tween != null and _banner_tween.is_valid():
 		_banner_tween.kill()
 	
 	_banner_tween = create_tween()
-	_banner_tween.tween_property(curfew_banner, "modulate:a", 1.0, 0.5)
-	_banner_tween.tween_interval(4.0)
-	_banner_tween.tween_property(curfew_banner, "modulate:a", 0.0, 0.8)
-	_banner_tween.tween_callback(func() -> void: curfew_banner.visible = false)
+	# Slide down from behind clock frame with authentic hanging sign bounce
+	_banner_tween.tween_property(popup, "position:y", POPUP_REST_Y, SLIDE_DOWN_DURATION)\
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Hold open for player reading
+	_banner_tween.tween_interval(hold_seconds)
+	# Slide back up behind clock frame
+	_banner_tween.tween_property(popup, "position:y", POPUP_RETRACTED_Y, SLIDE_UP_DURATION)\
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	# Hide clipper once fully concealed
+	_banner_tween.tween_callback(func() -> void:
+		if clipper != null:
+			clipper.visible = false
+	)
+
+## Legacy helper method for backward compatibility.
+func _show_banner() -> void:
+	show_notification(notification_title.text if notification_title != null else "Curfew Alert")

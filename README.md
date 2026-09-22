@@ -213,8 +213,11 @@ A cozy, hand-drawn rustic analog clock and atmospheric HUD (`CanvasLayer`) posit
     - **Current Time**: 12-hour formatted time (e.g. `01:00 PM`) in deep espresso typography (`#29170a`).
     - **Day Counter**: Current in-game day and Tagalog day of week (e.g. `Araw 1 • Lunes`) in warm mahogany (`#5c3d1f`).
     - **Atmospheric Period Badge**: Dynamically tinted stage with matching icon (e.g. `🌤️ Hapon`, `🌇 Dapit-hapon`, `🔔 Orasyon`, `🌙 Gabi`).
-- **Angelus Curfew Banner Toast**: Animated popup notification that slides in at 6:00 PM:
-  > *"🔔 6:00 PM — ORASYON! Tumunog na ang kampana! Umuwi na sa bahay bago mag-curfew."*
+- **Hanging Wooden Notification Popup (`notification.png` & `rope_connecting_notification_and_clockframe.png`)**:
+  - Suspended directly beneath the clock frame with authentic hanging rope ties, perfectly matching the ideal layout reference (`ideal_notification_popup_look.png`).
+  - **Slide-Down Transition**: Retracts smoothly behind the clock frame and slides down with tactile bounce (`TRANS_BACK`, `EASE_OUT`) when notifications trigger.
+  - **Clean Layered Masking**: Positioned underneath the clock frame with `clip_contents = true`, ensuring the top of the ropes and board emerge seamlessly from under the clock frame and dial without exposing unwanted artwork edges.
+  - **Concise Alerts**: Clean and concise notification text (e.g. `Curfew Alert` at 6:00 PM and `Curfew Lifted` at 5:00 AM) styled in retro pixel typography on the wooden plaque.
 - **Developer Debug Shortcuts**:
   - <kbd>T</kbd>: Advance 1 hour.
   - <kbd>C</kbd>: Jump to 5:55 PM (Curfew eve) to test curfew bells and transition.

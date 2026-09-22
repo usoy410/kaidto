@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" uid="uid://b8ckg4aq7us4f" path="res://assets/ui/clock_hand.png" id="4_hand"]
 [ext_resource type="PackedScene" path="res://scenes/ui/action_buttons/action_buttons.tscn" id="5_actbtn"]
 [ext_resource type="PackedScene" path="res://scenes/ui/movement_controller/movement_controller.tscn" id="6_movctrl"]
+[ext_resource type="Texture2D" uid="uid://ifsj7wxlcv4q" path="res://assets/ui/notification.png" id="7_notif"]
+[ext_resource type="Texture2D" uid="uid://o32a0cn31s0b" path="res://assets/ui/rope_connecting_notification_and_clockframe.png" id="8_rope"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_day"]
 font = ExtResource("2_font")
@@ -23,38 +25,15 @@ font = ExtResource("2_font")
 font_size = 44
 font_color = Color(0.36, 0.24, 0.12, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_curfew"]
-content_margin_left = 20.0
-content_margin_top = 10.0
-content_margin_right = 20.0
-content_margin_bottom = 10.0
-bg_color = Color(0.25, 0.06, 0.06, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.98, 0.4, 0.25, 0.95)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 6
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="LabelSettings" id="LabelSettings_curfew_title"]
+[sub_resource type="LabelSettings" id="LabelSettings_notif_title"]
 font = ExtResource("2_font")
-font_size = 18
-font_color = Color(1, 0.85, 0.35, 1)
-outline_size = 3
-outline_color = Color(0.12, 0.02, 0.02, 0.95)
+font_size = 72
+font_color = Color(0.16, 0.09, 0.04, 1)
 
-[sub_resource type="LabelSettings" id="LabelSettings_curfew_sub"]
+[sub_resource type="LabelSettings" id="LabelSettings_notif_sub"]
 font = ExtResource("2_font")
-font_size = 13
-font_color = Color(0.95, 0.9, 0.9, 1)
-outline_size = 2
-outline_color = Color(0.12, 0.02, 0.02, 0.95)
+font_size = 38
+font_color = Color(0.36, 0.24, 0.12, 1)
 
 [node name="DayNightHUD" type="CanvasLayer" unique_id=880286366]
 layer = 10
@@ -83,6 +62,68 @@ offset_top = -2.0
 offset_right = 979.0
 offset_bottom = 532.0
 scale = Vector2(0.3, 0.3)
+
+[node name="NotificationClipper" type="Control" parent="ClockMargin/AnalogClock/ScaledContainer" unique_id=1849182371]
+unique_name_in_owner = true
+visible = false
+clip_contents = true
+layout_mode = 0
+offset_left = 6.666832
+offset_top = 453.33334
+offset_right = 985.6668
+offset_bottom = 1200.0
+mouse_filter = 2
+
+[node name="NotificationPopup" type="Control" parent="ClockMargin/AnalogClock/ScaledContainer/NotificationClipper" unique_id=1948271634]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 979.0
+offset_bottom = 900.0
+position = Vector2(0, -900)
+mouse_filter = 2
+
+[node name="NotificationRope" type="TextureRect" parent="ClockMargin/AnalogClock/ScaledContainer/NotificationClipper/NotificationPopup" unique_id=1738291048]
+layout_mode = 0
+offset_left = 163.0
+offset_top = 443.0
+offset_right = 777.0
+offset_bottom = 555.0
+mouse_filter = 2
+texture = ExtResource("8_rope")
+
+[node name="NotificationBoard" type="TextureRect" parent="ClockMargin/AnalogClock/ScaledContainer/NotificationClipper/NotificationPopup" unique_id=1628391059]
+layout_mode = 0
+offset_left = 115.0
+offset_top = 551.0
+offset_right = 979.0
+offset_bottom = 898.0
+mouse_filter = 2
+texture = ExtResource("7_notif")
+
+[node name="NotificationContent" type="VBoxContainer" parent="ClockMargin/AnalogClock/ScaledContainer/NotificationClipper/NotificationPopup" unique_id=1518291060]
+layout_mode = 0
+offset_left = 195.0
+offset_top = 610.0
+offset_right = 890.0
+offset_bottom = 838.0
+mouse_filter = 2
+alignment = 1
+
+[node name="NotificationTitle" type="Label" parent="ClockMargin/AnalogClock/ScaledContainer/NotificationClipper/NotificationPopup/NotificationContent" unique_id=1418291071]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Curfew Alert"
+label_settings = SubResource("LabelSettings_notif_title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NotificationSubtitle" type="Label" parent="ClockMargin/AnalogClock/ScaledContainer/NotificationClipper/NotificationPopup/NotificationContent" unique_id=1318291082]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+label_settings = SubResource("LabelSettings_notif_sub")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="ClockFrame" type="TextureRect" parent="ClockMargin/AnalogClock/ScaledContainer" unique_id=1723168573]
 unique_name_in_owner = true
@@ -136,39 +177,6 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "🌤️ Hapon"
 label_settings = SubResource("LabelSettings_period")
-horizontal_alignment = 1
-
-[node name="CurfewMargin" type="MarginContainer" parent="." unique_id=2046500623]
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -220.0
-offset_top = 20.0
-offset_right = 220.0
-offset_bottom = 85.0
-grow_horizontal = 2
-
-[node name="CurfewBanner" type="PanelContainer" parent="CurfewMargin" unique_id=1257073825]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_curfew")
-
-[node name="VBox" type="VBoxContainer" parent="CurfewMargin/CurfewBanner" unique_id=2023447883]
-layout_mode = 2
-theme_override_constants/separation = 2
-
-[node name="CurfewTitle" type="Label" parent="CurfewMargin/CurfewBanner/VBox" unique_id=152449998]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🔔 6:00 PM — ORASYON!"
-label_settings = SubResource("LabelSettings_curfew_title")
-horizontal_alignment = 1
-
-[node name="CurfewSubtitle" type="Label" parent="CurfewMargin/CurfewBanner/VBox" unique_id=1249285578]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Tumunog na ang kampana! Umuwi na sa bahay bago mag-curfew."
-label_settings = SubResource("LabelSettings_curfew_sub")
 horizontal_alignment = 1
 
 [node name="ActionButtons" parent="." unique_id=306137685 instance=ExtResource("5_actbtn")]
