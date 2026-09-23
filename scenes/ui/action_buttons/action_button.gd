@@ -22,8 +22,10 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	button_down.connect(_on_button_down)
-	button_up.connect(_on_button_up)
+	if not button_down.is_connected(_on_button_down):
+		button_down.connect(_on_button_down)
+	if not button_up.is_connected(_on_button_up):
+		button_up.connect(_on_button_up)
 	modulate = inactive_modulate
 
 

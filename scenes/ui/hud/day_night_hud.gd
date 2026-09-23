@@ -44,6 +44,7 @@ const DEFAULT_DISPLAY_DURATION: float = 4.0
 @onready var notification_popup: Control = %NotificationPopup
 @onready var notification_title: Label = %NotificationTitle
 @onready var notification_subtitle: Label = %NotificationSubtitle
+@onready var fast_forward_button: FastForwardButton = get_node_or_null("%FastForwardButton")
 
 func _get_analog_clock() -> Control:
 	if analog_clock == null:
@@ -149,6 +150,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			day_night_cycle.set_time(21.0) # Jump to 21:00 (full night Tanod patrol hours)
 		KEY_P:
 			day_night_cycle.is_paused = not day_night_cycle.is_paused
+		KEY_4:
+			day_night_cycle.toggle_fast_forward()
+			if fast_forward_button != null:
+				fast_forward_button.bounce()
+
 
 ## Dynamically locates the DayNightCycle instance in the current tree if not explicitly assigned.
 func _find_day_night_cycle() -> DayNightCycle:

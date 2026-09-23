@@ -32,6 +32,12 @@ signal night_started()
 ## Emitted when morning hours / daylight begins (06:00 / dawn).
 signal morning_started()
 
+## Emitted when fast-forward testing mode is toggled (e.g. 4x time speed).
+signal fast_forward_toggled(is_fast: bool)
+
+## Emitted whenever the time progression multiplier changes.
+signal time_multiplier_changed(new_multiplier: float)
+
 ## Periods of the day reflecting traditional rural Philippine barrio life.
 enum TimePeriod {
 	DAWN,           ## 05:00 - 06:59 (Bukang-liwayway)
@@ -74,6 +80,12 @@ const TIME_KEYFRAMES: Array[Dictionary] = [
 ## Default: 1.0 (1 real second = 1 in-game minute -> 1 hour = 60 seconds).
 @export_range(0.01, 60.0, 0.01) var minutes_per_second: float = 1.0
 
+## Multiplier applied to time progression (default: 1.0, e.g. 4.0 during fast-forward testing).
+@export_range(0.1, 100.0, 0.1) var time_multiplier: float = 1.0
+
+## Target multiplier applied when fast-forward testing mode is active (default: 4.0x).
+@export_range(1.0, 20.0, 0.5) var fast_forward_multiplier: float = 4.0
+
 ## When true, halts time progression (useful for dialogue or cutscenes).
 @export var is_paused: bool = false
 
@@ -105,6 +117,9 @@ var current_period: TimePeriod = TimePeriod.AFTERNOON
 ## Whether curfew is currently in effect.
 var is_curfew_active: bool = false
 
+## Whether fast-forward testing mode (4x time flow) is active.
+var is_fast_forward: bool = false
+
 ## Tracks nocturnal state to detect and emit night/morning transitions.
 var _was_night: bool = false
 
@@ -121,8 +136,8 @@ func _process(delta: float) -> void:
 	if is_paused:
 		return
 	
-	# Advance time: (minutes_per_second / 60.0) converts minutes to fractional hours
-	current_hour += delta * (minutes_per_second / 60.0)
+	# Advance time: (minutes_per_second * time_multiplier / 60.0) converts minutes to fractional hours
+	current_hour += delta * ((minutes_per_second * time_multiplier) / 60.0)
 	
 	if current_hour >= 24.0:
 		current_hour -= 24.0
@@ -288,3 +303,15 @@ func set_time(hour: float) -> void:
 	_check_period(true)
 	_check_curfew(true)
 	_check_day_night_transition(true)
+
+## Toggles fast-forward testing mode (4x time progression).
+func toggle_fast_forward() -> bool:
+	set_fast_forward(not is_fast_forward)
+	return is_fast_forward
+
+## Sets fast-forward testing state explicitly.
+func set_fast_forward(enabled: bool) -> void:
+	is_fast_forward = enabled
+	time_multiplier = fast_forward_multiplier if is_fast_forward else 1.0
+	fast_forward_toggled.emit(is_fast_forward)
+	time_multiplier_changed.emit(time_multiplier)

@@ -219,10 +219,29 @@ A cozy, hand-drawn rustic analog clock and atmospheric HUD (`CanvasLayer`) posit
   - **Clean Layered Masking**: Positioned underneath the clock frame with `clip_contents = true`, ensuring the top of the ropes and board emerge seamlessly from under the clock frame and dial without exposing unwanted artwork edges.
   - **Concise Alerts**: Clean and concise notification text (e.g. `Curfew Alert` at 6:00 PM and `Curfew Lifted` at 5:00 AM) styled in retro pixel typography on the wooden plaque.
 - **Developer Debug Shortcuts**:
+  - <kbd>4</kbd>: Toggle 4x Fast-Forward time flow for testing.
   - <kbd>T</kbd>: Advance 1 hour.
   - <kbd>C</kbd>: Jump to 5:55 PM (Curfew eve) to test curfew bells and transition.
   - <kbd>N</kbd>: Jump to 9:00 PM (Night).
   - <kbd>P</kbd>: Pause / Resume time flow.
+
+---
+
+## ⏩ Fast-Forward Testing Button (`scenes/ui/fast_forward_button/`)
+
+A dedicated testing button positioned on the **left side** of the HUD (`offset_left = 24.0`, vertically centered between the clock and movement controller) to rapidly accelerate time:
+
+- **4x Time Acceleration**: Toggles [`DayNightCycle`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/day_night_cycle/day_night_cycle.gd) progression from standard 1x (1 in-game minute per second) to 4x (4 in-game minutes per second -> 1 in-game hour in 15 seconds), enabling rapid validation of daytime lighting palettes, analog clock hand sweeping, and 6:00 PM curfew alerts.
+- **Custom UI Button Asset**: Styled with [`fastforward_button.png`](file:///home/usoy/Documents/GameProjects/kaidto/assets/ui/fastforward_button.png) matching the cozy carved wooden aesthetic.
+- **Tactile Visual Feedback**:
+  - **Press Compression & Bounce**: Extends [`ActionButton`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/ui/action_buttons/action_button.gd) with smooth `0.9x` press compression and `1.12x` elastic pop on release.
+  - **Warm Active Amber Glow**: Modulates warmly (`Color(1.25, 1.18, 0.88)`) when fast-forward is active and dims to restful tint (`Color(0.85, 0.85, 0.85)`) when idle.
+  - **Tactile Speed Badge**: Embedded "4x" status badge that illuminates in bright golden amber when active.
+  - **Keyboard Shortcut Badge**: Optional pixel-art `[4]` key hint badge rendered with `pixelated.ttf`.
+- **Bidirectional Hotkey Sync**: Bound to developer hotkey <kbd>4</kbd>; keyboard press triggers on-screen tactile bounce and synchronizes button state.
+- **Modular Sub-Component Architecture**:
+  - [`fast_forward_button.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/ui/fast_forward_button/fast_forward_button.gd): Reusable standalone button component managing time multiplier toggle, hotkey, and DayNightCycle signals (< 150 lines).
+  - [`fast_forward_button.tscn`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/ui/fast_forward_button/fast_forward_button.tscn): Pre-configured UI scene with speed badge and keyboard hint.
 
 ---
 
@@ -290,6 +309,7 @@ Open the project in **Godot 4.7+** or execute via CLI:
 godot --scene res://scenes/world/barrio_map/barrio_map.tscn
 
 # Run test suites
+godot --headless -s test/test_fast_forward_button.gd
 godot --headless -s test/test_movement_controller.gd
 godot --headless -s test/test_action_buttons.gd
 godot --headless -s test/test_day_night_cycle.gd

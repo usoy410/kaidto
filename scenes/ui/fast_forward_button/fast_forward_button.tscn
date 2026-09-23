@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/fast_forward_button/fast_forward_button.gd" id="1_ffscript"]
+[ext_resource type="Texture2D" uid="uid://hmblusowghfu" path="res://assets/ui/fastforward_button.png" id="2_fftex"]
+[ext_resource type="FontFile" uid="uid://caeqawfpmliu2" path="res://assets/fonts/pixelated.ttf" id="3_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint"]
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+bg_color = Color(0.14, 0.09, 0.05, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.58, 0.38, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font = ExtResource("3_font")
+font_size = 11
+font_color = Color(0.98, 0.94, 0.86, 1)
+outline_size = 2
+outline_color = Color(0.08, 0.05, 0.03, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+content_margin_left = 4.0
+content_margin_top = 1.0
+content_margin_right = 4.0
+content_margin_bottom = 1.0
+bg_color = Color(0.12, 0.08, 0.04, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.62, 0.35, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="LabelSettings" id="LabelSettings_badge"]
+font = ExtResource("3_font")
+font_size = 12
+font_color = Color(0.98, 0.92, 0.72, 1)
+outline_size = 2
+outline_color = Color(0.08, 0.05, 0.03, 0.95)
+
+[node name="FastForwardButton" type="TextureButton"]
+custom_minimum_size = Vector2(68, 68)
+offset_right = 68.0
+offset_bottom = 68.0
+pivot_offset = Vector2(34, 34)
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("2_fftex")
+script = ExtResource("1_ffscript")
+
+[node name="SpeedBadge" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 36.0
+offset_top = 46.0
+offset_right = 68.0
+offset_bottom = 65.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="SpeedLabel" type="Label" parent="SpeedBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "4x"
+label_settings = SubResource("LabelSettings_badge")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyboardHint" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 46.0
+offset_top = -4.0
+offset_right = 65.0
+offset_bottom = 13.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint")
+
+[node name="HintLabel" type="Label" parent="KeyboardHint"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "4"
+label_settings = SubResource("LabelSettings_hint")
+horizontal_alignment = 1
+vertical_alignment = 1

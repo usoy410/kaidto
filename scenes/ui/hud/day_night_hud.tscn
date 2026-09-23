@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/movement_controller/movement_controller.tscn" id="6_movctrl"]
 [ext_resource type="Texture2D" uid="uid://ifsj7wxlcv4q" path="res://assets/ui/notification.png" id="7_notif"]
 [ext_resource type="Texture2D" uid="uid://o32a0cn31s0b" path="res://assets/ui/rope_connecting_notification_and_clockframe.png" id="8_rope"]
+[ext_resource type="PackedScene" path="res://scenes/ui/fast_forward_button/fast_forward_button.tscn" id="9_ffbtn"]
+
 
 [sub_resource type="LabelSettings" id="LabelSettings_day"]
 font = ExtResource("2_font")
@@ -182,3 +184,16 @@ horizontal_alignment = 1
 [node name="ActionButtons" parent="." unique_id=306137685 instance=ExtResource("5_actbtn")]
 
 [node name="MovementController" parent="." instance=ExtResource("6_movctrl")]
+
+[node name="FastForwardButton" parent="." unique_id=982716301 instance=ExtResource("9_ffbtn")]
+unique_name_in_owner = true
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 24.0
+offset_top = -34.0
+offset_right = 92.0
+offset_bottom = 34.0
+grow_horizontal = 1
+grow_vertical = 2
+
