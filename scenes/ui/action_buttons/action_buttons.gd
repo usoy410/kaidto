@@ -77,14 +77,7 @@ func _connect_player() -> void:
 
 
 func _find_player() -> Player:
-	if not is_inside_tree() or get_tree() == null:
-		return null
-	var found = get_tree().get_first_node_in_group("player")
-	if found is Player:
-		return found as Player
-	if get_tree().current_scene != null:
-		return get_tree().current_scene.find_child("Player", true, false) as Player
-	return null
+	return NodeUtils.find_player(self)
 
 
 func _on_flashlight_pressed() -> void:

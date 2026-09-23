@@ -29,10 +29,15 @@ res://
 │       ├── disabled-ui.png               # Action button disabled states
 │       └── enabled-ui.png                # Action button enabled states
 ├── scenes/
+│   ├── common/                           # Shared engine utilities & math
+│   │   ├── direction_8.gd                # 8-way directional mathematics & animation prefixes
+│   │   └── node_utils.gd                 # Resilient tree node discovery (Player, DayNightCycle)
 │   ├── characters/
-│   │   └── player/                       # Player character scene and controller
-│   │       ├── player.gd
-│   │       ├── player.gd.uid
+│   │   └── player/                       # Player character scene & modular controller
+│   │       ├── components/               # Dedicated player sub-components
+│   │       │   ├── flashlight_controller.gd    # Flashlight aiming, rotation & shadow controller
+│   │       │   └── day_night_light_adapter.gd  # Auto ground circle light & figure glow adapter
+│   │       ├── player.gd                 # Kinematic coordinator (< 350 lines)
 │   │       └── player.tscn
 │   ├── objects/                          # Modular Y-sorted interactive world props
 │   │   ├── bushes/                       # Hiding bushes with Taguan stealth fade
@@ -48,20 +53,31 @@ res://
 │   │       ├── tree_large.gd
 │   │       └── tree_large.tscn
 │   ├── ui/
+│   │   ├── common/                       # Reusable UI widgets
+│   │   │   └── action_button.gd          # Tactile button with press scale & bounce animation
 │   │   ├── action_buttons/               # Tactile action button cluster (Flashlight, Run, Interact)
-│   │   │   ├── action_button.gd          # Reusable button with press & bounce animation
 │   │   │   ├── action_buttons.gd         # Cluster coordinator & Player signal synchronization
 │   │   │   └── action_buttons.tscn       # Ergonomic bottom-right HUD layout
-│   │   └── hud/                          # Retro barrio HUD widgets
-│   │       ├── analog_clock.gd           # Modular 24h/12h analog clock controller & hand rotation
-│   │       ├── day_night_hud.gd          # HUD coordinator & curfew banner alerts
-│   │       └── day_night_hud.tscn
+│   │   ├── fast_forward_button/          # 4x fast-forward time testing button
+│   │   │   ├── fast_forward_button.gd
+│   │   │   └── fast_forward_button.tscn
+│   │   ├── hud/                          # Retro barrio HUD widgets
+│   │   │   ├── analog_clock.gd           # Modular 24h/12h analog clock controller & hand rotation
+│   │   │   ├── notification_popup.gd     # Slide-down hanging wooden notification signboard
+│   │   │   ├── day_night_hud.gd          # HUD coordinator (< 150 lines)
+│   │   │   └── day_night_hud.tscn
+│   │   └── movement_controller/          # Virtual joystick & 4-way D-Pad HUD
+│   │       ├── movement_controller.gd
+│   │       ├── movement_arrow.gd
+│   │       ├── joystick_input_bridge.gd
+│   │       └── movement_controller.tscn
 │   └── world/
 │       ├── barrio_map/                   # Isometric level maps
 │       │   └── barrio_map.tscn
 │       └── day_night_cycle/              # Atmospheric lighting & curfew manager
 │           ├── day_night_cycle.gd
 │           └── day_night_cycle.tscn
+├── test/                                 # Automated headless verification suite
 ├── .agent.md                             # AI agent project manifest and task ledger
 ├── icon.svg                              # Project logo
 └── project.godot                         # Godot engine project configuration

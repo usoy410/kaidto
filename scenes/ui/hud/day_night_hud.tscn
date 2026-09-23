@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://ifsj7wxlcv4q" path="res://assets/ui/notification.png" id="7_notif"]
 [ext_resource type="Texture2D" uid="uid://o32a0cn31s0b" path="res://assets/ui/rope_connecting_notification_and_clockframe.png" id="8_rope"]
 [ext_resource type="PackedScene" path="res://scenes/ui/fast_forward_button/fast_forward_button.tscn" id="9_ffbtn"]
+[ext_resource type="Script" path="res://scenes/ui/hud/notification_popup.gd" id="10_notifpop"]
 
 
 [sub_resource type="LabelSettings" id="LabelSettings_day"]
@@ -75,6 +76,7 @@ offset_top = 453.33334
 offset_right = 985.6668
 offset_bottom = 1200.0
 mouse_filter = 2
+script = ExtResource("10_notifpop")
 
 [node name="NotificationPopup" type="Control" parent="ClockMargin/AnalogClock/ScaledContainer/NotificationClipper" unique_id=1948271634]
 unique_name_in_owner = true

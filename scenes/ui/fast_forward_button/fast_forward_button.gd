@@ -119,7 +119,5 @@ func _sync_state(is_fast: bool) -> void:
 
 ## Dynamically finds the DayNightCycle node in the scene tree.
 func _find_day_night_cycle() -> DayNightCycle:
-	if not is_inside_tree() or get_tree() == null:
-		return null
-	return get_tree().get_first_node_in_group("day_night_cycle") as DayNightCycle
+	return NodeUtils.find_day_night_cycle(self)
 

@@ -41,23 +41,6 @@ func _set_action(action: String, pressed: bool) -> void:
 
 ## Discovers the active Player node in the given tree or ancestor hierarchy.
 static func find_player(node: Node) -> Player:
-	if node == null:
-		return null
-	if node.is_inside_tree() and node.get_tree() != null:
-		var found = node.get_tree().get_first_node_in_group("player")
-		if found is Player:
-			return found as Player
-		if node.get_tree().current_scene != null:
-			var sc_found = node.get_tree().current_scene.find_child("Player", true, false)
-			if sc_found is Player:
-				return sc_found as Player
-	var curr: Node = node.get_parent()
-	while curr != null:
-		if curr.has_node("Player"):
-			var p = curr.get_node("Player")
-			if p is Player:
-				return p as Player
-		curr = curr.get_parent()
-	return null
+	return NodeUtils.find_player(node)
 
 
