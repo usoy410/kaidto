@@ -46,23 +46,10 @@ extends ActionButton
 @onready var speed_badge: Control = get_node_or_null("SpeedBadge")
 @onready var speed_label: Label = get_node_or_null("SpeedBadge/SpeedLabel")
 @onready var keyboard_hint: Control = get_node_or_null("KeyboardHint")
-@onready var hint_label: Label = get_node_or_null("KeyboardHint/HintLabel")
 
-func _get_speed_badge() -> Control:
-	if speed_badge == null:
-		speed_badge = get_node_or_null("SpeedBadge")
-	return speed_badge
-
-func _get_speed_label() -> Label:
-	if speed_label == null:
-		speed_label = get_node_or_null("SpeedBadge/SpeedLabel")
-	return speed_label
-
-func _get_keyboard_hint() -> Control:
-	if keyboard_hint == null:
-		keyboard_hint = get_node_or_null("KeyboardHint")
-	return keyboard_hint
-
+func _get_speed_badge() -> Control: return speed_badge if speed_badge != null else get_node_or_null("SpeedBadge")
+func _get_speed_label() -> Label: return speed_label if speed_label != null else get_node_or_null("SpeedBadge/SpeedLabel")
+func _get_keyboard_hint() -> Control: return keyboard_hint if keyboard_hint != null else get_node_or_null("KeyboardHint")
 
 ## Calibrated warm golden amber modulate when 4x fast-forward is active.
 const ACTIVE_GLOW: Color = Color(1.25, 1.18, 0.88, 1.0)
@@ -87,12 +74,10 @@ func _ready() -> void:
 	else:
 		_sync_state(false)
 	
-	var kh := _get_keyboard_hint()
-	if kh != null:
-		kh.visible = show_keyboard_hint
-	var sb := _get_speed_badge()
-	if sb != null:
-		sb.visible = show_speed_badge
+	if keyboard_hint != null:
+		keyboard_hint.visible = show_keyboard_hint
+	if speed_badge != null:
+		speed_badge.visible = show_speed_badge
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -127,20 +112,14 @@ func _on_fast_forward_toggled(is_fast: bool) -> void:
 ## Synchronizes visual indicators with current fast-forward state.
 func _sync_state(is_fast: bool) -> void:
 	is_active = is_fast
-	var lbl := _get_speed_label()
-	if lbl != null:
-		lbl.text = "4x"
+	if speed_label != null:
+		speed_label.text = "4x"
 		# Highlight text with bright warm amber when active
-		lbl.modulate = Color(1.0, 0.95, 0.55, 1.0) if is_fast else Color(0.82, 0.78, 0.70, 0.85)
+		speed_label.modulate = Color(1.0, 0.95, 0.55, 1.0) if is_fast else Color(0.82, 0.78, 0.70, 0.85)
 
 ## Dynamically finds the DayNightCycle node in the scene tree.
 func _find_day_night_cycle() -> DayNightCycle:
-	if not is_inside_tree():
+	if not is_inside_tree() or get_tree() == null:
 		return null
-	var tree := get_tree()
-	if tree != null:
-		var found = tree.get_first_node_in_group("day_night_cycle")
-		if found is DayNightCycle:
-			return found
-	return null
+	return get_tree().get_first_node_in_group("day_night_cycle") as DayNightCycle
 

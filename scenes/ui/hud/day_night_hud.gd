@@ -46,41 +46,19 @@ const DEFAULT_DISPLAY_DURATION: float = 4.0
 @onready var notification_subtitle: Label = %NotificationSubtitle
 @onready var fast_forward_button: FastForwardButton = get_node_or_null("%FastForwardButton")
 
-func _get_analog_clock() -> Control:
-	if analog_clock == null:
-		analog_clock = get_node_or_null("%AnalogClock")
-	return analog_clock
-
-func _get_notification_clipper() -> Control:
-	if notification_clipper == null:
-		notification_clipper = get_node_or_null("%NotificationClipper")
-	return notification_clipper
-
-func _get_notification_popup() -> Control:
-	if notification_popup == null:
-		notification_popup = get_node_or_null("%NotificationPopup")
-	return notification_popup
-
-func _get_notification_title() -> Label:
-	if notification_title == null:
-		notification_title = get_node_or_null("%NotificationTitle")
-	return notification_title
-
-func _get_notification_subtitle() -> Label:
-	if notification_subtitle == null:
-		notification_subtitle = get_node_or_null("%NotificationSubtitle")
-	return notification_subtitle
+func _get_analog_clock() -> Control: return analog_clock if analog_clock != null else get_node_or_null("%AnalogClock")
+func _get_notification_clipper() -> Control: return notification_clipper if notification_clipper != null else get_node_or_null("%NotificationClipper")
+func _get_notification_popup() -> Control: return notification_popup if notification_popup != null else get_node_or_null("%NotificationPopup")
+func _get_notification_title() -> Label: return notification_title if notification_title != null else get_node_or_null("%NotificationTitle")
+func _get_notification_subtitle() -> Label: return notification_subtitle if notification_subtitle != null else get_node_or_null("%NotificationSubtitle")
 
 ## Compatibility accessors for legacy banner and label references
 var curfew_banner: Control:
-	get:
-		return _get_notification_popup()
+	get: return _get_notification_popup()
 var curfew_title: Label:
-	get:
-		return _get_notification_title()
+	get: return _get_notification_title()
 var curfew_subtitle: Label:
-	get:
-		return _get_notification_subtitle()
+	get: return _get_notification_subtitle()
 
 ## Compatibility accessors for existing tests and external references
 var clock_hand: TextureRect:
@@ -89,23 +67,13 @@ var clock_hand: TextureRect:
 		return ac.clock_hand if ac != null else get_node_or_null("%ClockHand")
 	set(val):
 		var ac = _get_analog_clock()
-		if ac != null:
-			ac.clock_hand = val
-
+		if ac != null: ac.clock_hand = val
 var clock_label: Label:
-	get:
-		var ac = _get_analog_clock()
-		return ac.clock_label if ac != null else get_node_or_null("%ClockLabel")
-
+	get: return _get_analog_clock().clock_label if _get_analog_clock() != null else null
 var day_label: Label:
-	get:
-		var ac = _get_analog_clock()
-		return ac.day_label if ac != null else get_node_or_null("%DayLabel")
-
+	get: return _get_analog_clock().day_label if _get_analog_clock() != null else null
 var period_badge: Label:
-	get:
-		var ac = _get_analog_clock()
-		return ac.period_badge if ac != null else get_node_or_null("%PeriodBadge")
+	get: return _get_analog_clock().period_badge if _get_analog_clock() != null else null
 
 var _banner_tween: Tween
 
@@ -130,9 +98,6 @@ func _process(_delta: float) -> void:
 	var ac = _get_analog_clock()
 	if day_night_cycle != null and ac != null:
 		ac.update_hand(day_night_cycle.current_hour)
-		var current_time_str := day_night_cycle.get_time_string_12h()
-		if clock_label != null and clock_label.text != current_time_str:
-			_refresh_display()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not enable_debug_keys or day_night_cycle == null or not (event is InputEventKey):

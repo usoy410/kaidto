@@ -213,8 +213,6 @@ var _was_moving: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
-	# Ensure fallback actions exist in InputMap in case project settings are modified
-	_ensure_input_fallbacks()
 	# Initialize ground circle light around player's feet
 	if circle_light != null:
 		circle_light.color = circle_light_color
@@ -246,32 +244,21 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var key_event := event as InputEventKey
-
-	# Toggle flashlight with F key or toggle_flashlight action
-	var is_f_pressed: bool = key_event != null and key_event.pressed and not key_event.echo and (key_event.physical_keycode == KEY_F or key_event.keycode == KEY_F)
-	var is_flashlight_action: bool = event.is_action_pressed("toggle_flashlight") and not event.is_echo()
-	if is_flashlight_action or is_f_pressed:
+	if event.is_action_pressed("toggle_flashlight"):
 		toggle_flashlight()
 		var vp := get_viewport()
 		if vp != null:
 			vp.set_input_as_handled()
 		return
 
-	# Toggle running mode with Shift key or sprint action
-	var is_shift_pressed: bool = key_event != null and key_event.pressed and not key_event.echo and (key_event.physical_keycode == KEY_SHIFT or key_event.keycode == KEY_SHIFT)
-	var is_sprint_action: bool = event.is_action_pressed("sprint") and not event.is_echo()
-	if is_sprint_action or is_shift_pressed:
+	if event.is_action_pressed("sprint"):
 		toggle_running_mode()
 		var vp := get_viewport()
 		if vp != null:
 			vp.set_input_as_handled()
 		return
 
-	# Trigger interaction with E key, Space, or interact action
-	var is_e_pressed: bool = key_event != null and key_event.pressed and not key_event.echo and (key_event.physical_keycode == KEY_E or key_event.keycode == KEY_E or key_event.physical_keycode == KEY_SPACE or key_event.keycode == KEY_SPACE)
-	var is_interact_action: bool = event.is_action_pressed("interact") and not event.is_echo()
-	if is_interact_action or is_e_pressed:
+	if event.is_action_pressed("interact"):
 		interact()
 		var vp := get_viewport()
 		if vp != null:
@@ -280,10 +267,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	# Failsafe discovery for DayNightCycle if added to scene tree dynamically or after player
-	if auto_circle_light and day_night_cycle == null:
-		_setup_day_night_cycle()
-
 	var input_vector: Vector2 = _get_movement_input()
 	var is_moving: bool = input_vector != Vector2.ZERO
 
@@ -757,27 +740,22 @@ func _update_flashlight_visibility() -> void:
 		flashlight.enabled = flashlight_equipped and flashlight_on
 
 
+const DIRECTION_ANGLES: Array[float] = [
+	0.0,
+	PI * 0.25,
+	PI * 0.5,
+	PI * 0.75,
+	PI,
+	-PI * 0.75,
+	-PI * 0.5,
+	-PI * 0.25,
+]
+
 ## Returns the beam angle in radians for a given 8-way FacingDirection.
 func _get_direction_angle(direction: FacingDirection) -> float:
-	match direction:
-		FacingDirection.EAST:
-			return 0.0
-		FacingDirection.SOUTH_EAST:
-			return PI * 0.25
-		FacingDirection.SOUTH:
-			return PI * 0.5
-		FacingDirection.SOUTH_WEST:
-			return PI * 0.75
-		FacingDirection.WEST:
-			return PI
-		FacingDirection.NORTH_WEST:
-			return -PI * 0.75
-		FacingDirection.NORTH:
-			return -PI * 0.5
-		FacingDirection.NORTH_EAST:
-			return -PI * 0.25
-		_:
-			return 0.0
+	if direction >= 0 and direction < DIRECTION_ANGLES.size():
+		return DIRECTION_ANGLES[direction]
+	return 0.0
 
 
 ## Updates the flashlight position and rotation to align with the player's facing direction.
@@ -798,93 +776,3 @@ func _update_flashlight_transform(delta: float, snap_immediate: bool = false) ->
 	flashlight.offset = flashlight_beam_offset
 	flashlight.show_behind_parent = true
 	flashlight.z_index = -1
-
-
-## Failsafe method ensuring standard WASD, Arrow keys, Gamepad, Sprint, and Flashlight mappings exist in InputMap.
-func _ensure_input_fallbacks() -> void:
-	var key_mappings := {
-		"move_up": [KEY_W, KEY_UP],
-		"move_down": [KEY_S, KEY_DOWN],
-		"move_left": [KEY_A, KEY_LEFT],
-		"move_right": [KEY_D, KEY_RIGHT],
-		"sprint": [KEY_SHIFT],
-		"toggle_flashlight": [KEY_F],
-		"interact": [KEY_E, KEY_SPACE],
-	}
-
-	for action in key_mappings:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action, 0.5)
-
-		for key_code in key_mappings[action]:
-			var exists := false
-			for ev in InputMap.action_get_events(action):
-				if ev is InputEventKey and (ev.physical_keycode == key_code or ev.keycode == key_code):
-					if ev.device != -1:
-						ev.device = -1
-					exists = true
-					break
-			if not exists:
-				var event := InputEventKey.new()
-				event.physical_keycode = key_code
-				event.device = -1
-				InputMap.action_add_event(action, event)
-
-	_ensure_joypad_fallbacks()
-
-
-## Helper ensuring joypad stick, D-pad, and button mappings exist on actions.
-func _ensure_joypad_fallbacks() -> void:
-	var joy_configs := {
-		"move_left": [
-			{"type": "motion", "axis": JOY_AXIS_LEFT_X, "value": -1.0},
-			{"type": "button", "button": JOY_BUTTON_DPAD_LEFT}
-		],
-		"move_right": [
-			{"type": "motion", "axis": JOY_AXIS_LEFT_X, "value": 1.0},
-			{"type": "button", "button": JOY_BUTTON_DPAD_RIGHT}
-		],
-		"move_up": [
-			{"type": "motion", "axis": JOY_AXIS_LEFT_Y, "value": -1.0},
-			{"type": "button", "button": JOY_BUTTON_DPAD_UP}
-		],
-		"move_down": [
-			{"type": "motion", "axis": JOY_AXIS_LEFT_Y, "value": 1.0},
-			{"type": "button", "button": JOY_BUTTON_DPAD_DOWN}
-		],
-		"sprint": [
-			{"type": "button", "button": JOY_BUTTON_B},
-			{"type": "button", "button": JOY_BUTTON_LEFT_STICK}
-		],
-		"toggle_flashlight": [
-			{"type": "button", "button": JOY_BUTTON_Y},
-			{"type": "button", "button": JOY_BUTTON_X}
-		],
-		"interact": [
-			{"type": "button", "button": JOY_BUTTON_A}
-		]
-	}
-
-	for action in joy_configs:
-		for cfg in joy_configs[action]:
-			if cfg["type"] == "motion":
-				var has_motion := false
-				for ev in InputMap.action_get_events(action):
-					if ev is InputEventJoypadMotion and ev.axis == cfg["axis"] and is_equal_approx(signf(ev.axis_value), signf(cfg["value"])):
-						has_motion = true
-						break
-				if not has_motion:
-					var motion_ev := InputEventJoypadMotion.new()
-					motion_ev.axis = cfg["axis"]
-					motion_ev.axis_value = cfg["value"]
-					InputMap.action_add_event(action, motion_ev)
-			elif cfg["type"] == "button":
-				var has_button := false
-				for ev in InputMap.action_get_events(action):
-					if ev is InputEventJoypadButton and ev.button_index == cfg["button"]:
-						has_button = true
-						break
-				if not has_button:
-					var btn_ev := InputEventJoypadButton.new()
-					btn_ev.button_index = cfg["button"]
-					InputMap.action_add_event(action, btn_ev)

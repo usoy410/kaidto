@@ -201,22 +201,21 @@ func _check_curfew(force: bool) -> void:
 
 ## Resolves hour to appropriate TimePeriod.
 func resolve_period(h: float) -> TimePeriod:
-	if h >= 5.0 and h < 7.0:
-		return TimePeriod.DAWN
-	elif h >= 7.0 and h < 12.0:
-		return TimePeriod.MORNING
-	elif h >= 12.0 and h < 14.0:
-		return TimePeriod.NOON
-	elif h >= 14.0 and h < 16.5:
-		return TimePeriod.AFTERNOON
-	elif h >= 16.5 and h < 18.0:
-		return TimePeriod.DAPIT_HAPON
-	elif h >= 18.0 and h < 19.0:
-		return TimePeriod.ANGELUS_CURFEW
-	elif h >= 19.0 and h < 20.5:
-		return TimePeriod.DUSK
-	else:
+	if h < 5.0 or h >= 20.5:
 		return TimePeriod.NIGHT
+	elif h < 7.0:
+		return TimePeriod.DAWN
+	elif h < 12.0:
+		return TimePeriod.MORNING
+	elif h < 14.0:
+		return TimePeriod.NOON
+	elif h < 16.5:
+		return TimePeriod.AFTERNOON
+	elif h < 18.0:
+		return TimePeriod.DAPIT_HAPON
+	elif h < 19.0:
+		return TimePeriod.ANGELUS_CURFEW
+	return TimePeriod.DUSK
 
 ## Returns culturally authentic Tagalog name for the period.
 func get_period_tagalog_name(period: TimePeriod) -> String:

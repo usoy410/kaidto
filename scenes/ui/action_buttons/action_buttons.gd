@@ -32,32 +32,19 @@ signal interact_pressed()
 			keyboard_hints.visible = show_keyboard_hints
 
 ## Flashlight action button instance.
-var flashlight_button: ActionButton
+@onready var flashlight_button: ActionButton = get_node_or_null("FlashlightButton") as ActionButton
 
 ## Run / sprint action button instance.
-var run_button: ActionButton
+@onready var run_button: ActionButton = get_node_or_null("RunButton") as ActionButton
 
 ## Interact action button instance.
-var interact_button: ActionButton
+@onready var interact_button: ActionButton = get_node_or_null("InteractButton") as ActionButton
 
 ## Container holding keyboard shortcut badges.
-var keyboard_hints: Control
+@onready var keyboard_hints: Control = get_node_or_null("KeyboardHints") as Control
 
-func _enter_tree() -> void:
-	_init_node_references()
-
-func _init_node_references() -> void:
-	if flashlight_button == null and has_node("FlashlightButton"):
-		flashlight_button = $FlashlightButton as ActionButton
-	if run_button == null and has_node("RunButton"):
-		run_button = $RunButton as ActionButton
-	if interact_button == null and has_node("InteractButton"):
-		interact_button = $InteractButton as ActionButton
-	if keyboard_hints == null and has_node("KeyboardHints"):
-		keyboard_hints = $KeyboardHints as Control
 
 func _ready() -> void:
-	_init_node_references()
 	if keyboard_hints != null:
 		keyboard_hints.visible = show_keyboard_hints
 	_setup_button_events()
@@ -92,9 +79,9 @@ func _connect_player() -> void:
 func _find_player() -> Player:
 	if not is_inside_tree() or get_tree() == null:
 		return null
-	var nodes := get_tree().get_nodes_in_group("player")
-	if not nodes.is_empty() and nodes[0] is Player:
-		return nodes[0] as Player
+	var found = get_tree().get_first_node_in_group("player")
+	if found is Player:
+		return found as Player
 	if get_tree().current_scene != null:
 		return get_tree().current_scene.find_child("Player", true, false) as Player
 	return null

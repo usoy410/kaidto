@@ -41,28 +41,23 @@ func _set_action(action: String, pressed: bool) -> void:
 
 ## Discovers the active Player node in the given tree or ancestor hierarchy.
 static func find_player(node: Node) -> Player:
-	if node == null: return null
-	# 1. Search up parent hierarchy (e.g. DayNightHUD -> barrio_map -> Player)
+	if node == null:
+		return null
+	if node.is_inside_tree() and node.get_tree() != null:
+		var found = node.get_tree().get_first_node_in_group("player")
+		if found is Player:
+			return found as Player
+		if node.get_tree().current_scene != null:
+			var sc_found = node.get_tree().current_scene.find_child("Player", true, false)
+			if sc_found is Player:
+				return sc_found as Player
 	var curr: Node = node.get_parent()
 	while curr != null:
 		if curr.has_node("Player"):
 			var p = curr.get_node("Player")
-			if p is Player: return p as Player
-		for child in curr.get_children():
-			if child is Player: return child as Player
+			if p is Player:
+				return p as Player
 		curr = curr.get_parent()
-
-	# 2. Search scene tree groups if inside tree
-	if node.is_inside_tree() and node.get_tree() != null:
-		var tree := node.get_tree()
-		var nodes := tree.get_nodes_in_group("player")
-		if not nodes.is_empty() and nodes[0] is Player: return nodes[0] as Player
-		if tree.current_scene != null:
-			var found = tree.current_scene.find_child("Player", true, false)
-			if found is Player: return found as Player
-		if tree.root != null:
-			var found = tree.root.find_child("Player", true, false)
-			if found is Player: return found as Player
 	return null
 
 
