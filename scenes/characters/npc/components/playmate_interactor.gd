@@ -3,57 +3,37 @@ extends Area2D
 
 ## Proximity interaction component for barrio playmates in Project Kaidto.
 ##
-## Manages Player detection, [E] / Interact button prompts, authentic Filipino
-## dialogue reactions, and the recruitment / invitation loop for Taguan (Hide & Seek).
-## Adheres strictly to the <150 lines component limit.
+## Manages Player detection, [E] prompts, Tagalog dialogue speech bubbles,
+## and triggering peer-to-peer invitations. Strictly <150 lines compliant.
 
-## Emitted when the player invites this playmate to join Taguan.
 signal playmate_invited(playmate: Node2D)
-
-## Emitted when dialogue speech bubble is displayed.
 signal dialogue_spoken(text: String)
 
-## Reference to the parent Playmate node.
 @onready var parent_playmate: Node2D = get_parent() as Node2D
-
-## Reference to the floating interaction prompt label.
 @onready var prompt_badge: Label = $PromptBadge
-
-## Reference to the floating speech bubble label.
 @onready var dialogue_badge: Label = $DialogueBadge
 
-## Whether this playmate has already accepted an invitation to play.
 var is_invited: bool = false:
 	set(value):
 		is_invited = value
 		_update_prompt_text()
 
-## Cached reference to the Player when inside interaction zone.
 var _player_inside: Node2D = null
-
-## Active tween for dialogue pop and fade out.
 var _dialogue_tween: Tween
 
 
 func _ready() -> void:
 	_ensure_references()
-	if prompt_badge != null:
-		prompt_badge.visible = false
-	if dialogue_badge != null:
-		dialogue_badge.visible = false
-
+	if prompt_badge != null: prompt_badge.visible = false
+	if dialogue_badge != null: dialogue_badge.visible = false
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
 
-## Ensures child node references are resolved before _ready if needed.
 func _ensure_references() -> void:
-	if parent_playmate == null:
-		parent_playmate = get_parent() as Node2D
-	if prompt_badge == null:
-		prompt_badge = get_node_or_null("PromptBadge")
-	if dialogue_badge == null:
-		dialogue_badge = get_node_or_null("DialogueBadge")
+	if parent_playmate == null: parent_playmate = get_parent() as Node2D
+	if prompt_badge == null: prompt_badge = get_node_or_null("PromptBadge")
+	if dialogue_badge == null: dialogue_badge = get_node_or_null("DialogueBadge")
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -78,46 +58,45 @@ func _on_player_interacted() -> void:
 		interact(_player_inside)
 
 
-## Handles [E] / Interact input from the player.
+## Handles [E] / Interact input from player or fellow peer playmate.
 func interact(actor: Node2D) -> void:
 	_ensure_references()
 	if not is_invited:
 		is_invited = true
-		var speech := _get_acceptance_dialogue()
-		show_dialogue(speech)
+		show_dialogue(_get_acceptance_dialogue())
 		playmate_invited.emit(parent_playmate)
+
+		# Opportunity to run and excitedly invite another friend after dialogue
+		if actor != null and (actor.is_in_group("player") or actor.name == "Player"):
+			var wander: Node = parent_playmate.get_node_or_null("PlaymateWanderController")
+			if wander != null and wander.has_method("try_invite_peer") and is_inside_tree() and get_tree() != null:
+				get_tree().create_timer(2.0).timeout.connect(func() -> void:
+					if is_instance_valid(wander) and randf() < 0.65:
+						wander.try_invite_peer()
+				)
 	else:
-		var speech := _get_reminder_dialogue()
-		show_dialogue(speech)
+		show_dialogue(_get_reminder_dialogue())
 
 	_play_prompt_bounce()
 
 
-## Returns persona-specific Tagalog dialogue accepting the Taguan invite.
 func _get_acceptance_dialogue() -> String:
 	var pname: String = parent_playmate.get("playmate_name") if parent_playmate != null else "Kalaro"
 	match pname:
-		"Jun-jun":
-			return "Tara, Taguan tayo! Maghanap ka ng Base Tree!"
-		"Carlo":
-			return "Sige! Saan ang Base natin? Pupunta ako doon."
-		"Maya":
-			return "Sali ako! Magtatago ako nang maayos, huwag n'yo 'kong iwan!"
-		_:
-			return "Tara, laro tayo ng Taguan!"
+		"Jun-jun": return "Tara, Taguan tayo! Maghanap ka ng Base Tree!"
+		"Carlo": return "Sige! Saan ang Base natin? Pupunta ako doon."
+		"Maya": return "Sali ako! Magtatago ako nang maayos, huwag n'yo 'kong iwan!"
+		_: return "Tara, laro tayo ng Taguan!"
 
 
-## Returns reminder dialogue when already invited.
 func _get_reminder_dialogue() -> String:
 	return "Pumili ka na ng Base Tree sa malaking puno!"
 
 
-## Displays a floating speech bubble above the playmate's head.
+## Displays floating speech bubble above character head.
 func show_dialogue(text: String, duration: float = 3.5) -> void:
 	_ensure_references()
-	if dialogue_badge == null:
-		return
-
+	if dialogue_badge == null: return
 	dialogue_badge.text = text
 	dialogue_badge.visible = true
 	dialogue_badge.modulate.a = 1.0
@@ -135,26 +114,21 @@ func show_dialogue(text: String, duration: float = 3.5) -> void:
 	dialogue_spoken.emit(text)
 
 
-## Updates prompt text based on invitation state.
 func _update_prompt_text() -> void:
 	_ensure_references()
-	if prompt_badge == null:
-		return
+	if prompt_badge == null: return
 	var pname: String = parent_playmate.get("playmate_name") if parent_playmate != null else "Kalaro"
 	prompt_badge.text = "[E] Kausapin si %s" % pname if is_invited else "[E] Yayain si %s" % pname
 
 
 func _show_prompt(visible_state: bool) -> void:
 	_ensure_references()
-	if prompt_badge != null:
-		prompt_badge.visible = visible_state
+	if prompt_badge != null: prompt_badge.visible = visible_state
 
 
 func _play_prompt_bounce() -> void:
-	if not is_inside_tree() or prompt_badge == null:
-		return
+	if not is_inside_tree() or prompt_badge == null: return
 	var tween := create_tween()
-	if tween == null:
-		return
+	if tween == null: return
 	tween.tween_property(prompt_badge, "scale", Vector2(1.15, 1.15), 0.08)
 	tween.tween_property(prompt_badge, "scale", Vector2.ONE, 0.12)

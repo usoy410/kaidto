@@ -4,6 +4,7 @@
 [ext_resource type="SpriteFrames" path="res://scenes/characters/common/character_1_sprite_frames.tres" id="2_sprite_frames"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npc/components/seeker_vision_cone.tscn" id="3_vision_cone"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npc/components/playmate_interactor.tscn" id="4_interactor"]
+[ext_resource type="Script" path="res://scenes/characters/npc/components/playmate_wander_controller.gd" id="5_wander_controller"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_playmate"]
 radius = 7.0
@@ -18,7 +19,7 @@ shadow_color = Color(0, 0, 0, 0.5)
 
 [node name="Playmate" type="CharacterBody2D" unique_id=208182910]
 y_sort_enabled = true
-collision_layer = 1
+collision_layer = 2
 collision_mask = 1
 script = ExtResource("1_playmate_script")
 
@@ -51,3 +52,6 @@ position = Vector2(0, -18)
 
 [node name="PlaymateInteractor" parent="." instance=ExtResource("4_interactor")]
 position = Vector2(0, -9)
+
+[node name="PlaymateWanderController" type="Node2D" parent="." unique_id=609182744]
+script = ExtResource("5_wander_controller")

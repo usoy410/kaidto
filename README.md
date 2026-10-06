@@ -337,6 +337,15 @@ An authentic cultural recreation of the traditional barrio game *Taguan*:
     - **Carlo**: Sky Blue tint (`Color(0.55, 0.85, 1.15)`), 195 px/s sprint speed.
     - **Maya**: Mint Lime tint (`Color(0.75, 1.1, 0.75)`), 175 px/s sprint speed.
   - Autonomous steering towards targets (`move_to`), synchronized 8-directional walk/idle animations, retro floating nametags, and bush concealment alpha fading.
+- **Proximity Invitations & Speech Bubbles (`scenes/characters/npc/components/playmate_interactor.gd`)**:
+  - Proximity detection prompts: Approaching a friend displays tactile prompt `[E] Yayain si Jun-jun`.
+  - Authentic spoken dialogue bubbles: Friends respond with animated speech bubbles (*"Tara, Taguan tayo! Maghanap ka ng Base Tree!"*).
+- **Autonomous Wander & Personal Space Avoidance (`scenes/characters/npc/components/playmate_wander_controller.gd`)**:
+  - **Living Barrio Ambient Stroll**: Playmates wander casually in 25-75px radius strolls around their home territory instead of standing static like statues.
+  - **Player Personal Space Buffer (>70px)**: When the player approaches within 70px, the playmate yields and steps backward, preventing crowding or obstructing movement.
+  - **Collision Layer Decoupling**: Set to `collision_layer = 2`, `collision_mask = 1`—playmates collide with environment obstacles but pass through the player cleanly to prevent physical snagging.
+  - **Peer-to-Peer Invitation Chain**: Invited playmates can run over to nearby uninvited playmates (*"Yayain ko si Carlo!"*) and recruit them to join the game.
+  - **Base Tree Loitering**: Invited playmates gather around the active Base Tree in a 40-75px radius, ready for the match.
 - **Dynamic Base Tree Selection (`scenes/objects/taguan/taguan_base_spot.tscn`)**:
   - Walk up to any tree in the barrio and press <kbd>E</kbd> or the HUD Interact button to designate it as the match's Mother Tree (*Puno / Base*).
   - Procedural ground chalk ring (`_draw()`) indicates the active base with mutual exclusion across all trees in the barrio.

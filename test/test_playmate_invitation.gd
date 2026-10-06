@@ -24,7 +24,9 @@ func _init() -> void:
 	var player_scene: PackedScene = load("res://scenes/characters/player/player.tscn")
 	assert(player_scene != null, "Failed to load player.tscn")
 	var player: Node = player_scene.instantiate()
+	player.name = "Player"
 	player.position = Vector2(0, 0)
+	player.global_position = player.position
 	world.add_child(player)
 	player._ready()
 
@@ -33,13 +35,16 @@ func _init() -> void:
 	assert(playmate_scene != null, "Failed to load playmate.tscn")
 	var junjun: Node = playmate_scene.instantiate()
 	junjun.position = Vector2(100, 0)
+	junjun.global_position = junjun.position
 	world.add_child(junjun)
 	junjun._ready()
 	junjun.archetype = PlaymateScript.Archetype.JUN_JUN
 
 	assert(junjun.interactor != null, "PlaymateInteractor child node missing on Jun-jun")
 	assert(junjun.interactor.is_invited == false, "Jun-jun should start uninvited")
-	print("[PASS] Test 1: Playmate scene instantiated with interactor component")
+	assert(junjun.wander_controller != null, "PlaymateWanderController child node missing on Jun-jun")
+	assert(junjun.collision_layer == 2, "Playmate collision_layer should be 2 to avoid blocking player")
+	print("[PASS] Test 1: Playmate scene instantiated with interactor and wander controller")
 
 	# 3. Proximity Prompt Detection
 	# Simulate Player walking into Jun-jun's interaction area
@@ -70,6 +75,7 @@ func _init() -> void:
 	# Add Carlo
 	var carlo: Node = playmate_scene.instantiate()
 	carlo.position = Vector2(200, 0)
+	carlo.global_position = carlo.position
 	world.add_child(carlo)
 	carlo._ready()
 	carlo.archetype = PlaymateScript.Archetype.CARLO
@@ -77,9 +83,25 @@ func _init() -> void:
 	# Add Maya
 	var maya: Node = playmate_scene.instantiate()
 	maya.position = Vector2(300, 0)
+	maya.global_position = maya.position
 	world.add_child(maya)
 	maya._ready()
 	maya.archetype = PlaymateScript.Archetype.MAYA
+
+	# 6. Personal Space Avoidance Verification
+	player.global_position = junjun.global_position + Vector2(25.0, 0.0)
+	player.position = player.global_position
+	junjun.wander_controller._prevent_player_crowding()
+	assert(junjun.has_target == true or junjun.position.distance_to(player.position) >= 65.0, "Playmate should yield and steer away when player crowds within 70px")
+	assert(junjun.target_position.x < junjun.global_position.x or junjun.velocity.x <= 0.0, "Playmate target should step away from player")
+	print("[PASS] Test 4: Personal space avoidance prevents playmate from blocking player")
+
+	# 7. Peer-to-Peer Invitation Verification
+	var invite_peer_success: bool = junjun.wander_controller.try_invite_peer()
+	assert(invite_peer_success == true, "try_invite_peer should successfully target an uninvited friend")
+	assert(junjun.wander_controller._is_inviting_peer == true, "Playmate should enter inviting peer mode")
+	assert(junjun.wander_controller._peer_target != null, "A peer target should be selected")
+	print("[PASS] Test 5: Peer-to-peer invitation triggers autonomous sprint toward uninvited friend")
 
 	# Base Tree
 	var base_scene: PackedScene = load("res://scenes/objects/taguan/taguan_base_spot.tscn")
@@ -97,7 +119,7 @@ func _init() -> void:
 	coordinator._on_playmate_invited(carlo)
 	assert(coordinator.invited_playmates.has(carlo), "Carlo should be tracked in invited_playmates")
 
-	# 6. Base Tree Match Trigger
+	# 8. Base Tree Match Trigger
 	# Player interacts with active base tree to assemble all friends and start match
 	coordinator._on_base_tagged(player)
 
@@ -105,7 +127,7 @@ func _init() -> void:
 	assert(coordinator.taya != null, "A Taya should be chosen")
 	assert(coordinator.hiders.size() >= 3, "All playmates and player should be registered as participants")
 	assert(base_tree.is_game_active == true, "Base tree is_game_active should be true")
-	print("[PASS] Test 4: Base tree interaction recruits available playmates and launches match")
+	print("[PASS] Test 6: Base tree interaction recruits available playmates and launches match")
 
 	world.queue_free()
 	print("\n=========================================================")

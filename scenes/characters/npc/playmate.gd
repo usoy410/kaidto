@@ -112,6 +112,9 @@ var taguan_state: TaguanState = TaguanState.IDLE:
 ## Reference to the child PlaymateInteractor node.
 @onready var interactor: Area2D = get_node_or_null("PlaymateInteractor")
 
+## Reference to the child PlaymateWanderController node.
+@onready var wander_controller: Node2D = get_node_or_null("PlaymateWanderController")
+
 ## Whether this playmate has been invited to play Taguan.
 var is_invited: bool:
 	get:
@@ -149,6 +152,8 @@ func _ensure_node_references() -> void:
 		vision_cone = get_node_or_null("SeekerVisionCone")
 	if interactor == null:
 		interactor = get_node_or_null("PlaymateInteractor")
+	if wander_controller == null:
+		wander_controller = get_node_or_null("PlaymateWanderController")
 
 
 func _physics_process(delta: float) -> void:
