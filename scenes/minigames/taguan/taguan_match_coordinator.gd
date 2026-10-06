@@ -64,6 +64,9 @@ var saved_hiders: Array[Node2D] = []
 ## Hiders who have been spotted and caught.
 var caught_hiders: Array[Node2D] = []
 
+## Playmates who have accepted an invitation to join the Taguan match.
+var invited_playmates: Array[Node2D] = []
+
 ## Hider currently being actively pursued to the base by the Seeker.
 var current_chase_target: Node2D = null
 
@@ -74,11 +77,13 @@ var _countdown_seconds: int = 15
 var _tick_timer: float = 0.0
 
 ## Reference to the HUD interface widget.
-@onready var hud: Control = get_node_or_null("TaguanHUD")
+@onready var hud: Control = get_node_or_null("CanvasLayer/TaguanHUD") if has_node("CanvasLayer/TaguanHUD") else get_node_or_null("TaguanHUD")
 
 
 ## Ensures HUD reference is resolved.
 func _ensure_hud() -> void:
+	if hud == null and has_node("CanvasLayer/TaguanHUD"):
+		hud = get_node_or_null("CanvasLayer/TaguanHUD")
 	if hud == null:
 		hud = get_node_or_null("TaguanHUD")
 
@@ -90,6 +95,7 @@ func _ready() -> void:
 		for spot in get_tree().get_nodes_in_group("taguan_base_spots"):
 			if spot is BaseSpotScript:
 				_connect_base_spot(spot)
+		_connect_playmates()
 
 
 func _physics_process(delta: float) -> void:
@@ -155,10 +161,20 @@ func _connect_base_spot(spot: Area2D) -> void:
 ## Handles player walking up and selecting a base tree in the open world.
 func _on_base_selected(spot: Area2D) -> void:
 	active_base = spot
+	# Direct any invited playmates to gather near the designated base tree
+	for pm in invited_playmates:
+		if pm != null and pm.has_method("move_to"):
+			var offset := Vector2(randf_range(-25.0, 25.0), randf_range(20.0, 35.0))
+			pm.move_to(active_base.global_position + offset, false)
 
 
 ## Handles any participant (Player or NPC) interacting with the base tree.
 func _on_base_tagged(actor: Node2D) -> void:
+	if phase == MatchPhase.IDLE:
+		# Player interacted with active base outside active match: trigger game start!
+		_trigger_game_start_from_base(actor)
+		return
+
 	if phase != MatchPhase.SEEKING:
 		return
 
@@ -169,6 +185,109 @@ func _on_base_tagged(actor: Node2D) -> void:
 	elif hiders.has(actor) and not saved_hiders.has(actor):
 		# Hider touched base! Save them
 		_save_hider(actor)
+
+
+## Automatically connects to all Playmate interaction signals across the barrio.
+func _connect_playmates() -> void:
+	if not is_inside_tree():
+		return
+	for node in get_tree().get_nodes_in_group("playmates"):
+		var interactor: Area2D = node.get_node_or_null("PlaymateInteractor")
+		if interactor != null and not interactor.playmate_invited.is_connected(_on_playmate_invited):
+			interactor.playmate_invited.connect(_on_playmate_invited)
+
+
+## Triggered when the player approaches and invites an individual Playmate.
+func _on_playmate_invited(playmate: Node2D) -> void:
+	if not invited_playmates.has(playmate):
+		invited_playmates.append(playmate)
+
+	# Direct playmate toward active base tree if already selected
+	if active_base != null and playmate.has_method("move_to"):
+		var offset := Vector2(randf_range(-25.0, 25.0), randf_range(20.0, 35.0))
+		playmate.move_to(active_base.global_position + offset, false)
+
+	var pname: String = playmate.get("playmate_name") if playmate.get("playmate_name") != null else playmate.name
+	if invited_playmates.size() >= 3:
+		_notify_hud("Kumpleto na ang kalaro!", "Pumunta sa Base Tree para magsimula!")
+	else:
+		_notify_hud("Niyaya si %s!" % [pname], "Kalaro: %d/3" % [invited_playmates.size()])
+
+
+## Broadcasts notification message to the hanging wooden signboard HUD if available.
+func _notify_hud(title: String, subtitle: String = "") -> void:
+	if not is_inside_tree():
+		return
+	for h in get_tree().get_nodes_in_group("hud"):
+		if h.has_method("show_notification"):
+			h.show_notification(title, subtitle)
+			return
+
+
+## Starts a Taguan round from the active base tree, gathering all barrio friends.
+func _trigger_game_start_from_base(trigger_actor: Node2D = null) -> void:
+	if active_base == null:
+		return
+
+	_connect_playmates()
+
+	var available_playmates: Array[Node2D] = []
+	if is_inside_tree():
+		for node in get_tree().get_nodes_in_group("playmates"):
+			if node is Node2D and not available_playmates.has(node):
+				available_playmates.append(node)
+
+	# Check parent container / siblings (world level or test suite)
+	if get_parent() != null:
+		for sibling in get_parent().get_children():
+			if (sibling is PlaymateScript or sibling.has_node("PlaymateInteractor")) and not available_playmates.has(sibling):
+				available_playmates.append(sibling)
+			elif sibling.name == "Playmates":
+				for pm in sibling.get_children():
+					if not available_playmates.has(pm):
+						available_playmates.append(pm)
+
+	# Also incorporate any individually tracked playmates
+	for pm in invited_playmates:
+		if pm is Node2D and not available_playmates.has(pm):
+			available_playmates.append(pm)
+
+	if available_playmates.is_empty():
+		return
+
+	# Mark all as invited
+	for pm in available_playmates:
+		if not invited_playmates.has(pm):
+			invited_playmates.append(pm)
+		if pm.has_method("set"):
+			pm.set("is_invited", true)
+
+	# Discover player in tree
+	var player_node: Node2D = null
+	if is_inside_tree():
+		var players := get_tree().get_nodes_in_group("player")
+		if not players.is_empty() and players[0] is Node2D:
+			player_node = players[0]
+	if player_node == null and trigger_actor != null:
+		player_node = trigger_actor
+	if player_node == null and get_parent() != null:
+		player_node = get_parent().get_node_or_null("Player")
+
+	var participants: Array[Node2D] = []
+	participants.append_array(available_playmates)
+	if player_node != null and not participants.has(player_node):
+		participants.append(player_node)
+
+	# Designate Jun-jun or first playmate as Taya
+	var chosen_taya: Node2D = available_playmates[0]
+	for pm in available_playmates:
+		if pm.get("playmate_name") == "Jun-jun":
+			chosen_taya = pm
+			break
+
+	var taya_name: String = chosen_taya.get("playmate_name") if chosen_taya.get("playmate_name") != null else chosen_taya.name
+	_notify_hud("Nagsimula ang Taguan!", "Si %s ang Taya! Magtago na!" % [taya_name])
+	start_match(active_base, chosen_taya, participants)
 
 
 ## Saves a hider and checks for the special "Save All!" cultural rule.

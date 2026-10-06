@@ -109,11 +109,28 @@ var taguan_state: TaguanState = TaguanState.IDLE:
 ## Reference to the optional child SeekerVisionCone node.
 @onready var vision_cone: Node2D = get_node_or_null("SeekerVisionCone")
 
+## Reference to the child PlaymateInteractor node.
+@onready var interactor: Area2D = get_node_or_null("PlaymateInteractor")
+
+## Whether this playmate has been invited to play Taguan.
+var is_invited: bool:
+	get:
+		if interactor != null:
+			return interactor.is_invited
+		return _is_invited
+	set(value):
+		_is_invited = value
+		if interactor != null:
+			interactor.is_invited = value
+
+var _is_invited: bool = false
+
 
 func _ready() -> void:
 	# Ensure Y-sorting is enabled on the character root for natural 2.5D layering
 	y_sort_enabled = true
 	add_to_group("hiders")
+	add_to_group("playmates")
 	_ensure_node_references()
 	_apply_archetype_preset()
 	_update_visuals()
@@ -130,6 +147,8 @@ func _ensure_node_references() -> void:
 		nametag_label = get_node_or_null("Nametag")
 	if vision_cone == null:
 		vision_cone = get_node_or_null("SeekerVisionCone")
+	if interactor == null:
+		interactor = get_node_or_null("PlaymateInteractor")
 
 
 func _physics_process(delta: float) -> void:

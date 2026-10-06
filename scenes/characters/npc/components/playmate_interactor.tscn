@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/characters/npc/components/playmate_interactor.gd" id="1_interactor_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_proximity"]
+radius = 38.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt"]
+font_size = 10
+font_color = Color(1, 0.95, 0.82, 1)
+outline_size = 3
+outline_color = Color(0.12, 0.1, 0.08, 0.95)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.5)
+
+[sub_resource type="LabelSettings" id="LabelSettings_dialogue"]
+font_size = 11
+font_color = Color(0.15, 0.12, 0.08, 1)
+outline_size = 2
+outline_color = Color(1, 1, 1, 0.9)
+shadow_size = 1
+shadow_color = Color(0, 0, 0, 0.2)
+
+[node name="PlaymateInteractor" type="Area2D" unique_id=921837401]
+script = ExtResource("1_interactor_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=921837402]
+shape = SubResource("CircleShape2D_proximity")
+
+[node name="PromptBadge" type="Label" parent="." unique_id=921837403]
+offset_left = -70.0
+offset_top = -78.0
+offset_right = 70.0
+offset_bottom = -62.0
+pivot_offset = Vector2(70, 8)
+text = "[E] Yayain si Jun-jun"
+label_settings = SubResource("LabelSettings_prompt")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DialogueBadge" type="Label" parent="." unique_id=921837404]
+offset_left = -90.0
+offset_top = -105.0
+offset_right = 90.0
+offset_bottom = -80.0
+pivot_offset = Vector2(90, 12)
+text = "Tara, Taguan tayo!"
+label_settings = SubResource("LabelSettings_dialogue")
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

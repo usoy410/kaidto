@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/characters/npc/playmate.gd" id="1_playmate_script"]
 [ext_resource type="SpriteFrames" path="res://scenes/characters/common/character_1_sprite_frames.tres" id="2_sprite_frames"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npc/components/seeker_vision_cone.tscn" id="3_vision_cone"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc/components/playmate_interactor.tscn" id="4_interactor"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_playmate"]
 radius = 7.0
@@ -47,3 +48,6 @@ vertical_alignment = 1
 [node name="SeekerVisionCone" parent="." instance=ExtResource("3_vision_cone")]
 visible = false
 position = Vector2(0, -18)
+
+[node name="PlaymateInteractor" parent="." instance=ExtResource("4_interactor")]
+position = Vector2(0, -9)

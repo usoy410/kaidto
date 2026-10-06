@@ -14,6 +14,9 @@
 [ext_resource type="PackedScene" uid="uid://k5pjip63okmh" path="res://scenes/objects/rocks/rock.tscn" id="8_rock_prop"]
 [ext_resource type="PackedScene" uid="uid://cy81kpvsmv0k3" path="res://scenes/world/day_night_cycle/day_night_cycle.tscn" id="9_dnc"]
 [ext_resource type="PackedScene" uid="uid://c6yv8xq5f4s2h" path="res://scenes/ui/hud/day_night_hud.tscn" id="10_dnhud"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc/playmate.tscn" id="11_playmate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/taguan/taguan_base_spot.tscn" id="12_taguan_base"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/taguan/taguan_match_coordinator.tscn" id="13_taguan_coordinator"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qwou4"]
 texture = ExtResource("1_dc5r8")
@@ -140,6 +143,30 @@ position = Vector2(350, 100)
 
 [node name="Rock2" parent="Props" unique_id=1248814532 instance=ExtResource("8_rock_prop")]
 position = Vector2(997, -64)
+
+[node name="TaguanBaseSpot1" parent="Props" instance=ExtResource("12_taguan_base")]
+position = Vector2(80, -192)
+
+[node name="TaguanBaseSpot2" parent="Props" instance=ExtResource("12_taguan_base")]
+position = Vector2(784, -224)
+
+[node name="Playmates" type="Node2D" parent="." unique_id=604114530]
+z_index = 1
+y_sort_enabled = true
+
+[node name="Junjun" parent="Playmates" instance=ExtResource("11_playmate")]
+position = Vector2(490, 160)
+archetype = 1
+
+[node name="Carlo" parent="Playmates" instance=ExtResource("11_playmate")]
+position = Vector2(170, -90)
+archetype = 2
+
+[node name="Maya" parent="Playmates" instance=ExtResource("11_playmate")]
+position = Vector2(720, 40)
+archetype = 3
+
+[node name="TaguanMatchCoordinator" parent="." instance=ExtResource("13_taguan_coordinator")]
 
 [node name="DayNightCycle" parent="." unique_id=954092573 instance=ExtResource("9_dnc")]
 
