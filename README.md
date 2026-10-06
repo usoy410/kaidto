@@ -340,12 +340,12 @@ An authentic cultural recreation of the traditional barrio game *Taguan*:
 - **Proximity Invitations & Speech Bubbles (`scenes/characters/npc/components/playmate_interactor.gd`)**:
   - Proximity detection prompts: Approaching a friend displays tactile prompt `[E] Yayain si Jun-jun`.
   - Authentic spoken dialogue bubbles: Friends respond with animated speech bubbles (*"Tara, Taguan tayo! Maghanap ka ng Base Tree!"*).
-- **Autonomous Wander & Personal Space Avoidance (`scenes/characters/npc/components/playmate_wander_controller.gd`)**:
-  - **Living Barrio Ambient Stroll**: Playmates wander casually in 25-75px radius strolls around their home territory instead of standing static like statues.
-  - **Player Personal Space Buffer (>70px)**: When the player approaches within 70px, the playmate yields and steps backward, preventing crowding or obstructing movement.
-  - **Collision Layer Decoupling**: Set to `collision_layer = 2`, `collision_mask = 1`—playmates collide with environment obstacles but pass through the player cleanly to prevent physical snagging.
-  - **Peer-to-Peer Invitation Chain**: Invited playmates can run over to nearby uninvited playmates (*"Yayain ko si Carlo!"*) and recruit them to join the game.
-  - **Base Tree Loitering**: Invited playmates gather around the active Base Tree in a 40-75px radius, ready for the match.
+- **Autonomous Wander, Player Pause & Companion Travel (`scenes/characters/npc/components/playmate_wander_controller.gd`)**:
+  - **Living Barrio Ambient Stroll**: Uninvited playmates wander casually in 25-75px radius strolls around their home territory instead of standing static like statues.
+  - **Natural NPC Pause on Approach / Bump**: When uninvited, playmates never run away or avoid the player; if the player approaches within 45px or bumps into them, the playmate naturally pauses walking, halts movement, and faces the player.
+  - **Companion Travel When Invited**: Once invited, playmates travel with the player in search of more kids, following comfortably while pausing if close (<50px) so as not to hinder the player's walking path.
+  - **Autonomous Peer-to-Peer Invitation Chain**: While traveling with the player, invited playmates retain their own autonomous behavior and can spot uninvited friends, excitedly shout (*"Yayain ko si Carlo!"*), and sprint over to recruit them.
+  - **Base Tree Gathering**: Once friends are recruited and a Base Tree is selected, playmates loiter comfortably around the active Base Tree awaiting the start of the match.
 - **Dynamic Base Tree Selection (`scenes/objects/taguan/taguan_base_spot.tscn`)**:
   - Walk up to any tree in the barrio and press <kbd>E</kbd> or the HUD Interact button to designate it as the match's Mother Tree (*Puno / Base*).
   - Procedural ground chalk ring (`_draw()`) indicates the active base with mutual exclusion across all trees in the barrio.

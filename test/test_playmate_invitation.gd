@@ -88,13 +88,30 @@ func _init() -> void:
 	maya._ready()
 	maya.archetype = PlaymateScript.Archetype.MAYA
 
-	# 6. Personal Space Avoidance Verification
-	player.global_position = junjun.global_position + Vector2(25.0, 0.0)
+	# 6. Normal NPC Pause & Companion Travel Verification
+	# Test A: Uninvited playmate (Carlo) pauses walking when player goes near
+	carlo.move_to(Vector2(250, 0))
+	assert(carlo.has_target == true, "Carlo should initially have walk target")
+	player.global_position = carlo.global_position + Vector2(25.0, 0.0)
 	player.position = player.global_position
-	junjun.wander_controller._prevent_player_crowding()
-	assert(junjun.has_target == true or junjun.position.distance_to(player.position) >= 65.0, "Playmate should yield and steer away when player crowds within 70px")
-	assert(junjun.target_position.x < junjun.global_position.x or junjun.velocity.x <= 0.0, "Playmate target should step away from player")
-	print("[PASS] Test 4: Personal space avoidance prevents playmate from blocking player")
+	carlo.wander_controller._process_uninvited_behavior(0.016)
+	assert(carlo.wander_controller.is_paused_near_player == true, "Carlo should pause walking when player is near (<45px)")
+	assert(carlo.has_target == false, "Carlo movement should halt when paused near player")
+
+	# Test B: Invited playmate (Jun-jun) travels with player when player moves ahead
+	player.global_position = Vector2(260, 0)
+	player.position = player.global_position
+	junjun.wander_controller._process_invited_behavior(0.016)
+	assert(junjun.has_target == true, "Jun-jun should travel with player when player moves ahead (>80px)")
+	assert(junjun.target_position.x > junjun.global_position.x, "Jun-jun travel target should follow towards player")
+
+	# Test C: Invited playmate halts movement when close to player (<50px) to not crowd
+	player.global_position = junjun.global_position + Vector2(30.0, 0.0)
+	player.position = player.global_position
+	junjun.wander_controller._process_invited_behavior(0.016)
+	assert(junjun.wander_controller.is_paused_near_player == true, "Jun-jun should pause walking when close to player (<50px)")
+	assert(junjun.has_target == false, "Jun-jun should halt movement so as not to hinder player")
+	print("[PASS] Test 4: Uninvited NPC pauses walking when near player; invited playmate travels with player")
 
 	# 7. Peer-to-Peer Invitation Verification
 	var invite_peer_success: bool = junjun.wander_controller.try_invite_peer()
