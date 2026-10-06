@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/characters/npc/components/seeker_vision_cone.gd" id="1_cone_script"]
+
+[node name="SeekerVisionCone" type="Node2D" unique_id=981240192]
+script = ExtResource("1_cone_script")

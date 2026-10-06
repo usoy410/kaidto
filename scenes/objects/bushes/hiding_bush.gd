@@ -19,6 +19,9 @@ signal player_hidden(is_hidden: bool)
 ## Reference to the Sprite2D displaying the bush texture.
 @onready var sprite: Sprite2D = $Sprite2D
 
+## Reference to the LightOccluder2D node casting dynamic flashlight shadows behind the bush.
+@onready var light_occluder: LightOccluder2D = $LightOccluder2D
+
 ## Active tween handling transparency transitions.
 var _fade_tween: Tween
 

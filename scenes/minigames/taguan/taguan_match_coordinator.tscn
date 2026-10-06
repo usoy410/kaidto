@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/minigames/taguan/taguan_match_coordinator.gd" id="1_coordinator_script"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/taguan/taguan_hud.tscn" id="2_taguan_hud"]
+
+[node name="TaguanMatchCoordinator" type="Node2D" unique_id=712948102]
+script = ExtResource("1_coordinator_script")
+
+[node name="TaguanHUD" parent="." instance=ExtResource("2_taguan_hud")]

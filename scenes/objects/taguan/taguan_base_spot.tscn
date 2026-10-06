@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/objects/taguan/taguan_base_spot.gd" id="1_base_spot_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_base_zone"]
+radius = 48.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt"]
+font_size = 11
+font_color = Color(1, 0.96, 0.88, 1)
+outline_size = 3
+outline_color = Color(0.12, 0.1, 0.08, 0.95)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.5)
+
+[node name="TaguanBaseSpot" type="Area2D" unique_id=718294012]
+script = ExtResource("1_base_spot_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=819203841]
+shape = SubResource("CircleShape2D_base_zone")
+
+[node name="PromptBadge" type="Label" parent="." unique_id=928374615]
+offset_left = -60.0
+offset_top = -68.0
+offset_right = 60.0
+offset_bottom = -50.0
+pivot_offset = Vector2(60, 9)
+text = "[E] Gawing Base"
+label_settings = SubResource("LabelSettings_prompt")
+horizontal_alignment = 1
+vertical_alignment = 1

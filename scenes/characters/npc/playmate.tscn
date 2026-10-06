@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/characters/npc/playmate.gd" id="1_playmate_script"]
+[ext_resource type="SpriteFrames" path="res://scenes/characters/common/character_1_sprite_frames.tres" id="2_sprite_frames"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc/components/seeker_vision_cone.tscn" id="3_vision_cone"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_playmate"]
+radius = 7.0
+height = 18.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_nametag"]
+font_size = 11
+outline_size = 3
+outline_color = Color(0.12, 0.12, 0.14, 0.95)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.5)
+
+[node name="Playmate" type="CharacterBody2D" unique_id=208182910]
+y_sort_enabled = true
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("1_playmate_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=309182741]
+light_mask = 2
+position = Vector2(0, -9)
+sprite_frames = ExtResource("2_sprite_frames")
+animation = &"south_idle"
+offset = Vector2(0, -27)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=409182742]
+position = Vector2(-1, -9)
+shape = SubResource("CapsuleShape2D_playmate")
+
+[node name="Nametag" type="Label" parent="." unique_id=509182743]
+offset_left = -40.0
+offset_top = -62.0
+offset_right = 40.0
+offset_bottom = -46.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Jun-jun"
+label_settings = SubResource("LabelSettings_nametag")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SeekerVisionCone" parent="." instance=ExtResource("3_vision_cone")]
+visible = false
+position = Vector2(0, -18)

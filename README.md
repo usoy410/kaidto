@@ -33,6 +33,14 @@ res://
 │   │   ├── direction_8.gd                # 8-way directional mathematics & animation prefixes
 │   │   └── node_utils.gd                 # Resilient tree node discovery (Player, DayNightCycle)
 │   ├── characters/
+│   │   ├── common/                       # Shared character resources
+│   │   │   └── character_1_sprite_frames.tres # Shared 8-direction walk/idle SpriteFrames
+│   │   ├── npc/                          # Modulated barrio playmates & NPCs
+│   │   │   ├── components/               # Specialized NPC sub-components
+│   │   │   │   ├── seeker_vision_cone.gd # 85° FOV, LoS raycasting & bush stealth detection
+│   │   │   │   └── seeker_vision_cone.tscn
+│   │   │   ├── playmate.gd               # Autonomous steering, Taguan stealth & presets
+│   │   │   └── playmate.tscn             # CharacterBody2D with dynamic CanvasItem modulate
 │   │   └── player/                       # Player character scene & modular controller
 │   │       ├── components/               # Dedicated player sub-components
 │   │       │   ├── flashlight_controller.gd    # Flashlight aiming, rotation & shadow controller
@@ -49,6 +57,9 @@ res://
 │   │   ├── rocks/                        # Rock obstacles with ground base collision
 │   │   │   ├── rock.gd
 │   │   │   └── rock.tscn
+│   │   ├── taguan/                       # Taguan minigame interactive elements
+│   │   │   ├── taguan_base_spot.gd       # Dynamic base tree selection & Save! interaction
+│   │   │   └── taguan_base_spot.tscn     # Area2D with procedural chalk ring & prompt badge
 │   │   └── trees/                        # Canopy trees with trunk collision & Y-sort
 │   │       ├── tree_large.gd
 │   │       └── tree_large.tscn
@@ -170,9 +181,9 @@ Project Kaidto utilizes Godot 4's 2D Y-Sorting engine to achieve natural depth p
   - The house origin is placed at the foundation contact line; collision blocks only the foundation so the player can walk behind the roof and be visually layered behind it.
   - Trees have collision only at the trunk, allowing the player to walk behind the canopy.
 - **Ground-Level Light Occluders (`LightOccluder2D`)**:
-  - `TreeLarge`, `CoconutTree`, `Rock`, and `House` (including `House_Nipa`) feature dedicated `LightOccluder2D` nodes strictly contoured to their ground base footprints (trunk, rock base, or foundation).
+  - `TreeLarge`, `CoconutTree`, `Rock`, `HidingBush`, and `House` (including `House_Nipa`) feature dedicated `LightOccluder2D` nodes strictly contoured to their ground base footprints (trunk, rock base, foliage footprint, or foundation).
   - Crucially, tree occluders avoid the elevated foliage canopy, ensuring flashlight shadows stretch naturally along the ground without cutting through or occluding treetops.
-  - Houses cast expansive, solid shadows across the ground behind them, serving as primary team hiding zones for *Taguan*.
+  - Bushes and houses cast solid shadows across the ground behind them, serving as primary hiding zones for *Taguan*.
 - **Adding New Props With Automatic Shadows (`scenes/objects/common/ground_occluder_2d.gd`)**:
   - For any new tree, rock, building, crate, or fence asset, simply add a `LightOccluder2D` node and attach the [`GroundOccluder2D`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/objects/common/ground_occluder_2d.gd) script.
   - It automatically detects the obstacle's `CollisionShape2D` (supporting `CapsuleShape2D`, `CircleShape2D`, `RectangleShape2D`, and `ConvexPolygonShape2D`) and generates a matching ground-level `OccluderPolygon2D` with 360-degree culling disabled (`CULL_DISABLED`), eliminating manual vertex plotting.
@@ -316,6 +327,30 @@ An authentic, thumb-friendly hybrid controller combining a **360-degree analog v
 
 ---
 
+## 🏃 Taguan (Hide & Seek) Minigame System
+
+An authentic cultural recreation of the traditional barrio game *Taguan*:
+
+- **Modulated Playmate NPCs (`scenes/characters/npc/playmate.tscn`)**:
+  - Reuses the player's 8-directional sprite sheets via `CanvasItem.modulate` to generate unique barrio playmates without asset bloat:
+    - **Jun-jun**: Terracotta Orange tint (`Color(1.2, 0.65, 0.45)`), 210 px/s sprint speed.
+    - **Carlo**: Sky Blue tint (`Color(0.55, 0.85, 1.15)`), 195 px/s sprint speed.
+    - **Maya**: Mint Lime tint (`Color(0.75, 1.1, 0.75)`), 175 px/s sprint speed.
+  - Autonomous steering towards targets (`move_to`), synchronized 8-directional walk/idle animations, retro floating nametags, and bush concealment alpha fading.
+- **Dynamic Base Tree Selection (`scenes/objects/taguan/taguan_base_spot.tscn`)**:
+  - Walk up to any tree in the barrio and press <kbd>E</kbd> or the HUD Interact button to designate it as the match's Mother Tree (*Puno / Base*).
+  - Procedural ground chalk ring (`_draw()`) indicates the active base with mutual exclusion across all trees in the barrio.
+  - Contextual prompt switching: `[E] Gawing Base` -> `★ Base ng Taguan` -> `[E] Save!`.
+- **Seeker AI Line-of-Sight Vision Cone (`scenes/characters/npc/components/seeker_vision_cone.tscn`)**:
+  - 85-degree field-of-view, 220px view distance with 2D physics raycasts respecting terrain and buildings.
+  - Full concealment bypass: hiders inside `HidingBush` entities are 100% invisible to the Seeker.
+  - Synchronized with `Playmate.taguan_state == TAYA` and directional facing.
+- **Match Coordinator & Authentic Chant HUD (`scenes/minigames/taguan/`)**:
+  - Full match lifecycle: Base Tree designation -> 15-second rhythmic chant countdown (*"Tagu-taguan, maliwanag ang buwan!"*) -> autonomous hider scatter -> Seeker patrol & base sprint -> *"Bong!"* vs *"Save!"* / *"Save All!"* resolution.
+  - Tactile wooden banner HUD widget (`taguan_hud.gd`, 83 lines, `<150` lines rule compliant) featuring live chant subtitle sync, countdown display, and live player status (*"Nakatago: 3 | Ligtas: 0 | Huli: 0"*).
+
+---
+
 ## 🚀 Running the Project
 
 Open the project in **Godot 4.7+** or execute via CLI:
@@ -331,6 +366,10 @@ godot --headless -s test/test_action_buttons.gd
 godot --headless -s test/test_day_night_cycle.gd
 godot --headless -s test/test_flashlight_running_circle.gd
 godot --headless -s test/test_flashlight_shadows.gd
+godot --headless -s test/test_playmate.gd
+godot --headless -s test/test_seeker_vision_cone.gd
+godot --headless -s test/test_taguan_base_spot.gd
+godot --headless -s test/test_taguan_match.gd
 
 # Or launch Godot editor
 godot --editor

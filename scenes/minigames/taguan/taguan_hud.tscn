@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/minigames/taguan/taguan_hud.gd" id="1_hud_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+bg_color = Color(0.16, 0.11, 0.08, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.32, 0.2, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="LabelSettings" id="LabelSettings_chant"]
+font_size = 12
+font_color = Color(1, 0.85, 0.45, 1)
+outline_size = 3
+outline_color = Color(0.1, 0.08, 0.06, 0.95)
+
+[sub_resource type="LabelSettings" id="LabelSettings_timer"]
+font_size = 16
+font_color = Color(1, 0.98, 0.9, 1)
+outline_size = 3
+outline_color = Color(0.12, 0.08, 0.05, 0.95)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.5)
+
+[sub_resource type="LabelSettings" id="LabelSettings_status"]
+font_size = 10
+font_color = Color(0.85, 0.82, 0.74, 1)
+outline_size = 2
+outline_color = Color(0.1, 0.08, 0.06, 0.9)
+
+[node name="TaguanHUD" type="Control" unique_id=981247012]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 16.0
+offset_right = 160.0
+offset_bottom = 86.0
+grow_horizontal = 2
+script = ExtResource("1_hud_script")
+
+[node name="BannerPanel" type="PanelContainer" parent="." unique_id=198273615]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(160, 35)
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BannerPanel" unique_id=298374615]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="ChantLabel" type="Label" parent="BannerPanel/VBoxContainer" unique_id=398475615]
+layout_mode = 2
+text = "Tagu-taguan, maliwanag ang buwan!"
+label_settings = SubResource("LabelSettings_chant")
+horizontal_alignment = 1
+
+[node name="TimerLabel" type="Label" parent="BannerPanel/VBoxContainer" unique_id=498576615]
+layout_mode = 2
+text = "15"
+label_settings = SubResource("LabelSettings_timer")
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="BannerPanel/VBoxContainer" unique_id=598677615]
+layout_mode = 2
+text = "Nakatago: 3 | Ligtas: 0 | Huli: 0"
+label_settings = SubResource("LabelSettings_status")
+horizontal_alignment = 1

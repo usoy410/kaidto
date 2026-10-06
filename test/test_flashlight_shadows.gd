@@ -98,6 +98,18 @@ func _init() -> void:
 	assert(auto_occ.occluder.cull_mode == OccluderPolygon2D.CULL_DISABLED, "Auto occluder cull_mode should be CULL_DISABLED")
 	print("[PASS] GroundOccluder2D auto-generation verified for procedural/new assets")
 
+	# 7. Verify HidingBush Occluder Placement
+	var bush_scene = load("res://scenes/objects/bushes/hiding_bush.tscn")
+	assert(bush_scene != null, "Failed to load hiding_bush.tscn")
+	var bush: HidingBush = bush_scene.instantiate()
+	map.add_child(bush)
+	var bush_occ: LightOccluder2D = bush.get_node_or_null("LightOccluder2D")
+	assert(bush_occ != null and bush_occ.occluder != null, "HidingBush must have LightOccluder2D")
+	assert(bush_occ.occluder.cull_mode == OccluderPolygon2D.CULL_DISABLED, "Bush occluder cull_mode should be CULL_DISABLED")
+	for pt in bush_occ.occluder.polygon:
+		assert(pt.y >= -70.0 and pt.y <= 5.0, "Bush occluder vertex %s must be at ground level" % str(pt))
+	print("[PASS] HidingBush LightOccluder2D verified")
+
 	# 5. Simulate Taguan Shadow Hiding Logic (Seeker vs Hider)
 	# Seeker is at (0, 100) pointing North (at tree trunk at 0, -25).
 	# Hider A is behind tree at (0, -120) -> In shadow of the trunk!
