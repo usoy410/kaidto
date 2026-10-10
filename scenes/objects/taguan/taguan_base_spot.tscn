@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/objects/taguan/taguan_base_spot.gd" id="1_base_spot_script"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_base_zone"]
-radius = 48.0
+radius = 80.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_prompt"]
 font_size = 11
@@ -20,12 +20,13 @@ script = ExtResource("1_base_spot_script")
 shape = SubResource("CircleShape2D_base_zone")
 
 [node name="PromptBadge" type="Label" parent="." unique_id=928374615]
-offset_left = -60.0
+offset_left = -80.0
 offset_top = -68.0
-offset_right = 60.0
+offset_right = 80.0
 offset_bottom = -50.0
-pivot_offset = Vector2(60, 9)
+pivot_offset = Vector2(80, 9)
 text = "[E] Gawing Base"
 label_settings = SubResource("LabelSettings_prompt")
 horizontal_alignment = 1
 vertical_alignment = 1
+

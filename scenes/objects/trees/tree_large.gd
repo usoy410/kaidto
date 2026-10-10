@@ -16,3 +16,8 @@ extends StaticBody2D
 ## Placed strictly around the trunk ground contact footprint to cast natural shadows
 ## on the ground without cutting through or occluding elevated tree leaves.
 @onready var light_occluder: LightOccluder2D = $LightOccluder2D
+
+
+func _ready() -> void:
+	add_to_group("trees")
+	add_to_group("props")

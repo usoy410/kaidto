@@ -88,14 +88,56 @@ func _ensure_hud() -> void:
 		hud = get_node_or_null("TaguanHUD")
 
 
+## Reference to DayNightCycle in the scene.
+var _day_night_cycle: DayNightCycle = null
+
+
+## Discovers or retrieves the DayNightCycle from the scene tree.
+func _get_day_night_cycle() -> DayNightCycle:
+	if _day_night_cycle == null:
+		_day_night_cycle = NodeUtils.find_day_night_cycle(self)
+	return _day_night_cycle
+
+
+## Checks whether it is nocturnal hours where Taguan is culturally played.
+## Defaults to true if DayNightCycle is absent (e.g. in headless unit tests).
+func is_night_time() -> bool:
+	var dnc := _get_day_night_cycle()
+	if dnc == null:
+		return true
+	return dnc.is_night()
+
+
 func _ready() -> void:
 	_ensure_hud()
-	# Automatically discover and connect to any pre-existing TaguanBaseSpot
-	if is_inside_tree():
-		for spot in get_tree().get_nodes_in_group("taguan_base_spots"):
-			if spot is BaseSpotScript:
-				_connect_base_spot(spot)
-		_connect_playmates()
+	var dnc := _get_day_night_cycle()
+	if dnc != null and not dnc.night_started.is_connected(_on_night_started):
+		dnc.night_started.connect(_on_night_started)
+
+	_connect_base_spots()
+	_connect_playmates()
+
+
+func _on_night_started() -> void:
+	if phase == MatchPhase.IDLE and active_base == null:
+		_notify_hud("Maliwanag ang Buwan!", "Puwede nang mag-Taguan! Pumili ng Base Tree sa malalaking puno.")
+
+
+## Discovers and connects to all Base Tree spots via group, Props container, or siblings.
+func _connect_base_spots() -> void:
+	var spots: Array[Node] = []
+	if is_inside_tree() and get_tree() != null:
+		spots.append_array(get_tree().get_nodes_in_group("taguan_base_spots"))
+	if get_parent() != null:
+		var props := get_parent().get_node_or_null("Props")
+		if props != null:
+			for child in props.get_children():
+				if child is BaseSpotScript and not spots.has(child): spots.append(child)
+		for sibling in get_parent().get_children():
+			if sibling is BaseSpotScript and not spots.has(sibling): spots.append(sibling)
+	for spot in spots:
+		if spot is BaseSpotScript:
+			_connect_base_spot(spot)
 
 
 func _physics_process(delta: float) -> void:
@@ -161,6 +203,7 @@ func _connect_base_spot(spot: Area2D) -> void:
 ## Handles player walking up and selecting a base tree in the open world.
 func _on_base_selected(spot: Area2D) -> void:
 	active_base = spot
+	_connect_playmates()
 	# Direct any invited playmates to gather near the designated base tree
 	for pm in invited_playmates:
 		if pm != null and pm.has_method("move_to"):
@@ -189,9 +232,18 @@ func _on_base_tagged(actor: Node2D) -> void:
 
 ## Automatically connects to all Playmate interaction signals across the barrio.
 func _connect_playmates() -> void:
-	if not is_inside_tree():
-		return
-	for node in get_tree().get_nodes_in_group("playmates"):
+	var nodes: Array[Node] = []
+	if is_inside_tree() and get_tree() != null:
+		nodes.append_array(get_tree().get_nodes_in_group("playmates"))
+	if get_parent() != null:
+		var pm_container = get_parent().get_node_or_null("Playmates")
+		if pm_container != null:
+			for child in pm_container.get_children():
+				if not nodes.has(child): nodes.append(child)
+		for sibling in get_parent().get_children():
+			if (sibling is PlaymateScript or sibling.has_node("PlaymateInteractor")) and not nodes.has(sibling):
+				nodes.append(sibling)
+	for node in nodes:
 		var interactor: Area2D = node.get_node_or_null("PlaymateInteractor")
 		if interactor != null and not interactor.playmate_invited.is_connected(_on_playmate_invited):
 			interactor.playmate_invited.connect(_on_playmate_invited)
@@ -227,6 +279,10 @@ func _notify_hud(title: String, subtitle: String = "") -> void:
 ## Starts a Taguan round from the active base tree, gathering all barrio friends.
 func _trigger_game_start_from_base(trigger_actor: Node2D = null) -> void:
 	if active_base == null:
+		return
+
+	if not is_night_time():
+		_notify_hud("Sa gabi pa ang Taguan!", "Hintaying sumapit ang 6:00 PM bago magsimula.")
 		return
 
 	_connect_playmates()

@@ -27,8 +27,12 @@ var _fade_tween: Tween
 
 
 func _ready() -> void:
-	body_entered.connect(_on_body_entered)
-	body_exited.connect(_on_body_exited)
+	add_to_group("bushes")
+	add_to_group("props")
+	if not body_entered.is_connected(_on_body_entered):
+		body_entered.connect(_on_body_entered)
+	if not body_exited.is_connected(_on_body_exited):
+		body_exited.connect(_on_body_exited)
 
 
 ## Handles entering bodies, activating concealment if the body is a Player.

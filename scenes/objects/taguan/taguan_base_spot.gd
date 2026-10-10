@@ -30,6 +30,9 @@ signal base_tagged(actor: Node2D)
 ## Status prompt text displayed when approaching the currently active base outside matches.
 @export var prompt_active_idle: String = "★ Base ng Taguan"
 
+## Status prompt text displayed during daytime when Taguan is unavailable.
+@export var prompt_daytime: String = "(Sa gabi pa ang Taguan)"
+
 ## Emergency sprint prompt text displayed during active Taguan rounds.
 @export var prompt_save: String = "[E] Save!"
 
@@ -38,7 +41,7 @@ signal base_tagged(actor: Node2D)
 @export var chalk_color: Color = Color(0.96, 0.94, 0.82, 0.75)
 
 ## Radius of the chalk boundary ring in pixels.
-@export var chalk_radius: float = 42.0
+@export var chalk_radius: float = 56.0
 
 ## Whether an active Taguan minigame match is in progress.
 var is_game_active: bool = false:
@@ -51,6 +54,9 @@ var _player_inside: Node2D = null
 
 ## Active tween for prompt badge fade and tactile pop.
 var _badge_tween: Tween
+
+## Reference to DayNightCycle in the scene.
+var _day_night_cycle: DayNightCycle = null
 
 ## Reference to the floating interaction prompt Label.
 @onready var prompt_badge: Label = $PromptBadge
@@ -75,6 +81,13 @@ func _ready() -> void:
 	if not body_exited.is_connected(_on_body_exited):
 		body_exited.connect(_on_body_exited)
 
+	var dnc := _get_day_night_cycle()
+	if dnc != null:
+		if not dnc.night_started.is_connected(_on_day_night_transition):
+			dnc.night_started.connect(_on_day_night_transition)
+		if not dnc.morning_started.is_connected(_on_day_night_transition):
+			dnc.morning_started.connect(_on_day_night_transition)
+
 	# Ensure the chalk ring renders beneath entities on the grass
 	z_index = 0
 	_update_visuals()
@@ -83,6 +96,34 @@ func _ready() -> void:
 	if prompt_badge != null:
 		prompt_badge.modulate.a = 0.0
 		prompt_badge.scale = Vector2(0.85, 0.85)
+
+
+## Discovers or retrieves the DayNightCycle from the scene tree.
+func _get_day_night_cycle() -> DayNightCycle:
+	if _day_night_cycle == null or not is_instance_valid(_day_night_cycle):
+		_day_night_cycle = NodeUtils.find_day_night_cycle(self)
+		if _day_night_cycle != null:
+			if not _day_night_cycle.night_started.is_connected(_on_day_night_transition):
+				_day_night_cycle.night_started.connect(_on_day_night_transition)
+			if not _day_night_cycle.morning_started.is_connected(_on_day_night_transition):
+				_day_night_cycle.morning_started.connect(_on_day_night_transition)
+	return _day_night_cycle
+
+
+## Checks whether it is nocturnal hours where Taguan is culturally played.
+## Defaults to true if DayNightCycle is absent (e.g. in headless unit tests).
+func is_night_time() -> bool:
+	var dnc := _get_day_night_cycle()
+	if dnc == null:
+		return true
+	return dnc.is_night()
+
+
+## Handles atmospheric time period changes between day and night.
+func _on_day_night_transition() -> void:
+	if not is_game_active and not is_night_time() and is_active_base:
+		is_active_base = false
+	_update_prompt_text()
 
 
 func _draw() -> void:
@@ -100,6 +141,7 @@ func _on_body_entered(body: Node2D) -> void:
 		_player_inside = body
 		if not body.interacted.is_connected(_on_player_interacted):
 			body.interacted.connect(_on_player_interacted)
+		_update_prompt_text()
 		_show_prompt(true)
 
 
@@ -120,10 +162,17 @@ func _on_player_interacted() -> void:
 
 ## Primary interaction hook called via [E], Gamepad, or HUD Interact button.
 func interact(actor: Node2D) -> void:
+	if not is_night_time() and not is_game_active:
+		# Taguan is strictly nocturnal in Philippine culture ("maliwanag ang buwan")
+		_notify_hud("Sa gabi pa ang Taguan!", "Maliwanag pa ang araw. Hintayin ang 6:00 PM.")
+		_play_tactile_bounce()
+		return
+
 	if not is_active_base:
 		# Designate this tree as the active base
 		set_as_active_base()
 		base_selected.emit(self)
+		_notify_hud("Napiling Base Tree!", "%s ang Mother Tree ng Taguan." % [tree_name])
 	else:
 		# Already the active base: trigger Taguan "Save!" / Base Tag
 		base_tagged.emit(actor)
@@ -158,12 +207,24 @@ func _update_prompt_text() -> void:
 	if prompt_badge == null:
 		return
 
-	if not is_active_base:
+	if not is_night_time() and not is_game_active:
+		prompt_badge.text = prompt_daytime
+	elif not is_active_base:
 		prompt_badge.text = prompt_unselected
 	elif is_game_active:
 		prompt_badge.text = prompt_save
 	else:
 		prompt_badge.text = prompt_active_idle
+
+
+## Broadcasts notification message to the hanging wooden signboard HUD if available.
+func _notify_hud(title: String, subtitle: String = "") -> void:
+	if not is_inside_tree() or get_tree() == null:
+		return
+	for h in get_tree().get_nodes_in_group("hud"):
+		if h.has_method("show_notification"):
+			h.show_notification(title, subtitle)
+			return
 
 
 ## Updates visual elements (chalk ring and text).

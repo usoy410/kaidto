@@ -13,3 +13,8 @@ extends StaticBody2D
 
 ## Reference to the rock base LightOccluder2D for dynamic flashlight shadows.
 @onready var light_occluder: LightOccluder2D = $LightOccluder2D
+
+
+func _ready() -> void:
+	add_to_group("rocks")
+	add_to_group("props")

@@ -60,13 +60,17 @@ static func find_day_night_cycle(context: Node) -> DayNightCycle:
 			if sc_found is DayNightCycle:
 				return sc_found as DayNightCycle
 
-	var parent := context.get_parent()
-	if parent != null:
-		var sibling = parent.get_node_or_null("DayNightCycle")
-		if sibling is DayNightCycle:
-			return sibling as DayNightCycle
-		for child in parent.get_children():
+	var curr: Node = context.get_parent()
+	while curr != null:
+		if curr is DayNightCycle:
+			return curr as DayNightCycle
+		if curr.has_node("DayNightCycle"):
+			var dnc = curr.get_node("DayNightCycle")
+			if dnc is DayNightCycle:
+				return dnc as DayNightCycle
+		for child in curr.get_children():
 			if child is DayNightCycle:
 				return child as DayNightCycle
+		curr = curr.get_parent()
 
 	return null

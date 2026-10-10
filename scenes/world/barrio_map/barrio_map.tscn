@@ -146,9 +146,39 @@ position = Vector2(997, -64)
 
 [node name="TaguanBaseSpot1" parent="Props" instance=ExtResource("12_taguan_base")]
 position = Vector2(80, -192)
+tree_name = "Puno ng Mangga"
 
 [node name="TaguanBaseSpot2" parent="Props" instance=ExtResource("12_taguan_base")]
 position = Vector2(784, -224)
+tree_name = "Acacia sa Silangan"
+
+[node name="TaguanBaseSpot3" parent="Props" instance=ExtResource("12_taguan_base")]
+position = Vector2(-896, -288)
+tree_name = "Malaking Puno sa Kanluran"
+
+[node name="TaguanBaseSpot4" parent="Props" instance=ExtResource("12_taguan_base")]
+position = Vector2(-304, -384)
+tree_name = "Narra sa Hilaga"
+
+[node name="TaguanBaseSpot5" parent="Props" instance=ExtResource("12_taguan_base")]
+position = Vector2(-32, 480)
+tree_name = "Mangga sa Timog"
+
+[node name="TaguanBaseSpot6" parent="Props" instance=ExtResource("12_taguan_base")]
+position = Vector2(-432, 608)
+tree_name = "Acacia sa Dulo"
+
+[node name="TaguanBaseSpot7" parent="Props" instance=ExtResource("12_taguan_base")]
+position = Vector2(-1024, 432)
+tree_name = "Lumang Puno sa Bukid"
+
+[node name="TaguanBaseSpot8" parent="Props" instance=ExtResource("12_taguan_base")]
+position = Vector2(224, 800)
+tree_name = "Puno sa Looban"
+
+[node name="TaguanBaseSpot9" parent="Props" instance=ExtResource("12_taguan_base")]
+position = Vector2(304, 448)
+tree_name = "Acacia sa Gitna"
 
 [node name="Playmates" type="Node2D" parent="." unique_id=604114530]
 z_index = 1

@@ -340,16 +340,26 @@ An authentic cultural recreation of the traditional barrio game *Taguan*:
 - **Proximity Invitations & Speech Bubbles (`scenes/characters/npc/components/playmate_interactor.gd`)**:
   - Proximity detection prompts: Approaching a friend displays tactile prompt `[E] Yayain si Jun-jun`.
   - Authentic spoken dialogue bubbles: Friends respond with animated speech bubbles (*"Tara, Taguan tayo! Maghanap ka ng Base Tree!"*).
-- **Autonomous Wander, Player Pause & Companion Travel (`scenes/characters/npc/components/playmate_wander_controller.gd`)**:
+- **Autonomous Wander, Anti-Clustering & Authentic Kid AI (`playmate_wander_controller.gd` & `playmate_kid_behavior.gd`)**:
+  - **Anti-Clustering & Dynamic Flocking**: Playmates maintain personal space using real-time peer separation forces and archetype formation offsets. Rather than clustering into a tight conga-line or overlapping onto the player's coordinates, each friend holds their own natural slot:
+    - **Jun-jun**: Eager scout flanking forward-right (+37° offset, 55px distance).
+    - **Carlo**: Relaxed trailer lagging behind-left (+137° offset, 75px distance).
+    - **Maya**: Cautious nature-observer flanking left (-43° offset, 62px distance).
+  - **Curiosity Wandering & Prop Exploration**: When near the player or idling, kids have their own minds and wander autonomously. They detect nearby barrio props (bushes, rocks, trees) within 120px and stroll over to inspect them (*"Uy, silipin ko 'to!"*, *"May butiki yata rito"*, *"Pwedeng taguan 'to!"*).
+  - **Idle Look-Around Fidgets**: When pausing, playmates periodically glance around in random 8-way directions instead of unnaturally staring fixedly at the player.
+  - **Authentic 90s Filipino Childhood Banter**: Invited friends spontaneously share charming barrio dialogue (*"Bilisan mo naman!"*, *"May nahuli akong tutubi kanina!"*, *"Ang init naman..."*, *"Ang ganda ng mga halaman!"*), plus catch-up shouts (*"Hoy hintayin mo 'ko!"*) when sprinting after a moving player.
   - **Living Barrio Ambient Stroll**: Uninvited playmates wander casually in 25-75px radius strolls around their home territory instead of standing static like statues.
   - **Natural NPC Pause on Approach / Bump**: When uninvited, playmates never run away or avoid the player; if the player approaches within 45px or bumps into them, the playmate naturally pauses walking, halts movement, and faces the player.
   - **Companion Travel When Invited**: Once invited, playmates travel with the player in search of more kids, following comfortably while pausing if close (<50px) so as not to hinder the player's walking path.
   - **Autonomous Peer-to-Peer Invitation Chain**: While traveling with the player, invited playmates retain their own autonomous behavior and can spot uninvited friends, excitedly shout (*"Yayain ko si Carlo!"*), and sprint over to recruit them.
   - **Base Tree Gathering**: Once friends are recruited and a Base Tree is selected, playmates loiter comfortably around the active Base Tree awaiting the start of the match.
-- **Dynamic Base Tree Selection (`scenes/objects/taguan/taguan_base_spot.tscn`)**:
-  - Walk up to any tree in the barrio and press <kbd>E</kbd> or the HUD Interact button to designate it as the match's Mother Tree (*Puno / Base*).
+- **Dynamic Base Tree Selection & Nocturnal Restriction (`scenes/objects/taguan/taguan_base_spot.tscn`)**:
+  - **Nocturnal Schedule (18:00 - 06:00)**: Tagu-taguan is traditionally played under the bright moonlight. Base spots and playmate invitations are strictly nocturnal:
+    - **Daytime (06:00 - 18:00)**: Tree prompts indicate `(Sa gabi pa ang Taguan)` and reject interaction; playmates respond with daytime banter reminding the player (*"Sa gabi tayo mag-Taguan, 'pag maliwanag ang buwan!"*).
+    - **Nighttime (18:00 - 06:00)**: Prompts update to `[E] Gawing Base` and `[E] Yayain si <Name>`. When night falls, the coordinator broadcasts a HUD notification: *"Maliwanag ang Buwan!"*.
+  - **Full Barrio Tree Coverage**: Walk up to any large tree in the barrio (Mango, East Acacia, West Acacia, Plaza trees) from any 360° approach (80px radius interaction zone) and press <kbd>E</kbd> or the HUD Interact button to designate it as the match's Mother Tree (*Puno / Base*).
   - Procedural ground chalk ring (`_draw()`) indicates the active base with mutual exclusion across all trees in the barrio.
-  - Contextual prompt switching: `[E] Gawing Base` -> `★ Base ng Taguan` -> `[E] Save!`.
+  - Contextual prompt switching: `(Sa gabi pa ang Taguan)` -> `[E] Gawing Base` -> `★ Base ng Taguan` -> `[E] Magsimula ng Taguan` / `[E] Save!`.
 - **Seeker AI Line-of-Sight Vision Cone (`scenes/characters/npc/components/seeker_vision_cone.tscn`)**:
   - 85-degree field-of-view, 220px view distance with 2D physics raycasts respecting terrain and buildings.
   - Full concealment bypass: hiders inside `HidingBush` entities are 100% invisible to the Seeker.
@@ -376,9 +386,12 @@ godot --headless -s test/test_day_night_cycle.gd
 godot --headless -s test/test_flashlight_running_circle.gd
 godot --headless -s test/test_flashlight_shadows.gd
 godot --headless -s test/test_playmate.gd
+godot --headless -s test/test_playmate_invitation.gd
+godot --headless -s test/test_playmate_kid_behavior.gd
 godot --headless -s test/test_seeker_vision_cone.gd
 godot --headless -s test/test_taguan_base_spot.gd
 godot --headless -s test/test_taguan_match.gd
+godot --headless -s test/test_taguan_nocturnal_base.gd
 
 # Or launch Godot editor
 godot --editor
