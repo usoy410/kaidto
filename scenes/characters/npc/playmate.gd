@@ -3,10 +3,17 @@ extends CharacterBody2D
 
 ## Playmate NPC Controller for Project Kaidto.
 ##
-## Reuses the player's 8-directional character_1 spritesheet with customizable CanvasItem
-## color modulation (tint) for rapid, asset-efficient prototyping of barrio friends
-## (Jun-jun, Carlo, Maya). Supports autonomous steering, 8-way directional animations,
-## Taguan stealth states, and tactile nametag rendering.
+## Coordinates barrio playmates (Jun-jun, Carlo, Maya) via specialized sub-components:
+## - PlaymateSteeringNavigator: Autonomous navigation, velocity smoothing, and arrival checks.
+## - PlaymateArchetypeDirector: Personality archetypes, CanvasItem tinting, and nametags.
+## - SeekerVisionCone: Nocturnal flashlight, line-of-sight raycasting, and stealth detection.
+## - PlaymateInteractor: Proximity [E] prompts, Tagalog invitations, and dialogue bubbles.
+## - PlaymateWanderController: Curiosity wander, barrio prop exploration, and companion travel.
+
+const PlaymateSteeringNavigator = preload("res://scenes/characters/npc/components/playmate_steering_navigator.gd")
+const PlaymateArchetypeDirector = preload("res://scenes/characters/npc/components/playmate_archetype_director.gd")
+
+const Archetype = PlaymateArchetypeDirector.Archetype
 
 ## Emitted when the playmate reaches their assigned target position.
 signal reached_target(target: Vector2)
@@ -16,14 +23,6 @@ signal taguan_state_changed(new_state: TaguanState)
 
 ## Emitted when concealment state changes (entering/exiting hiding bush).
 signal concealment_changed(is_hidden: bool)
-
-## Preset archetypes for the core Batang 90s barrio playmates.
-enum Archetype {
-	CUSTOM,
-	JUN_JUN,
-	CARLO,
-	MAYA,
-}
 
 ## Taguan (Hide & Seek) minigame role and lifecycle states.
 enum TaguanState {
@@ -36,60 +35,71 @@ enum TaguanState {
 	TAYA,
 }
 
-## Preset personality archetype. Setting this applies default name and color.
-@export var archetype: Archetype = Archetype.JUN_JUN:
-	set(value):
-		archetype = value
-		_apply_archetype_preset()
+var navigator: PlaymateSteeringNavigator = PlaymateSteeringNavigator.new()
+var archetype_director: PlaymateArchetypeDirector = PlaymateArchetypeDirector.new()
 
-## Display name of the playmate shown in dialogue and floating nametags.
-@export var playmate_name: String = "Jun-jun"
-
-## Visual modulate tint applied to the AnimatedSprite2D to differentiate playmates.
-@export var playmate_color: Color = Color(1.2, 0.65, 0.45, 1.0):
+@export var archetype: Archetype:
+	get: return archetype_director.archetype
 	set(value):
-		playmate_color = value
+		archetype_director.apply_archetype(value, navigator)
+		_update_visuals()
+
+@export var playmate_name: String:
+	get: return archetype_director.playmate_name
+	set(value): archetype_director.playmate_name = value
+
+@export var playmate_color: Color:
+	get: return archetype_director.playmate_color
+	set(value):
+		archetype_director.playmate_color = value
 		if animated_sprite != null:
-			animated_sprite.modulate = playmate_color
+			animated_sprite.modulate = value
 
-## Standard walking speed in pixels per second.
-@export var walk_speed: float = 120.0
+@export var walk_speed: float:
+	get: return navigator.walk_speed
+	set(value): navigator.walk_speed = value
 
-## Sprint speed used when dashing for base or fleeing.
-@export var sprint_speed: float = 200.0
+@export var sprint_speed: float:
+	get: return navigator.sprint_speed
+	set(value): navigator.sprint_speed = value
 
-## Kinematic acceleration rate in pixels per second squared.
-@export var acceleration: float = 1200.0
+@export var acceleration: float:
+	get: return navigator.acceleration
+	set(value): navigator.acceleration = value
 
-## Kinematic friction deceleration rate in pixels per second squared.
-@export var friction: float = 1400.0
+@export var friction: float:
+	get: return navigator.friction
+	set(value): navigator.friction = value
 
-## Distance tolerance in pixels to consider the target reached.
-@export var arrival_tolerance: float = 10.0
+@export var arrival_tolerance: float:
+	get: return navigator.arrival_tolerance
+	set(value): navigator.arrival_tolerance = value
 
-## Whether to render the floating retro nametag above the character.
-@export var show_nametag: bool = true:
+@export var show_nametag: bool:
+	get: return archetype_director.show_nametag
 	set(value):
-		show_nametag = value
+		archetype_director.show_nametag = value
 		if nametag_label != null:
-			nametag_label.visible = show_nametag
+			nametag_label.visible = value
 
-## Current facing direction using shared Direction8 math.
-var facing_direction: Direction8.FacingDirection = Direction8.FacingDirection.SOUTH
+var facing_direction: Direction8.FacingDirection:
+	get: return navigator.facing_direction
+	set(value): navigator.facing_direction = value
 
-## Target world position the playmate is navigating towards.
-var target_position: Vector2 = Vector2.ZERO
+var target_position: Vector2:
+	get: return navigator.target_position
+	set(value): navigator.target_position = value
 
-## Whether active autonomous movement towards target_position is enabled.
-var has_target: bool = false
+var has_target: bool:
+	get: return navigator.has_target
+	set(value): navigator.has_target = value
 
-## Whether the playmate is currently sprinting.
-var is_sprinting: bool = false
+var is_sprinting: bool:
+	get: return navigator.is_sprinting
+	set(value): navigator.is_sprinting = value
 
-## Concealment flag (true if inside a HidingBush or full shadow occlusion).
 var is_hidden: bool = false
 
-## Current minigame state in Taguan.
 var taguan_state: TaguanState = TaguanState.IDLE:
 	set(value):
 		if taguan_state != value:
@@ -97,25 +107,13 @@ var taguan_state: TaguanState = TaguanState.IDLE:
 			_update_vision_cone_state()
 			taguan_state_changed.emit(taguan_state)
 
-## Reference to the main AnimatedSprite2D node.
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-
-## Reference to the CollisionShape2D node.
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
-
-## Reference to the floating nametag Label.
 @onready var nametag_label: Label = $Nametag
-
-## Reference to the optional child SeekerVisionCone node.
 @onready var vision_cone: Node2D = get_node_or_null("SeekerVisionCone")
-
-## Reference to the child PlaymateInteractor node.
 @onready var interactor: Area2D = get_node_or_null("PlaymateInteractor")
-
-## Reference to the child PlaymateWanderController node.
 @onready var wander_controller: Node2D = get_node_or_null("PlaymateWanderController")
 
-## Whether this playmate has been invited to play Taguan.
 var is_invited: bool:
 	get:
 		if interactor != null:
@@ -129,8 +127,11 @@ var is_invited: bool:
 var _is_invited: bool = false
 
 
+func _init() -> void:
+	navigator.reached_target.connect(func(pos: Vector2) -> void: reached_target.emit(pos))
+
+
 func _ready() -> void:
-	# Ensure Y-sorting is enabled on the character root for natural 2.5D layering
 	y_sort_enabled = true
 	collision_layer = 2
 	collision_mask = 1
@@ -143,20 +144,13 @@ func _ready() -> void:
 	_setup_lighting()
 
 
-## Ensures child node references are initialized even if accessed before full tree entrance.
 func _ensure_node_references() -> void:
-	if animated_sprite == null:
-		animated_sprite = get_node_or_null("AnimatedSprite2D")
-	if collision_shape == null:
-		collision_shape = get_node_or_null("CollisionShape2D")
-	if nametag_label == null:
-		nametag_label = get_node_or_null("Nametag")
-	if vision_cone == null:
-		vision_cone = get_node_or_null("SeekerVisionCone")
-	if interactor == null:
-		interactor = get_node_or_null("PlaymateInteractor")
-	if wander_controller == null:
-		wander_controller = get_node_or_null("PlaymateWanderController")
+	if animated_sprite == null: animated_sprite = get_node_or_null("AnimatedSprite2D")
+	if collision_shape == null: collision_shape = get_node_or_null("CollisionShape2D")
+	if nametag_label == null: nametag_label = get_node_or_null("Nametag")
+	if vision_cone == null: vision_cone = get_node_or_null("SeekerVisionCone")
+	if interactor == null: interactor = get_node_or_null("PlaymateInteractor")
+	if wander_controller == null: wander_controller = get_node_or_null("PlaymateWanderController")
 
 
 func _physics_process(delta: float) -> void:
@@ -169,27 +163,19 @@ func _physics_process(delta: float) -> void:
 	_update_animation()
 
 
-## Commands the playmate to move towards a target global position.
 func move_to(target: Vector2, sprint: bool = false) -> void:
-	target_position = target
-	has_target = true
-	is_sprinting = sprint
+	navigator.move_to(target, sprint)
 
 
-## Immediately halts autonomous movement and begins decelerating.
 func stop_movement() -> void:
-	has_target = false
-	is_sprinting = false
+	navigator.stop_movement()
 
 
-## Updates concealment status and adjusts sprite transparency for feedback.
 func set_concealed(hidden: bool) -> void:
 	if is_hidden == hidden:
 		return
 	is_hidden = hidden
 	concealment_changed.emit(is_hidden)
-
-	# Provide gentle visual alpha feedback when concealed inside a bush
 	_ensure_node_references()
 	if animated_sprite != null:
 		var target_alpha := 0.65 if is_hidden else 1.0
@@ -197,29 +183,18 @@ func set_concealed(hidden: bool) -> void:
 		tween.tween_property(animated_sprite, "self_modulate:a", target_alpha, 0.2)
 
 
-## Steers the playmate towards target_position with acceleration and arrival checks.
 func _process_navigation(delta: float) -> void:
 	var current_pos: Vector2 = global_position if (global_position != Vector2.ZERO or position == Vector2.ZERO) else position
-	var to_target := target_position - current_pos
-	var distance := to_target.length()
-
-	if distance <= arrival_tolerance:
-		has_target = false
-		velocity = Vector2.ZERO
-		reached_target.emit(target_position)
-		return
-
-	var move_dir := to_target.normalized()
-	facing_direction = Direction8.from_vector(move_dir)
+	var res := navigator.process_navigation(current_pos, velocity, delta)
+	velocity = res.velocity
 	if vision_cone != null:
 		vision_cone.align_to_direction(facing_direction)
 
-	var speed := sprint_speed if is_sprinting else walk_speed
-	var desired_velocity := move_dir * speed
-	velocity = velocity.move_toward(desired_velocity, acceleration * delta)
+
+func _apply_friction(delta: float) -> void:
+	velocity = navigator.apply_friction(velocity, delta)
 
 
-## Updates visibility and processing of the SeekerVisionCone child node based on Taya role.
 func _update_vision_cone_state() -> void:
 	if vision_cone == null:
 		vision_cone = get_node_or_null("SeekerVisionCone")
@@ -230,7 +205,6 @@ func _update_vision_cone_state() -> void:
 	_update_flashlight_state()
 
 
-## Configures nocturnal flashlight on the NPC (feet light removed; flashlight only).
 func _setup_lighting() -> void:
 	var cycle := NodeUtils.find_day_night_cycle(self)
 	if cycle != null:
@@ -241,12 +215,8 @@ func _setup_lighting() -> void:
 	_update_flashlight_state()
 
 
-func _on_night_started() -> void:
-	_update_flashlight_state()
-
-
-func _on_morning_started() -> void:
-	_update_flashlight_state()
+func _on_night_started() -> void: _update_flashlight_state()
+func _on_morning_started() -> void: _update_flashlight_state()
 
 
 func _update_flashlight_state() -> void:
@@ -258,16 +228,9 @@ func _update_flashlight_state() -> void:
 		return
 	var cycle := NodeUtils.find_day_night_cycle(self)
 	var is_night: bool = cycle.is_night() if cycle != null else true
-	var should_illuminate: bool = (taguan_state == TaguanState.TAYA) or (is_night and is_invited)
-	fl.enabled = should_illuminate
+	fl.enabled = (taguan_state == TaguanState.TAYA) or (is_night and is_invited)
 
 
-## Applies deceleration when the character is stopping or idle.
-func _apply_friction(delta: float) -> void:
-	velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
-
-
-## Resolves and plays the matching 8-direction walk or idle animation.
 func _update_animation() -> void:
 	_ensure_node_references()
 	if animated_sprite == null or animated_sprite.sprite_frames == null:
@@ -282,45 +245,20 @@ func _update_animation() -> void:
 		if animated_sprite.animation != anim_name or not animated_sprite.is_playing():
 			animated_sprite.play(anim_name)
 	else:
-		# Fallback to cardinal direction if diagonal frame is unavailable
 		var cardinal_prefix := Direction8.get_cardinal_fallback_prefix(facing_direction)
 		var fallback_anim := cardinal_prefix + suffix
 		if animated_sprite.sprite_frames.has_animation(fallback_anim):
 			if animated_sprite.animation != fallback_anim or not animated_sprite.is_playing():
 				animated_sprite.play(fallback_anim)
 
-	# Match animation speed to sprint factor
 	animated_sprite.speed_scale = 1.35 if is_sprinting and is_moving else 1.0
 
 
-## Applies preset color and name data when an archetype is selected.
 func _apply_archetype_preset() -> void:
-	match archetype:
-		Archetype.JUN_JUN:
-			playmate_name = "Jun-jun"
-			playmate_color = Color(1.2, 0.65, 0.45, 1.0) # Terracotta Orange
-			walk_speed = 125.0
-			sprint_speed = 210.0
-		Archetype.CARLO:
-			playmate_name = "Carlo"
-			playmate_color = Color(0.55, 0.85, 1.15, 1.0) # Sky Blue / Cyan
-			walk_speed = 115.0
-			sprint_speed = 195.0
-		Archetype.MAYA:
-			playmate_name = "Maya"
-			playmate_color = Color(0.75, 1.1, 0.75, 1.0) # Fresh Mint / Lime
-			walk_speed = 105.0
-			sprint_speed = 175.0
-		Archetype.CUSTOM:
-			pass
+	archetype_director.apply_archetype(archetype, navigator)
 	_update_visuals()
 
 
-## Synchronizes color modulation and floating nametag display.
 func _update_visuals() -> void:
 	_ensure_node_references()
-	if animated_sprite != null:
-		animated_sprite.modulate = playmate_color
-	if nametag_label != null:
-		nametag_label.text = playmate_name
-		nametag_label.visible = show_nametag
+	archetype_director.sync_visuals(animated_sprite, nametag_label)

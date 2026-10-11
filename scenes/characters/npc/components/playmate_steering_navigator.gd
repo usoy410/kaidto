@@ -1,0 +1,84 @@
+class_name PlaymateSteeringNavigator
+extends RefCounted
+
+## Manages autonomous steering, velocity acceleration/friction, and arrival detection for Playmates.
+##
+## Offloads path steering, distance tolerances, and 8-way facing direction updates (<150 lines).
+
+const FacingDirection = Direction8.FacingDirection
+
+## Emitted when the playmate arrives within tolerance of target_position.
+signal reached_target(target: Vector2)
+
+## Emitted when the facing direction changes.
+signal facing_direction_changed(direction: FacingDirection)
+
+## Standard walking speed in pixels per second.
+var walk_speed: float = 120.0
+
+## Sprint speed used when dashing for base or fleeing.
+var sprint_speed: float = 200.0
+
+## Kinematic acceleration rate in pixels per second squared.
+var acceleration: float = 1200.0
+
+## Kinematic friction deceleration rate in pixels per second squared.
+var friction: float = 1400.0
+
+## Distance tolerance in pixels to consider the target reached.
+var arrival_tolerance: float = 10.0
+
+## Current facing direction using shared Direction8 math.
+var facing_direction: FacingDirection = FacingDirection.SOUTH:
+	set(value):
+		if facing_direction != value:
+			facing_direction = value
+			facing_direction_changed.emit(facing_direction)
+
+## Target world position the playmate is navigating towards.
+var target_position: Vector2 = Vector2.ZERO
+
+## Whether active autonomous movement towards target_position is enabled.
+var has_target: bool = false
+
+## Whether the playmate is currently sprinting.
+var is_sprinting: bool = false
+
+
+## Commands the playmate to move towards a target global position.
+func move_to(target: Vector2, sprint: bool = false) -> void:
+	target_position = target
+	has_target = true
+	is_sprinting = sprint
+
+
+## Immediately halts autonomous movement and begins decelerating.
+func stop_movement() -> void:
+	has_target = false
+	is_sprinting = false
+
+
+## Computes updated velocity and facing direction toward target_position.
+## Returns a dictionary: {"velocity": Vector2, "reached": bool}
+func process_navigation(current_pos: Vector2, current_velocity: Vector2, delta: float) -> Dictionary:
+	var to_target := target_position - current_pos
+	var distance := to_target.length()
+
+	if distance <= arrival_tolerance:
+		has_target = false
+		reached_target.emit(target_position)
+		return {"velocity": Vector2.ZERO, "reached": true}
+
+	var move_dir := to_target.normalized()
+	facing_direction = Direction8.from_vector(move_dir)
+
+	var speed := sprint_speed if is_sprinting else walk_speed
+	var desired_velocity := move_dir * speed
+	var new_velocity := current_velocity.move_toward(desired_velocity, acceleration * delta)
+
+	return {"velocity": new_velocity, "reached": false}
+
+
+## Applies deceleration when the character is stopping or idle.
+func apply_friction(current_velocity: Vector2, delta: float) -> Vector2:
+	return current_velocity.move_toward(Vector2.ZERO, friction * delta)
