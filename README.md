@@ -36,16 +36,24 @@ res://
 │   │   ├── common/                       # Shared character resources
 │   │   │   └── character_1_sprite_frames.tres # Shared 8-direction walk/idle SpriteFrames
 │   │   ├── npc/                          # Modulated barrio playmates & NPCs
-│   │   │   ├── components/               # Specialized NPC sub-components
-│   │   │   │   ├── seeker_vision_cone.gd # 85° FOV, LoS raycasting & bush stealth detection
+│   │   │   ├── components/               # Specialized NPC sub-components (<150 lines each)
+│   │   │   │   ├── playmate_steering_navigator.gd  # Autonomous navigation, velocity smoothing & arrival checks
+│   │   │   │   ├── playmate_archetype_director.gd  # Personality archetypes, CanvasItem tinting & nametags
+│   │   │   │   ├── playmate_interactor.gd          # Proximity [E] prompts, Tagalog invitations & dialogue
+│   │   │   │   ├── playmate_wander_controller.gd   # Curiosity wander, barrio exploration & companion travel
+│   │   │   │   ├── playmate_kid_behavior.gd        # Peer separation, authentic idle fidgeting & dialogue
+│   │   │   │   ├── seeker_vision_cone.gd           # 85° FOV, LoS raycasting & bush stealth detection
 │   │   │   │   └── seeker_vision_cone.tscn
-│   │   │   ├── playmate.gd               # Autonomous steering, Taguan stealth & presets
+│   │   │   ├── playmate.gd               # Modular CharacterBody2D coordinator
 │   │   │   └── playmate.tscn             # CharacterBody2D with dynamic CanvasItem modulate
 │   │   └── player/                       # Player character scene & modular controller
-│   │       ├── components/               # Dedicated player sub-components
-│   │       │   ├── flashlight_controller.gd    # Flashlight aiming, rotation & shadow controller
-│   │       │   └── day_night_light_adapter.gd  # Auto ground circle light & figure glow adapter
-│   │       ├── player.gd                 # Kinematic coordinator (< 350 lines)
+│   │       ├── components/               # Dedicated player sub-components (<150 lines each)
+│   │       │   ├── player_movement_controller.gd # Kinematics, acceleration, touch input & 8-way facing buffers
+│   │       │   ├── player_animator.gd            # Directional animation resolution & speed scaling
+│   │       │   ├── player_interaction_handler.gd # Input event dispatching, interactions & skill hooks
+│   │       │   ├── flashlight_controller.gd      # Flashlight aiming, rotation & shadow controller
+│   │       │   └── day_night_light_adapter.gd    # Auto ground circle light & figure glow adapter
+│   │       ├── player.gd                 # Lightweight kinematic coordinator
 │   │       └── player.tscn
 │   ├── objects/                          # Modular Y-sorted interactive world props
 │   │   ├── bushes/                       # Hiding bushes with Taguan stealth fade
@@ -63,6 +71,18 @@ res://
 │   │   └── trees/                        # Canopy trees with trunk collision & Y-sort
 │   │       ├── tree_large.gd
 │   │       └── tree_large.tscn
+│   ├── minigames/                        # Authentic Filipino traditional street games
+│   │   └── taguan/                       # Taguan (Hide & Seek) minigame system
+│   │       ├── components/               # Specialized Taguan match sub-components (<150 lines each)
+│   │       │   ├── taguan_chant_director.gd    # 15s rhythmic chant cadence & boundary enforcement
+│   │       │   ├── taguan_roster_manager.gd    # Hider roster, Save All rule & sideline positions
+│   │       │   └── taguan_seeker_ai.gd         # Seeker patrol sweeps, stealth spotting & sneaking
+│   │       ├── maiba_taya_logic.gd       # Pure Filipino palm-reveal elimination game logic
+│   │       ├── maiba_taya_circle_scene.gd # Radial hand arrangement & flip animation scene
+│   │       ├── maiba_taya_hud.gd         # Traditional palm selection UI
+│   │       ├── taguan_hud.gd             # Timer and chant display HUD
+│   │       ├── taguan_match_coordinator.gd # Match coordinator & game state orchestrator
+│   │       └── taguan_match_coordinator.tscn
 │   ├── ui/
 │   │   ├── common/                       # Reusable UI widgets
 │   │   │   └── action_button.gd          # Tactile button with press scale & bounce animation
@@ -86,7 +106,12 @@ res://
 │       ├── barrio_map/                   # Isometric level maps
 │       │   └── barrio_map.tscn
 │       └── day_night_cycle/              # Atmospheric lighting & curfew manager
-│           ├── day_night_cycle.gd
+│           ├── components/               # Specialized day/night sub-components (<150 lines each)
+│           │   ├── atmosphere_modulator.gd         # 24h Philippine lighting palette & color math
+│           │   ├── curfew_director.gd              # TimePeriod enum, Angelus curfew & nocturnal states
+│           │   ├── day_night_time_keeper.gd        # Continuous time advancement, rollover & clock ticks
+│           │   └── day_night_transition_controller.gd # Smooth tween animations for day/night time-lapse
+│           ├── day_night_cycle.gd        # Modular CanvasModulate coordinator
 │           └── day_night_cycle.tscn
 ├── test/                                 # Automated headless verification suite
 ├── .agent.md                             # AI agent project manifest and task ledger
