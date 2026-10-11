@@ -132,12 +132,15 @@ var _is_invited: bool = false
 func _ready() -> void:
 	# Ensure Y-sorting is enabled on the character root for natural 2.5D layering
 	y_sort_enabled = true
+	collision_layer = 2
+	collision_mask = 1
 	add_to_group("hiders")
 	add_to_group("playmates")
 	_ensure_node_references()
 	_apply_archetype_preset()
 	_update_visuals()
 	_update_vision_cone_state()
+	_setup_lighting()
 
 
 ## Ensures child node references are initialized even if accessed before full tree entrance.
@@ -224,6 +227,39 @@ func _update_vision_cone_state() -> void:
 		var is_taya := (taguan_state == TaguanState.TAYA)
 		vision_cone.visible = is_taya
 		vision_cone.set_physics_process(is_taya)
+	_update_flashlight_state()
+
+
+## Configures nocturnal flashlight on the NPC (feet light removed; flashlight only).
+func _setup_lighting() -> void:
+	var cycle := NodeUtils.find_day_night_cycle(self)
+	if cycle != null:
+		if not cycle.night_started.is_connected(_on_night_started):
+			cycle.night_started.connect(_on_night_started)
+		if not cycle.morning_started.is_connected(_on_morning_started):
+			cycle.morning_started.connect(_on_morning_started)
+	_update_flashlight_state()
+
+
+func _on_night_started() -> void:
+	_update_flashlight_state()
+
+
+func _on_morning_started() -> void:
+	_update_flashlight_state()
+
+
+func _update_flashlight_state() -> void:
+	_ensure_node_references()
+	if vision_cone == null:
+		return
+	var fl: PointLight2D = vision_cone.get_node_or_null("Flashlight")
+	if fl == null:
+		return
+	var cycle := NodeUtils.find_day_night_cycle(self)
+	var is_night: bool = cycle.is_night() if cycle != null else true
+	var should_illuminate: bool = (taguan_state == TaguanState.TAYA) or (is_night and is_invited)
+	fl.enabled = should_illuminate
 
 
 ## Applies deceleration when the character is stopping or idle.

@@ -21,12 +21,25 @@ var _dialogue_tween: Tween
 var _dnc: DayNightCycle = null
 
 func _ready() -> void:
+	collision_layer = 0
+	collision_mask = 3
 	_ensure_references()
 	if prompt_badge != null: prompt_badge.visible = false
 	if dialogue_badge != null: dialogue_badge.visible = false
-	body_entered.connect(_on_body_entered)
-	body_exited.connect(_on_body_exited)
+	if not body_entered.is_connected(_on_body_entered): body_entered.connect(_on_body_entered)
+	if not body_exited.is_connected(_on_body_exited): body_exited.connect(_on_body_exited)
 	_get_dnc()
+
+func _physics_process(_delta: float) -> void:
+	var player := NodeUtils.find_player(self)
+	if player != null:
+		var my_pos: Vector2 = global_position if global_position != Vector2.ZERO else position
+		var player_pos: Vector2 = player.global_position if player.global_position != Vector2.ZERO else player.position
+		var dist := my_pos.distance_to(player_pos)
+		if dist <= 56.0 and _player_inside == null:
+			_on_body_entered(player)
+		elif dist > 72.0 and _player_inside != null:
+			_on_body_exited(player)
 
 func _ensure_references() -> void:
 	if parent_playmate == null: parent_playmate = get_parent() as Node2D
@@ -55,8 +68,9 @@ func _on_body_entered(body: Node2D) -> void:
 		_update_prompt_text(); _show_prompt(true)
 
 func _on_body_exited(body: Node2D) -> void:
-	if body == _player_inside:
-		if body.interacted.is_connected(_on_player_interacted): body.interacted.disconnect(_on_player_interacted)
+	if body == _player_inside or body.is_in_group("player") or body.name == "Player":
+		if _player_inside != null and _player_inside.interacted.is_connected(_on_player_interacted):
+			_player_inside.interacted.disconnect(_on_player_interacted)
 		_player_inside = null; _show_prompt(false)
 
 func _on_player_interacted() -> void:

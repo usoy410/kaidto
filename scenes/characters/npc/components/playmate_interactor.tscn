@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/characters/npc/components/playmate_interactor.gd" id="1_interactor_script"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_proximity"]
-radius = 38.0
+radius = 56.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_prompt"]
 font_size = 10
@@ -22,6 +22,8 @@ shadow_size = 1
 shadow_color = Color(0, 0, 0, 0.2)
 
 [node name="PlaymateInteractor" type="Area2D" unique_id=921837401]
+collision_layer = 0
+collision_mask = 3
 script = ExtResource("1_interactor_script")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=921837402]

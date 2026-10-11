@@ -245,11 +245,32 @@ A cozy, hand-drawn rustic analog clock and atmospheric HUD (`CanvasLayer`) posit
   - **Slide-Down Transition**: Retracts smoothly behind the clock frame and slides down with tactile bounce (`TRANS_BACK`, `EASE_OUT`) when notifications trigger.
   - **Clean Layered Masking**: Positioned underneath the clock frame with `clip_contents = true`, ensuring the top of the ropes and board emerge seamlessly from under the clock frame and dial without exposing unwanted artwork edges.
   - **Concise Alerts**: Clean and concise notification text (e.g. `Curfew Alert` at 6:00 PM and `Curfew Lifted` at 5:00 AM) styled in retro pixel typography on the wooden plaque.
+- **Interactive Tap-to-Transition Day/Night Atmosphere (`analog_clock.gd` & `day_night_cycle.gd`)**:
+  - **Dual Tap Zones**: Tapping or clicking either the **analog clock dial** (left hemisphere) or the **digital time UI / parchment box** (right hemisphere) triggers a smooth day/night atmospheric transition.
+  - **Tactile UI Touch Feedback**: Features instant tap response (`MOUSE_FILTER_IGNORE` on child labels, `MOUSE_FILTER_STOP` on clock widget), elastic bounce pop (`1.06x`, `TRANS_BACK`), and pointing hand cursor shape (`CURSOR_POINTING_HAND`) for immediate tactile responsiveness.
+  - **Authentic Day $\leftrightarrow$ Night Target Hours (6:00 PM Night & 6:00 AM Day)**:
+    - **Day to Night**: When tapped during daytime, smoothly transitions to **6:00 PM (18:00)** — the sacred Angelus / *Orasyon* curfew hour when bells toll and nightfall begins.
+    - **Night to Day**: When tapped during nocturnal / curfew hours, smoothly transitions to **6:00 AM (06:00)** — lifting the curfew and returning bright morning daylight.
+    - Seamlessly advances the day counter (`current_day += 1`) when crossing midnight.
+  - **Cinematic Atmospheric Color Changing Animation**:
+    - Rather than an instant time jump, the ambient `CanvasModulate` light smoothly interpolates across calibrated Philippine lighting keyframes over `transition_duration` (default: `1.8s`, `TRANS_SINE`, `EASE_IN_OUT`):
+      - **Day to Night (to 6:00 PM)**: Daytime sunlight smoothly warms into golden hour, fiery orange sunset (*Dapit-hapon* at 17:30), and purple twilight (*Orasyon* curfew bells at 18:00).
+      - **Night to Day (to 6:00 AM)**: Nocturnal darkness glides across midnight (gracefully advancing the day counter), soft violet dawn (*Bukang-liwayway* at 5:30 AM), golden morning sunrise, and into bright sunlight at 6:00 AM.
+    - The carved analog clock hand glides continuously around the dial in sync with the sky color.
+    - Digital time strings and atmospheric period badges rapidly sweep forward in real-time.
+    - Player ground lighting and curfew alerts trigger seamlessly during the transition.
+  - **Celestial Shimmer Glow**: Clock widget illuminates with a warm celestial amber modulate pulse (`Color(1.15, 1.12, 1.04)`) during active transitions and smoothly returns to restful tint upon completion.
+  - **Duplicate Tap & Re-entrant Immunity**: Rapid or re-entrant taps during an active transition are safely debounced without aborting or resetting the in-flight animation.
+  - **Configurable Inspector Exports**:
+    - `transition_duration`: Animation duration in seconds (default `1.8s`).
+    - `day_target_hour`: In-game target hour for daytime transition (default `6.0` = 6:00 AM).
+    - `night_target_hour`: In-game target hour for nighttime transition (default `18.0` = 6:00 PM).
+    - `transition_trans_type` & `transition_ease_type`: Customizable easing curves.
 - **Developer Debug Shortcuts**:
   - <kbd>4</kbd>: Toggle 4x Fast-Forward time flow for testing.
   - <kbd>T</kbd>: Advance 1 hour.
   - <kbd>C</kbd>: Jump to 5:55 PM (Curfew eve) to test curfew bells and transition.
-  - <kbd>N</kbd>: Jump to 9:00 PM (Night).
+  - <kbd>N</kbd>: Smoothly toggle/transition between Day and Night.
   - <kbd>P</kbd>: Pause / Resume time flow.
 
 ---
@@ -364,9 +385,72 @@ An authentic cultural recreation of the traditional barrio game *Taguan*:
   - 85-degree field-of-view, 220px view distance with 2D physics raycasts respecting terrain and buildings.
   - Full concealment bypass: hiders inside `HidingBush` entities are 100% invisible to the Seeker.
   - Synchronized with `Playmate.taguan_state == TAYA` and directional facing.
+- **Top-Down Character Pass-Through Physics (Layer 2 vs Layer 1)**:
+  - Standard top-down character collision model: Player and Playmates reside on Physics Layer 2 (`collision_layer = 2`) and mask only Layer 1 (`collision_mask = 1`, StaticBody2D terrain, walls, trees, rocks).
+  - Characters pass smoothly through each other, preventing player trapping, doorway wedging, or getting stuck after bumping into each other.
+- **Reliable Proximity Interaction & Multi-Layer Area2D Detection (`playmate_interactor.gd`)**:
+  - `PlaymateInteractor` Area2D is configured with `collision_mask = 3` (Layer 1 + Layer 2) and an expanded `56px` interaction radius with fallback physical distance polling in `_physics_process(delta)`.
+  - Guarantees `[E] Yayain/Kausapin` interaction prompts reliably appear and function when approaching or passing through NPCs, avoiding missed collision events or stopping-distance deadzones.
+- **Base Sideline Waiting Positions & Crowd Separation (`taguan_match_coordinator.gd`)**:
+  - Eliminated base crowding and stacking: caught and saved characters automatically navigate to dedicated sideline waiting rows outside the 80px base tag zone.
+  - Caught hiders stand on the East sideline (+95px from base), and Saved hiders stand on the West sideline (-95px from base), spaced 32px apart vertically so they never collide or hinder active runners.
+  - Facing synchronization: spectator characters face inward toward the base tree to watch the round unfold.
+- **Enhanced NPC Night Lighting & Vision Cone Flashlight**:
+  - **Player-Exclusive Feet Ground Light**: Ground circle lighting (`$PointLight2D` at the feet) is reserved exclusively for the player character and removed from NPCs to prevent visual clutter and keep player grounding distinct.
+  - **Directional Flashlight PointLight2D on Seeker**: `SeekerVisionCone` contains a dynamic nocturnal flashlight beam (`$Flashlight`, PCF5 soft dynamic shadows, `energy = 1.0`, 220px reach) that smoothly rotates with the seeker's gaze and illuminates barrio paths and obstacles in real time.
+- **Intelligent Seeker AI & Stealth Mechanics**:
+  - **Hiding Spot Investigation**: Seeker patrols toward barrio bushes, trees, and obstacles where hiders scatter.
+  - **Look-Around & Vision Sweeps**: Arriving at hiding spots triggers scan pauses (1.4s - 2.2s) where the seeker sweeps their vision cone and flashlight left and right.
+  - **Continuous LoS & Footstep Rustle Detection**: Detects un-concealed sprinting hiders via sound within 120px and line-of-sight checks every tick.
+  - **Base Guarding & Sneak-to-Base**: Seeker loops back to check the base tree periodically; hiders take opportunities to dash for base when the seeker wanders far.
+- **"Maiba, Taya!" Dedicated Circular Hand Selection Scene (`scenes/minigames/taguan/maiba_taya_circle_scene.tscn` & `maiba_taya_logic.gd`)**:
+  - Culturally authentic Filipino hand-reveal ritual to decide who becomes the Seeker (Taya) once a base tree is chosen.
+  - **Radial Circular Hands Layout**: Exactly matching traditional circle play, participating player and NPC hands are multiplied and arranged in a circle facing inward toward the central chant logo (*"MAIBA, TAYA!"*).
+  - **Initial Face-Down State (`hand_back.png`)**: Every participant's hand starts face-down showing the back of the hand.
+  - **Player Throw & NPC Autonomous Selection**: When the player selects **Taob (Palm Down)** or **Tihaya (Palm Up)** using the bottom action buttons, the NPCs autonomously randomize their choices.
+  - **Flip Reveal Animation**: Hands play a 3D-style horizontal flip animation (`scale:x` tween) simultaneously revealing their thrown hand ([`hand_back.png`](file:///home/usoy/Documents/GameProjects/kaidto/assets/ui/maiba_taya/hand_back.png) or [`palm.png`](file:///home/usoy/Documents/GameProjects/kaidto/assets/ui/maiba_taya/palm.png)).
+  - **Unique Minority Reduction & Equal Number Retry**:
+    - The minority / least choice remains in contention (*"Laban!"*), while the majority are declared safe (*"Ligtas!"*) and softly dim out.
+    - If there is an equal count between up and down (e.g., 2 up vs 2 down, or unanimous), everyone retries (*"Pantay ang bilang! Ulitin natin!"*).
+    - Rounds continue until exactly **1 unique candidate** remains, crowning them as the **Seeker (`Taya`)**!
 - **Match Coordinator & Authentic Chant HUD (`scenes/minigames/taguan/`)**:
-  - Full match lifecycle: Base Tree designation -> 15-second rhythmic chant countdown (*"Tagu-taguan, maliwanag ang buwan!"*) -> autonomous hider scatter -> Seeker patrol & base sprint -> *"Bong!"* vs *"Save!"* / *"Save All!"* resolution.
+  - Full match lifecycle: Base Tree designation -> "Maiba Taya!" Seeker selection -> 15-second rhythmic chant countdown (*"Tagu-taguan, maliwanag ang buwan!"*) -> autonomous hider scatter -> Seeker patrol & base sprint -> *"Bong!"* vs *"Save!"* / *"Save All!"* resolution.
   - Tactile wooden banner HUD widget (`taguan_hud.gd`, 83 lines, `<150` lines rule compliant) featuring live chant subtitle sync, countdown display, and live player status (*"Nakatago: 3 | Ligtas: 0 | Huli: 0"*).
+- **Seeker Base Circle Restriction & Anti-Cheating Warning (`taguan_match_coordinator.gd`)**:
+  - **Base Circle Containment**: During the 15-second counting chant phase (`MatchPhase.COUNTING`), the Seeker (*Taya*) is strictly confined to the mother tree's sacred chalk circle (`chalk_radius = 56.0px`).
+  - **Physical Edge Clamping**: If the Seeker attempts to wander out of the circle, follow scattering hiders, or peek ahead of time, their position is smoothly clamped back within the perimeter and their outward velocity is zeroed.
+  - **Hanging Signboard Warning Notification**: Stepping against or outside the boundary triggers an authentic Filipino barrio alert banner using the HUD notification system:
+    - Title: *"Bawal Dumaya!"*
+    - Subtitle: *"Bumalik sa bilog ng Base habang nagbibilang!"*
+  - **Anti-Spam Debounce**: Enforces a 2.5-second cooldown timer between repeated notification signboards while continuously tracking `cheat_warning_count` for moral behavior evaluation.
+
+---
+
+## 📜 Concept Note: Taguan GMRC & Cheating Confrontation System *(Planned Feature)*
+
+In authentic Philippine childhood culture, fair play (*larong marangal*) is deeply valued, and cheating (*mandaraya / naninilip*) carries social consequences among barrio friends. This planned gameplay system introduces a **Good Moral and Right Conduct (GMRC)** moral dilemma mechanic tied to Taguan:
+
+### 1. Trigger Condition & Escalation
+- If the player is the Seeker and repeatedly breaches the base circle during counting (exceeding a threshold of warnings), or blatantly pursues a hider before finishing the chant:
+  - The countdown immediately freezes.
+  - An alert sound plays, and the playmates call out: *"Huy! Naninilip ka! Mandaraya!"*
+
+### 2. The Interrogation Circle
+- **Movement Freeze**: Player controls are locked as the match pauses.
+- **Gathering Formation**: All participating playmates (Jun-jun, Carlo, Maya) emerge from their hiding spots and arrange themselves in an accusatory circle around the player.
+- **Cinematic Camera Focus**: The camera centers on the circle with dramatic framing.
+
+### 3. Interactive Dialogue & Moral Dilemma (GMRC Choices)
+A branching dialogue prompt appears presenting the player with critical ethical choices:
+1. **Tell the Truth (Aminin ang Kasalanan)**:
+   - *"Pasensya na, sinilip ko nga... gusto ko lang kasing manalo."*
+   - **Outcome**: The playmates are disappointed but appreciate the honesty. Friendship trust experiences only a minor ding, followed by a warm barrio redemption line (*"Sa susunod 'wag mo na uulitin ha? Ulitin natin ang bilangan!"*). The match restarts fairly from 15 seconds.
+2. **Lie / Deny (Magdahilan o Magsinungaling)**:
+   - *"Hindi ah! May tinatapakan lang akong bato / inilagan kong langgam!"*
+   - **Skill / Risk Check**: A probability check based on prior friendship trust and current day relationship levels:
+     - **Success (Nakapuslit)**: Friends grumble skeptically (*"Sige na nga, pero 'wag kang aalis sa bilog!"*), but trust slightly erodes and suspicion lingers.
+     - **Failure (Nahuli sa Pagsisinungaling)**: An observant playmate (e.g. Maya or Carlo) points out the evidence (*"Kitang-kita kita, tumakbo ka kaya papunta sa damuhan!"*).
+     - **Catastrophic Penalty**: The playmates refuse to continue (*"Ayoko na kalaro 'yan, mandaraya!"*). The Taguan match is aborted, the kids walk away, and NPC trust drops sharply, requiring restorative gestures or apologies in the following days to rebuild friendship.
 
 ---
 
@@ -392,6 +476,8 @@ godot --headless -s test/test_seeker_vision_cone.gd
 godot --headless -s test/test_taguan_base_spot.gd
 godot --headless -s test/test_taguan_match.gd
 godot --headless -s test/test_taguan_nocturnal_base.gd
+godot --headless -s test/test_base_sidelines_and_seeker_ai.gd
+godot --headless -s test/test_maiba_taya.gd
 
 # Or launch Godot editor
 godot --editor

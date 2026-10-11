@@ -74,6 +74,8 @@ func _ensure_node_references() -> void:
 
 
 func _ready() -> void:
+	collision_layer = 0
+	collision_mask = 3
 	add_to_group("taguan_base_spots")
 	_ensure_node_references()
 	if not body_entered.is_connected(_on_body_entered):

@@ -51,11 +51,13 @@ offset_top = 0.27999997
 offset_right = 295.0
 offset_bottom = 160.28
 grow_horizontal = 0
+mouse_filter = 2
 
 [node name="AnalogClock" type="Control" parent="ClockMargin" unique_id=846602590]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(294, 160)
 layout_mode = 2
+mouse_default_cursor_shape = 2
 script = ExtResource("2_aclock")
 
 [node name="ScaledContainer" type="Control" parent="ClockMargin/AnalogClock" unique_id=1242975456]
@@ -65,6 +67,7 @@ offset_top = -2.0
 offset_right = 979.0
 offset_bottom = 532.0
 scale = Vector2(0.3, 0.3)
+mouse_filter = 2
 
 [node name="NotificationClipper" type="Control" parent="ClockMargin/AnalogClock/ScaledContainer" unique_id=1849182371]
 unique_name_in_owner = true
@@ -158,6 +161,7 @@ offset_left = 506.67163
 offset_top = 148.33328
 offset_right = 916.67163
 offset_bottom = 398.33328
+mouse_filter = 2
 theme_override_constants/separation = 2
 alignment = 1
 metadata/_edit_group_ = true

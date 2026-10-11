@@ -169,6 +169,8 @@ var _was_moving: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
+	collision_layer = 2
+	collision_mask = 1
 
 	# Wire sub-controller signals to public Player signals
 	flashlight_ctrl.equipped_changed.connect(func(eq: bool) -> void: flashlight_equipped_changed.emit(eq))

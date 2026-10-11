@@ -39,10 +39,17 @@ signal target_lost(target: Node2D)
 ## Outline border color of the vision cone.
 @export var cone_outline_color: Color = Color(1.0, 0.92, 0.65, 0.35)
 
+## Reference to child Flashlight PointLight2D node.
+@onready var flashlight: PointLight2D = get_node_or_null("Flashlight")
+
 ## Currently facing angle in radians.
 var facing_angle: float = 0.0:
 	set(value):
 		facing_angle = value
+		if flashlight == null:
+			flashlight = get_node_or_null("Flashlight")
+		if flashlight != null:
+			flashlight.rotation = facing_angle
 		queue_redraw()
 
 ## List of targets currently visible within the vision cone.
@@ -54,7 +61,19 @@ var _scan_timer: float = 0.0
 
 func _ready() -> void:
 	z_index = 0
+	if flashlight == null:
+		flashlight = get_node_or_null("Flashlight")
+	visibility_changed.connect(_on_visibility_changed)
+	_on_visibility_changed()
 	queue_redraw()
+
+
+func _on_visibility_changed() -> void:
+	if flashlight == null:
+		flashlight = get_node_or_null("Flashlight")
+	if flashlight != null:
+		flashlight.enabled = is_visible_in_tree()
+		flashlight.rotation = facing_angle
 
 
 func _physics_process(delta: float) -> void:

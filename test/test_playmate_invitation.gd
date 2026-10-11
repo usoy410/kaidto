@@ -140,6 +140,14 @@ func _init() -> void:
 	# Player interacts with active base tree to assemble all friends and start match
 	coordinator._on_base_tagged(player)
 
+	assert(coordinator.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA or coordinator.phase == CoordinatorScript.MatchPhase.COUNTING,
+		"Match should enter MAIBA_TAYA or COUNTING phase")
+
+	# Complete Maiba Taya selection to advance to COUNTING if still in MAIBA_TAYA
+	if coordinator.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA:
+		var all_p: Array[Node2D] = [player, junjun, carlo, maya]
+		coordinator.start_match(base_tree, junjun, all_p)
+
 	assert(coordinator.phase == CoordinatorScript.MatchPhase.COUNTING, "Match should enter COUNTING phase")
 	assert(coordinator.taya != null, "A Taya should be chosen")
 	assert(coordinator.hiders.size() >= 3, "All playmates and player should be registered as participants")

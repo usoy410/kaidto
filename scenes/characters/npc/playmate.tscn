@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dw04ay7bwgmir"]
 
-[ext_resource type="Script" path="res://scenes/characters/npc/playmate.gd" id="1_playmate_script"]
-[ext_resource type="SpriteFrames" path="res://scenes/characters/common/character_1_sprite_frames.tres" id="2_sprite_frames"]
+[ext_resource type="Script" uid="uid://dxso7h471b2fj" path="res://scenes/characters/npc/playmate.gd" id="1_playmate_script"]
+[ext_resource type="SpriteFrames" uid="uid://dfeqdy2xmhb0v" path="res://scenes/characters/common/character_1_sprite_frames.tres" id="2_sprite_frames"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npc/components/seeker_vision_cone.tscn" id="3_vision_cone"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npc/components/playmate_interactor.tscn" id="4_interactor"]
-[ext_resource type="Script" path="res://scenes/characters/npc/components/playmate_wander_controller.gd" id="5_wander_controller"]
+[ext_resource type="Script" uid="uid://bxb7hjncnch4i" path="res://scenes/characters/npc/components/playmate_wander_controller.gd" id="5_wander_controller"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_playmate"]
 radius = 7.0
@@ -17,7 +17,7 @@ outline_color = Color(0.12, 0.12, 0.14, 0.95)
 shadow_size = 2
 shadow_color = Color(0, 0, 0, 0.5)
 
-[node name="Playmate" type="CharacterBody2D" groups=["hiders", "playmates"] unique_id=208182910]
+[node name="Playmate" type="CharacterBody2D" unique_id=208182910 groups=["hiders", "playmates"]]
 y_sort_enabled = true
 collision_layer = 2
 collision_mask = 1
@@ -46,11 +46,11 @@ label_settings = SubResource("LabelSettings_nametag")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SeekerVisionCone" parent="." instance=ExtResource("3_vision_cone")]
+[node name="SeekerVisionCone" parent="." unique_id=2050781441 instance=ExtResource("3_vision_cone")]
 visible = false
 position = Vector2(0, -18)
 
-[node name="PlaymateInteractor" parent="." instance=ExtResource("4_interactor")]
+[node name="PlaymateInteractor" parent="." unique_id=982751559 instance=ExtResource("4_interactor")]
 position = Vector2(0, -9)
 
 [node name="PlaymateWanderController" type="Node2D" parent="." unique_id=609182744]

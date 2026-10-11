@@ -38,6 +38,15 @@ signal fast_forward_toggled(is_fast: bool)
 ## Emitted whenever the time progression multiplier changes.
 signal time_multiplier_changed(new_multiplier: float)
 
+## Emitted whenever a smooth day/night transition animation begins.
+signal transition_started(is_transitioning_to_night: bool, duration: float)
+
+## Emitted on each step of the smooth transition with the current fractional hour and ambient color.
+signal transition_step(current_hour: float, current_color: Color)
+
+## Emitted when a smooth day/night transition animation finishes.
+signal transition_completed(is_night: bool)
+
 ## Periods of the day reflecting traditional rural Philippine barrio life.
 enum TimePeriod {
 	DAWN,           ## 05:00 - 06:59 (Bukang-liwayway)
@@ -95,6 +104,22 @@ const TIME_KEYFRAMES: Array[Dictionary] = [
 ## Hour at which morning curfew ends (5.0 = 5:00 AM).
 @export var curfew_end_hour: float = 5.0
 
+@export_group("Transitions")
+## Duration in seconds for smooth day/night transition animations (default: 1.8s).
+@export_range(0.1, 10.0, 0.1) var transition_duration: float = 1.8
+
+## In-game target hour when transitioning to daytime (default: 6.0 = 6:00 AM morning daylight).
+@export_range(0.0, 24.0, 0.1) var day_target_hour: float = 6.0
+
+## In-game target hour when transitioning to nighttime (default: 18.0 = 6:00 PM curfew / nocturnal).
+@export_range(0.0, 24.0, 0.1) var night_target_hour: float = 18.0
+
+## Transition curve type for smooth day/night time travel.
+@export var transition_trans_type: Tween.TransitionType = Tween.TRANS_SINE
+
+## Easing curve type for smooth day/night time travel.
+@export var transition_ease_type: Tween.EaseType = Tween.EASE_IN_OUT
+
 @export_group("Visuals")
 ## Optional custom gradient for ambient sky color override.
 @export var custom_gradient: Gradient
@@ -120,8 +145,16 @@ var is_curfew_active: bool = false
 ## Whether fast-forward testing mode (4x time flow) is active.
 var is_fast_forward: bool = false
 
+## Whether a smooth day/night transition animation is actively in progress.
+var is_transitioning: bool = false
+
 ## Tracks nocturnal state to detect and emit night/morning transitions.
 var _was_night: bool = false
+
+var _transition_tween: Tween = null
+var _transition_start_hour: float = -1.0
+var _transition_target_hour: float = -1.0
+var _transition_target_is_night: bool = false
 
 func _ready() -> void:
 	add_to_group("day_night_cycle")
@@ -133,7 +166,7 @@ func _ready() -> void:
 	_check_day_night_transition(true)
 
 func _process(delta: float) -> void:
-	if is_paused:
+	if is_paused or is_transitioning:
 		return
 	
 	# Advance time: (minutes_per_second * time_multiplier / 60.0) converts minutes to fractional hours
@@ -160,6 +193,8 @@ func _update_lighting() -> void:
 ## Linearly interpolates atmospheric ambient color across calibrated time keyframes.
 func get_color_for_hour(h: float) -> Color:
 	var clamped_h: float = fmod(h, 24.0)
+	if clamped_h < 0.0:
+		clamped_h += 24.0
 	for i in range(TIME_KEYFRAMES.size() - 1):
 		var k1: Dictionary = TIME_KEYFRAMES[i]
 		var k2: Dictionary = TIME_KEYFRAMES[i + 1]
@@ -296,7 +331,14 @@ func _check_day_night_transition(force: bool = false) -> void:
 
 ## Jumps directly to a specified hour (useful for testing or event triggers).
 func set_time(hour: float) -> void:
+	if _transition_tween != null and _transition_tween.is_valid():
+		_transition_tween.kill()
+	is_transitioning = false
+	_transition_start_hour = -1.0
+	_transition_target_hour = -1.0
 	current_hour = fmod(hour, 24.0)
+	if current_hour < 0.0:
+		current_hour += 24.0
 	_update_lighting()
 	_update_signals()
 	_check_period(true)
@@ -314,3 +356,117 @@ func set_fast_forward(enabled: bool) -> void:
 	time_multiplier = fast_forward_multiplier if is_fast_forward else 1.0
 	fast_forward_toggled.emit(is_fast_forward)
 	time_multiplier_changed.emit(time_multiplier)
+
+## Switches or transitions between daytime and nighttime with a smooth, atmospheric color transition animation.
+## When currently daytime, smoothly transitions to 6:00 PM (18:00 curfew / nightfall).
+## When currently nighttime, smoothly transitions to 6:00 AM (06:00 daylight / morning).
+## If invoked while a transition is already in-flight, ignores duplicate triggers toward the same target
+## or redirects smoothly toward the opposite state without sudden resets.
+func toggle_day_night(duration: float = -1.0) -> void:
+	var use_duration: float = transition_duration if duration < 0.0 else duration
+	var target: float = day_target_hour if is_night() else night_target_hour
+	if is_transitioning:
+		if is_equal_approx(_transition_target_hour, target):
+			return
+		transition_to_time(target, use_duration, false)
+	else:
+		transition_to_time(target, use_duration, true)
+
+## Smoothly animates in-game time from the current hour to [param target_hour] over [param duration] seconds.
+## The CanvasModulate ambient sky color continuously sweeps across every authentic Philippine lighting keyframe
+## (golden hour sunset, dusk purple, deep night, lilac dawn, bright morning sunlight) rather than jumping instantly.
+func transition_to_time(target_hour: float, duration: float = -1.0, forward_only: bool = true) -> void:
+	var use_duration: float = transition_duration if duration < 0.0 else duration
+	
+	if _transition_tween != null and _transition_tween.is_valid():
+		_transition_tween.kill()
+	
+	var target_norm: float = fmod(target_hour, 24.0)
+	if target_norm < 0.0:
+		target_norm += 24.0
+	
+	var hours_delta: float
+	if forward_only:
+		hours_delta = fmod(target_norm - current_hour + 24.0, 24.0)
+		if is_zero_approx(hours_delta):
+			hours_delta = 24.0
+	else:
+		var diff: float = target_norm - current_hour
+		if diff > 12.0:
+			diff -= 24.0
+		elif diff < -12.0:
+			diff += 24.0
+		hours_delta = diff
+	
+	if is_zero_approx(hours_delta) or use_duration <= 0.0:
+		set_time(target_norm)
+		transition_completed.emit(is_night())
+		return
+	
+	is_transitioning = true
+	_transition_start_hour = current_hour
+	_transition_target_hour = target_norm
+	_transition_target_is_night = (target_norm >= curfew_hour or target_norm < 6.0)
+	transition_started.emit(_transition_target_is_night, use_duration)
+	
+	var start_virtual_hour: float = current_hour
+	var total_advance: float = hours_delta
+	var tracker := {"days": 0}
+	
+	_transition_tween = create_tween()
+	_transition_tween.set_trans(transition_trans_type)
+	_transition_tween.set_ease(transition_ease_type)
+	
+	_transition_tween.tween_method(
+		func(t: float) -> void:
+			var virtual_hour: float = start_virtual_hour + t * total_advance
+			var days_elapsed: int = int(floor(virtual_hour / 24.0))
+			if days_elapsed != tracker.days:
+				var diff_days: int = days_elapsed - tracker.days
+				tracker.days = days_elapsed
+				current_day += diff_days
+				if diff_days > 0:
+					day_tick.emit(current_day)
+			
+			var h: float = fmod(virtual_hour, 24.0)
+			if h < 0.0:
+				h += 24.0
+			current_hour = h
+			_update_lighting()
+			_update_signals()
+			_check_period(false)
+			_check_curfew(false)
+			_check_day_night_transition(false)
+			transition_step.emit(current_hour, color),
+		0.0,
+		1.0,
+		use_duration
+	)
+	
+	_transition_tween.tween_callback(
+		func() -> void:
+			current_hour = target_norm
+			_update_lighting()
+			_update_signals()
+			_check_period(true)
+			_check_curfew(true)
+			_check_day_night_transition(true)
+			is_transitioning = false
+			_transition_start_hour = -1.0
+			_transition_target_hour = -1.0
+			transition_completed.emit(is_night())
+	)
+
+## Smoothly transitions to daytime hours (default: 6:00 AM morning daylight).
+func transition_to_day(duration: float = -1.0) -> void:
+	if is_night():
+		transition_to_time(day_target_hour, duration, true)
+	else:
+		transition_to_time(current_hour, duration)
+
+## Smoothly transitions to nighttime hours (default: 6:00 PM curfew / nocturnal).
+func transition_to_night(duration: float = -1.0) -> void:
+	if not is_night():
+		transition_to_time(night_target_hour, duration, true)
+	else:
+		transition_to_time(current_hour, duration)

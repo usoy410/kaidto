@@ -133,6 +133,14 @@ func _init() -> void:
 
 	# Second interact on active base starts the match
 	player.interact()
+	assert(coordinator.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA or coordinator.phase == CoordinatorScript.MatchPhase.COUNTING,
+		"Match should enter MAIBA_TAYA or COUNTING phase")
+
+	# Complete Maiba Taya selection to advance to COUNTING if in MAIBA_TAYA
+	if coordinator.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA:
+		var all_p: Array[Node2D] = [player, junjun]
+		coordinator.start_match(spot1, junjun, all_p)
+
 	assert(coordinator.phase == CoordinatorScript.MatchPhase.COUNTING, "Match should enter COUNTING phase")
 	assert(coordinator.active_base == spot1, "Match should use active base spot 1")
 	assert(spot1.is_game_active == true, "Spot 1 is_game_active should be true")

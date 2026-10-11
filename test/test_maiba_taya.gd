@@ -1,0 +1,176 @@
+extends SceneTree
+
+## Automated Headless Test Suite for Maiba Taya Seeker Selection (Project Kaidto)
+##
+## Validates:
+## 1. Algorithmic resolution of palm up vs palm down choices.
+## 2. Minority candidate reduction (the unique one(s) remain, majority safe).
+## 3. Tie handling (all same or equal 2v2 split results in re-roll).
+## 4. UI scene instantiation, buttons, and participant cards.
+## 5. Match Coordinator integration: Selecting base launches Maiba Taya,
+##    and choosing the unique one assigns Seeker and starts Taguan.
+
+const CoordinatorScript = preload("res://scenes/minigames/taguan/taguan_match_coordinator.gd")
+const PlaymateScript = preload("res://scenes/characters/npc/playmate.gd")
+const LogicScript = preload("res://scenes/minigames/taguan/maiba_taya_logic.gd")
+const HUDScript = preload("res://scenes/minigames/taguan/maiba_taya_hud.gd")
+
+
+func _init() -> void:
+	print("\n--- Running Maiba Taya Seeker Selection Verification ---\n")
+
+	# =========================================================================
+	# TEST 1: Logic Referee Verification (Minority vs Majority)
+	# =========================================================================
+	var p1 := Node2D.new(); p1.name = "Player"
+	var p2 := Node2D.new(); p2.name = "Jun-jun"
+	var p3 := Node2D.new(); p3.name = "Carlo"
+	var p4 := Node2D.new(); p4.name = "Maya"
+	var candidates: Array[Node2D] = [p1, p2, p3, p4]
+
+	# 3 Up, 1 Down -> Maya is unique (minority) -> Maya is Taya!
+	var choices_1: Dictionary = {
+		p1: LogicScript.PALM_UP,
+		p2: LogicScript.PALM_UP,
+		p3: LogicScript.PALM_UP,
+		p4: LogicScript.PALM_DOWN,
+	}
+	var res_1 := LogicScript.resolve_round(candidates, choices_1)
+	assert(res_1.is_resolved == true, "Round 1 should be resolved")
+	assert(res_1.seeker == p4, "Maya should be the unique Seeker")
+	assert(res_1.remaining.size() == 1 and res_1.remaining[0] == p4, "Only Maya should remain")
+	assert(res_1.safe.size() == 3, "3 players should be safe")
+	print("[PASS] Test 1: Single unique minority (1 down vs 3 up) selects Seeker directly")
+
+	# 1 Up, 3 Down -> Player is unique (minority) -> Player is Taya!
+	var choices_2: Dictionary = {
+		p1: LogicScript.PALM_UP,
+		p2: LogicScript.PALM_DOWN,
+		p3: LogicScript.PALM_DOWN,
+		p4: LogicScript.PALM_DOWN,
+	}
+	var res_2 := LogicScript.resolve_round(candidates, choices_2)
+	assert(res_2.is_resolved == true, "Round 2 should be resolved")
+	assert(res_2.seeker == p1, "Player should be the unique Seeker")
+	print("[PASS] Test 2: Single unique minority (1 up vs 3 down) selects Player as Seeker")
+
+	# =========================================================================
+	# TEST 2: Tie and Split Handling
+	# =========================================================================
+	# All chose UP -> Tie
+	var choices_all_up: Dictionary = {
+		p1: LogicScript.PALM_UP,
+		p2: LogicScript.PALM_UP,
+		p3: LogicScript.PALM_UP,
+		p4: LogicScript.PALM_UP,
+	}
+	var res_tie_all := LogicScript.resolve_round(candidates, choices_all_up)
+	assert(res_tie_all.is_tie == true, "All up should result in tie")
+	assert(res_tie_all.remaining.size() == 4, "All 4 should remain in contention")
+	assert(res_tie_all.seeker == null, "No seeker should be selected on tie")
+
+	# 2 Up, 2 Down -> Even split -> Tie / Repeat
+	var choices_split: Dictionary = {
+		p1: LogicScript.PALM_UP,
+		p2: LogicScript.PALM_UP,
+		p3: LogicScript.PALM_DOWN,
+		p4: LogicScript.PALM_DOWN,
+	}
+	var res_split := LogicScript.resolve_round(candidates, choices_split)
+	assert(res_split.is_tie == true, "2 vs 2 split should result in tie/re-roll")
+	assert(res_split.remaining.size() == 4, "All 4 should remain after equal split")
+	print("[PASS] Test 3: All-same and equal 2v2 split correctly repeat the round")
+
+	# =========================================================================
+	# TEST 3: Multi-Round Narrowing (e.g. 5 candidates -> 2 candidates -> 1 seeker)
+	# =========================================================================
+	var p5 := Node2D.new(); p5.name = "Tonyo"
+	var five_cand: Array[Node2D] = [p1, p2, p3, p4, p5]
+	# 3 Up, 2 Down -> 2 Down remain (p4, p5)
+	var choices_5: Dictionary = {
+		p1: LogicScript.PALM_UP,
+		p2: LogicScript.PALM_UP,
+		p3: LogicScript.PALM_UP,
+		p4: LogicScript.PALM_DOWN,
+		p5: LogicScript.PALM_DOWN,
+	}
+	var res_narrow := LogicScript.resolve_round(five_cand, choices_5)
+	assert(res_narrow.is_resolved == true, "Should resolve 5-player round")
+	assert(res_narrow.seeker == null, "Seeker not yet decided (2 remain)")
+	# Round 2 with 3 candidates: p3 (up), p4 (down), p5 (down) -> p3 is unique minority!
+	var choices_final3: Dictionary = {
+		p3: LogicScript.PALM_UP,
+		p4: LogicScript.PALM_DOWN,
+		p5: LogicScript.PALM_DOWN,
+	}
+	var res_final := LogicScript.resolve_round([p3, p4, p5], choices_final3)
+	assert(res_final.is_resolved == true, "3-candidate round should resolve")
+	assert(res_final.seeker == p3, "p3 should be the unique minority Seeker")
+	print("[PASS] Test 4: Multi-round progressive candidate elimination verified")
+
+	# =========================================================================
+	# TEST 4: UI Scene & Participant Circular Hand Layout
+	# =========================================================================
+	var circle_scene: PackedScene = load("res://scenes/minigames/taguan/maiba_taya_circle_scene.tscn")
+	assert(circle_scene != null, "Failed to load maiba_taya_circle_scene.tscn")
+	var maiba_circle: Control = circle_scene.instantiate()
+	root.add_child(maiba_circle)
+	maiba_circle._ready()
+
+	assert(maiba_circle.btn_palm_down != null, "BtnPalmDown must exist")
+	assert(maiba_circle.btn_palm_up != null, "BtnPalmUp must exist")
+
+	maiba_circle.setup_participants(candidates, candidates)
+	assert(maiba_circle.hands_pivot.get_child_count() == 4, "Should have 4 radial hand instances for participants")
+
+	# Verify hands start with back_hand texture
+	var first_hand: TextureRect = maiba_circle.hands_pivot.get_child(0).get_node("HandIcon")
+	assert(first_hand != null, "HandIcon child must exist")
+	assert(first_hand.texture.resource_path.contains("hand_back"), "Hands should start as hand_back")
+
+	maiba_circle.show_selection_prompt(true, 1)
+	assert(maiba_circle.visible == true, "HUD should be visible")
+	assert(maiba_circle.choices_bar.visible == true, "Choices buttons must be visible for player candidate")
+
+	maiba_circle.display_round_result(res_1, candidates)
+	assert(maiba_circle.subtitle_label.text.contains("Naiba si Maya"), "Subtitle should announce unique candidate")
+	print("[PASS] Test 5: MaibaTayaCircleScene displays radial hands, palm buttons, and flip outcomes")
+
+	# =========================================================================
+	# TEST 5: Match Coordinator Integration
+	# =========================================================================
+	var world := Node2D.new()
+	root.add_child(world)
+
+	var coord_scene: PackedScene = load("res://scenes/minigames/taguan/taguan_match_coordinator.tscn")
+	var coord: CoordinatorScript = coord_scene.instantiate()
+	world.add_child(coord)
+	coord._ready()
+
+	var base_scene: PackedScene = load("res://scenes/objects/taguan/taguan_base_spot.tscn")
+	var base_tree: Area2D = base_scene.instantiate()
+	world.add_child(base_tree)
+	base_tree._ready()
+
+	# Start Maiba Taya ritual
+	coord.start_maiba_taya_selection(base_tree, candidates)
+	assert(coord.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA, "Phase should be MAIBA_TAYA")
+	assert(coord.maiba_candidates.size() == 4, "Should register 4 initial candidates")
+
+	# Simulate player clicking Palm Up
+	coord._on_maiba_player_choice(LogicScript.PALM_UP)
+	# Either resolved or repeated depending on randomized NPC choices
+	assert(coord.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA or coord.phase == CoordinatorScript.MatchPhase.COUNTING,
+		"Phase should remain MAIBA_TAYA or transition to COUNTING")
+
+	print("[PASS] Test 6: TaguanMatchCoordinator initiates Maiba Taya and handles player palm selection")
+
+	# Cleanup
+	p1.free(); p2.free(); p3.free(); p4.free(); p5.free()
+	maiba_circle.queue_free()
+	world.queue_free()
+
+	print("\n=========================================================")
+	print("ALL MAIBA TAYA TESTS PASSED SUCCESSFULLY!")
+	print("=========================================================\n")
+	quit(0)

@@ -101,7 +101,8 @@ func _process_lingering_curiosity(delta: float, target_pos: Vector2) -> void:
 			_banter_timer = randf_range(16.0, 25.0)
 
 func _check_player_bump(player: Node2D) -> bool:
-	if playmate == null: return false
+	if playmate == null or player == null: return false
+	if (_get_pos(player) - _get_pos(playmate)).length() <= 24.0: return true
 	for i in playmate.get_slide_collision_count(): if playmate.get_slide_collision(i).get_collider() == player: return true
 	return false
 

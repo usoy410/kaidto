@@ -1,6 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/characters/npc/components/seeker_vision_cone.gd" id="1_cone_script"]
+[ext_resource type="Texture2D" uid="uid://dq03m1aakwaxg" path="res://assets/sprites/characters/player/flashlight.png" id="2_flashlight_tex"]
 
 [node name="SeekerVisionCone" type="Node2D" unique_id=981240192]
 script = ExtResource("1_cone_script")
+
+[node name="Flashlight" type="PointLight2D" parent="." unique_id=981240193]
+enabled = false
+show_behind_parent = true
+z_index = -1
+offset = Vector2(138.5, 9)
+color = Color(1, 0.94, 0.78, 1)
+energy = 1.0
+shadow_enabled = true
+shadow_filter = 1
+shadow_filter_smooth = 2.0
+texture = ExtResource("2_flashlight_tex")

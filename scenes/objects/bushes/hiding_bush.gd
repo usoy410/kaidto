@@ -27,6 +27,8 @@ var _fade_tween: Tween
 
 
 func _ready() -> void:
+	collision_layer = 0
+	collision_mask = 3
 	add_to_group("bushes")
 	add_to_group("props")
 	if not body_entered.is_connected(_on_body_entered):

@@ -13,6 +13,8 @@ polygon = PackedVector2Array(40, -66, 58.8, -59.9, 70.4, -43.9, 70.4, -24.1, 58.
 
 [node name="HidingBush" type="Area2D" unique_id=501675742]
 y_sort_enabled = true
+collision_layer = 0
+collision_mask = 3
 script = ExtResource("1_bush_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=387042993]

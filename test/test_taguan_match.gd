@@ -115,6 +115,57 @@ func _init() -> void:
 	assert(base_tree.is_game_active == false, "Base tree is_game_active should return to false")
 	print("[PASS] Test 6: Round conclusion and 'Save All' victory resolution verified")
 
+	# 8. Seeker Base Boundary Restriction & Cheating Warning during Counting
+	var mock_script := GDScript.new()
+	mock_script.source_code = """
+extends Node
+var notified_titles: Array[String] = []
+func show_notification(title: String, subtitle: String = "", _duration: float = 4.0) -> void:
+	notified_titles.append(title)
+"""
+	var err := mock_script.reload()
+	assert(err == OK, "Failed to compile mock script")
+	var mock_hud = Node.new()
+	mock_hud.set_script(mock_script)
+	mock_hud.add_to_group("hud")
+	world.add_child(mock_hud)
+
+	# Start new match where Player is the Seeker (Taya)
+	coordinator.start_match(base_tree, player, participants)
+	assert(coordinator.phase == CoordinatorScript.MatchPhase.COUNTING, "Phase should be COUNTING")
+	assert(coordinator.taya == player, "Taya should be Player")
+	assert(coordinator.cheat_warning_count == 0, "Initial cheat warning count should be 0")
+
+	var warning_received: Array[Node2D] = []
+	coordinator.seeker_cheat_warning.connect(func(seeker: Node2D): warning_received.append(seeker))
+
+	# Player attempts to walk away to follow hiders (150px away from base)
+	player.global_position = base_tree.global_position + Vector2(150.0, 0.0)
+	coordinator._process_counting_boundary(0.016)
+
+	# Seeker should be clamped within base chalk radius (56.0px)
+	var dist_from_base: float = player.global_position.distance_to(base_tree.global_position)
+	assert(is_equal_approx(dist_from_base, 56.0), "Player seeker should be clamped to base circle perimeter (56px), got: %f" % dist_from_base)
+	assert(warning_received.size() == 1, "seeker_cheat_warning signal should be emitted once")
+	assert(warning_received[0] == player, "Warning should be for player seeker")
+	assert(coordinator.cheat_warning_count == 1, "Cheat warning count should increment to 1")
+	assert(mock_hud.get("notified_titles").has("Bawal Dumaya!"), "HUD should receive 'Bawal Dumaya!' notification")
+
+	# Debounce test: attempting to move outside again immediately should clamp without duplicate notification
+	player.global_position = base_tree.global_position + Vector2(0.0, 100.0)
+	coordinator._process_counting_boundary(0.016)
+	assert(coordinator.cheat_warning_count == 1, "Debounce should prevent spamming warnings within 2.5s")
+	dist_from_base = player.global_position.distance_to(base_tree.global_position)
+	assert(is_equal_approx(dist_from_base, 56.0), "Player seeker should still be clamped to 56px")
+
+	# Advance debounce cooldown past 2.5s
+	coordinator._physics_process(3.0) # Timer decrements
+	player.global_position = base_tree.global_position + Vector2(-120.0, 0.0)
+	coordinator._process_counting_boundary(0.016)
+	assert(coordinator.cheat_warning_count == 2, "After cooldown, new cheat warning should register")
+	assert(warning_received.size() == 2, "Second cheat warning signal emitted")
+	print("[PASS] Test 7: Seeker base circle restriction, clamping, and debounced cheat warning verified")
+
 	world.queue_free()
 	print("\n=========================================================")
 	print("ALL TAGUAN MATCH COORDINATOR TESTS PASSED SUCCESSFULLY!")

@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/minigames/taguan/maiba_taya_circle_scene.gd" id="1_circle_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/maiba_taya/hand_back.png" id="2_hand_back"]
+[ext_resource type="Texture2D" path="res://assets/ui/maiba_taya/palm.png" id="3_palm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backdrop"]
+bg_color = Color(0.08, 0.05, 0.03, 0.88)
+
+[sub_resource type="LabelSettings" id="LabelSettings_chant"]
+font_size = 22
+font_color = Color(1, 0.92, 0.5, 1)
+outline_size = 4
+outline_color = Color(0.12, 0.08, 0.04, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_sub"]
+font_size = 11
+font_color = Color(0.92, 0.88, 0.8, 1)
+outline_size = 2
+outline_color = Color(0.12, 0.08, 0.04, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_btn"]
+font_size = 11
+font_color = Color(1, 0.96, 0.88, 1)
+outline_size = 2
+outline_color = Color(0.15, 0.1, 0.05, 1)
+
+[node name="MaibaTayaCircleScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_circle_script")
+
+[node name="Backdrop" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_backdrop")
+
+[node name="CircleCenter" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.44
+anchor_right = 0.5
+anchor_bottom = 0.44
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HandsPivot" type="Control" parent="CircleCenter"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterVBox" type="VBoxContainer" parent="CircleCenter"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -110.0
+offset_top = -45.0
+offset_right = 110.0
+offset_bottom = 45.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="ChantLabel" type="Label" parent="CircleCenter/CenterVBox"]
+layout_mode = 2
+text = "MAIBA, TAYA!"
+label_settings = SubResource("LabelSettings_chant")
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CircleCenter/CenterVBox"]
+layout_mode = 2
+text = "Taob o Tihaya?"
+label_settings = SubResource("LabelSettings_sub")
+horizontal_alignment = 1
+
+[node name="BottomBar" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -115.0
+offset_right = 160.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ChoicesContainer" type="HBoxContainer" parent="BottomBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 36
+alignment = 1
+
+[node name="DownBox" type="VBoxContainer" parent="BottomBar/ChoicesContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnPalmDown" type="TextureButton" parent="BottomBar/ChoicesContainer/DownBox"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+pivot_offset = Vector2(34, 34)
+texture_normal = ExtResource("2_hand_back")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="LabelDown" type="Label" parent="BottomBar/ChoicesContainer/DownBox"]
+layout_mode = 2
+text = "Taob (Down)"
+label_settings = SubResource("LabelSettings_btn")
+horizontal_alignment = 1
+
+[node name="UpBox" type="VBoxContainer" parent="BottomBar/ChoicesContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnPalmUp" type="TextureButton" parent="BottomBar/ChoicesContainer/UpBox"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+pivot_offset = Vector2(34, 34)
+texture_normal = ExtResource("3_palm")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="LabelUp" type="Label" parent="BottomBar/ChoicesContainer/UpBox"]
+layout_mode = 2
+text = "Tihaya (Up)"
+label_settings = SubResource("LabelSettings_btn")
+horizontal_alignment = 1

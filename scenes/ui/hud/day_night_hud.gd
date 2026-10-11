@@ -3,8 +3,6 @@ extends CanvasLayer
 
 ## Cozy Barrio Life HUD coordinating the analog clock, day counter, period badge,
 ## and tactile hanging wooden notification banner for Project Kaidto.
-##
-## Delegates popup tweening to NotificationPopup and discovers DayNightCycle via NodeUtils.
 
 const AnalogClockScript = preload("res://scenes/ui/hud/analog_clock.gd")
 const HAND_REST_ANGLE_DEG: float = AnalogClockScript.HAND_REST_ANGLE_DEG
@@ -19,7 +17,7 @@ const SLIDE_UP_DURATION: float = 0.45
 @export var day_night_cycle: DayNightCycle
 
 @export_group("Configuration")
-## When enabled, keys T (advance 1h), C (jump to curfew), N (jump to night), P (pause), and 4 (speed) test features.
+## When enabled, keys T (advance 1h), C (jump to curfew), N (toggle day/night), P (pause), and 4 (speed) test features.
 @export var enable_debug_keys: bool = true
 
 @onready var analog_clock: Control = %AnalogClock
@@ -45,32 +43,28 @@ func _get_analog_clock() -> Control:
 var clock_hand: TextureRect:
 	get:
 		if _clock_hand_override != null: return _clock_hand_override
-		var ac = _get_analog_clock()
-		if ac != null and ac.clock_hand != null: return ac.clock_hand
-		return get_node_or_null("%ClockHand") as TextureRect
+		var ac := _get_analog_clock()
+		return ac.clock_hand if (ac != null and ac.clock_hand != null) else get_node_or_null("%ClockHand") as TextureRect
 	set(val):
 		_clock_hand_override = val
-		var ac = _get_analog_clock()
+		var ac := _get_analog_clock()
 		if ac != null: ac.clock_hand = val
 
 var clock_label: Label:
-	get:
-		var ac = _get_analog_clock()
-		return ac.clock_label if ac != null else get_node_or_null("%ClockLabel") as Label
+	get: var ac := _get_analog_clock(); return ac.clock_label if ac != null else get_node_or_null("%ClockLabel") as Label
 var day_label: Label:
-	get:
-		var ac = _get_analog_clock()
-		return ac.day_label if ac != null else get_node_or_null("%DayLabel") as Label
+	get: var ac := _get_analog_clock(); return ac.day_label if ac != null else get_node_or_null("%DayLabel") as Label
 var period_badge: Label:
-	get:
-		var ac = _get_analog_clock()
-		return ac.period_badge if ac != null else get_node_or_null("%PeriodBadge") as Label
-
+	get: var ac := _get_analog_clock(); return ac.period_badge if ac != null else get_node_or_null("%PeriodBadge") as Label
 
 func _ready() -> void:
+	add_to_group("hud")
 	if day_night_cycle == null:
 		day_night_cycle = NodeUtils.find_day_night_cycle(self)
-
+	if analog_clock != null:
+		if analog_clock is AnalogClock: (analog_clock as AnalogClock).day_night_cycle = day_night_cycle
+		if analog_clock.has_signal("tapped") and not analog_clock.tapped.is_connected(_on_clock_tapped):
+			analog_clock.tapped.connect(_on_clock_tapped)
 	if day_night_cycle != null:
 		day_night_cycle.time_tick.connect(func(_d: int, _h: int, _m: int) -> void: _refresh_display())
 		day_night_cycle.hour_tick.connect(func(_d: int, _h: int) -> void: _refresh_display())
@@ -79,52 +73,47 @@ func _ready() -> void:
 		day_night_cycle.curfew_ended.connect(_on_curfew_ended)
 		_refresh_display()
 
-
 func _process(_delta: float) -> void:
 	if day_night_cycle != null and analog_clock != null:
 		analog_clock.update_hand(day_night_cycle.current_hour)
 
-
 func _unhandled_input(event: InputEvent) -> void:
-	if not enable_debug_keys or day_night_cycle == null or not (event is InputEventKey):
-		return
+	if not enable_debug_keys or day_night_cycle == null or not (event is InputEventKey): return
 	var key_event := event as InputEventKey
-	if not key_event.pressed or key_event.echo:
-		return
-
+	if not key_event.pressed or key_event.echo: return
 	match key_event.keycode:
 		KEY_T: day_night_cycle.set_time(day_night_cycle.current_hour + 1.0)
 		KEY_C: day_night_cycle.set_time(17.916) # Jump to 17:55 (curfew eve)
-		KEY_N: day_night_cycle.set_time(21.0)   # Jump to 21:00 (night)
+		KEY_N: toggle_day_night()               # Smooth transition between day and night
 		KEY_P: day_night_cycle.is_paused = not day_night_cycle.is_paused
 		KEY_4:
 			day_night_cycle.toggle_fast_forward()
 			if fast_forward_button != null: fast_forward_button.bounce()
 
+## Toggles smooth transition between day and night on the DayNightCycle.
+func toggle_day_night() -> void:
+	if day_night_cycle != null: day_night_cycle.toggle_day_night()
+
+func _on_clock_tapped() -> void:
+	if analog_clock is AnalogClock and (analog_clock as AnalogClock).day_night_cycle != null:
+		return
+	toggle_day_night()
 
 ## Refreshes clock, day, and period display using DayNightCycle state.
 func _refresh_display() -> void:
-	if day_night_cycle == null or analog_clock == null:
-		return
-	var d: int = day_night_cycle.current_day
-	var weekday: String = day_night_cycle.get_weekday_tagalog(d)
-	var day_str: String = "Araw %d • %s" % [d, weekday]
-	var time_str: String = day_night_cycle.get_time_string_12h()
-	var period: DayNightCycle.TimePeriod = day_night_cycle.current_period
-	var icon_str: String = day_night_cycle.get_period_icon(period)
-	var name_str: String = day_night_cycle.get_period_tagalog_name(period)
-	var period_str: String = "%s %s" % [icon_str, name_str]
-	var period_color: Color = _get_period_color(period)
-
-	analog_clock.set_time_display(time_str, day_str, period_str, period_color)
+	if day_night_cycle == null or analog_clock == null: return
+	var d := day_night_cycle.current_day
+	var day_str := "Araw %d • %s" % [d, day_night_cycle.get_weekday_tagalog(d)]
+	var time_str := day_night_cycle.get_time_string_12h()
+	var period := day_night_cycle.current_period
+	var period_str := "%s %s" % [day_night_cycle.get_period_icon(period), day_night_cycle.get_period_tagalog_name(period)]
+	analog_clock.set_time_display(time_str, day_str, period_str, _get_period_color(period))
 	analog_clock.update_hand(day_night_cycle.current_hour)
 
-
 func _update_clock_hand(hour: float) -> void:
-	var ac = _get_analog_clock()
+	var ac := _get_analog_clock()
 	if ac != null:
-		if _clock_hand_override != null:
-			ac.clock_hand = _clock_hand_override
+		if _clock_hand_override != null: ac.clock_hand = _clock_hand_override
 		ac.update_hand(hour)
 	elif clock_hand != null:
 		var target_deg: float = (fmod(hour, 24.0) / 24.0) * 360.0
@@ -142,10 +131,9 @@ func _on_curfew_ended() -> void: show_notification("Curfew Lifted")
 
 ## Displays the hanging wooden notification signboard beneath the clock frame.
 func show_notification(title: String, subtitle: String = "", hold_seconds: float = DEFAULT_DISPLAY_DURATION) -> void:
-	var clipper = notification_clipper if notification_clipper != null else get_node_or_null("%NotificationClipper") as NotificationPopup
-	if clipper != null:
-		clipper.display(title, subtitle, hold_seconds)
+	var clipper := notification_clipper if notification_clipper != null else get_node_or_null("%NotificationClipper") as NotificationPopup
+	if clipper != null: clipper.display(title, subtitle, hold_seconds)
 
 func _show_banner() -> void:
-	var title_lbl: Label = notification_title if notification_title != null else get_node_or_null("%NotificationTitle") as Label
+	var title_lbl := notification_title if notification_title != null else get_node_or_null("%NotificationTitle") as Label
 	show_notification(title_lbl.text if title_lbl != null else "Curfew Alert")
