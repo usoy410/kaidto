@@ -37,6 +37,7 @@ const PlayerAnimator = preload("res://scenes/characters/player/components/player
 const PlayerInteractionHandler = preload("res://scenes/characters/player/components/player_interaction_handler.gd")
 const FlashlightController = preload("res://scenes/characters/player/components/flashlight_controller.gd")
 const DayNightLightAdapter = preload("res://scenes/characters/player/components/day_night_light_adapter.gd")
+const FootstepSpawner = preload("res://scenes/effects/footstep_spawner.gd")
 
 ## Modular sub-controllers managing specialized player sub-systems
 var movement_ctrl: PlayerMovementController = PlayerMovementController.new()
@@ -44,6 +45,7 @@ var animator_ctrl: PlayerAnimator = PlayerAnimator.new()
 var interaction_ctrl: PlayerInteractionHandler = PlayerInteractionHandler.new()
 var flashlight_ctrl: FlashlightController = FlashlightController.new()
 var light_adapter: DayNightLightAdapter = DayNightLightAdapter.new()
+var footstep_spawner: FootstepSpawner = FootstepSpawner.new()
 
 @export_group("Movement Settings")
 @export var speed: float:
@@ -206,6 +208,7 @@ func _physics_process(delta: float) -> void:
 	animator_ctrl.update_animation(facing_direction, is_moving, is_running, speed, sprint_speed)
 	flashlight_ctrl.update_transform(delta, facing_direction)
 	move_and_slide()
+	footstep_spawner.process_steps(self, is_running, Direction8.to_vector(facing_direction))
 
 
 ## Movement API & wrappers
@@ -223,6 +226,14 @@ func _is_sprinting() -> bool: return movement_ctrl.is_running
 
 ## Interaction API
 func interact() -> void: interaction_ctrl.interact()
+
+## Stealth & Concealment API
+## Tracks whether the player is currently concealed inside a hiding bush
+@export var is_hidden: bool = false
+
+## Sets player concealment state when entering or exiting hiding bushes
+func set_concealed(hidden: bool) -> void:
+	is_hidden = hidden
 
 ## Flashlight API
 func toggle_flashlight() -> void: flashlight_ctrl.toggle()

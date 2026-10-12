@@ -86,6 +86,12 @@ func update_status(text: String) -> void:
 		status_label.text = text
 
 
+## Sets closed eyes indicator status during counting phase when player is seeker.
+func set_closed_eyes_mode(is_closed: bool) -> void:
+	if is_closed:
+		update_status("🙈 NAKAPIKIT ANG MATA (Bawal sumilip!)")
+
+
 ## Displays the round resolution banner.
 func show_round_result(winner_text: String) -> void:
 	if chant_label != null:

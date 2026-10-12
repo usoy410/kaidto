@@ -38,6 +38,7 @@ res://
 │   │   ├── npc/                          # Modulated barrio playmates & NPCs
 │   │   │   ├── components/               # Specialized NPC sub-components (<150 lines each)
 │   │   │   │   ├── playmate_steering_navigator.gd  # Autonomous navigation, velocity smoothing & arrival checks
+│   │   │   │   ├── playmate_obstacle_avoider.gd    # Whisker sensory radar, slide normals & anti-stuck watchdog
 │   │   │   │   ├── playmate_archetype_director.gd  # Personality archetypes, CanvasItem tinting & nametags
 │   │   │   │   ├── playmate_interactor.gd          # Proximity [E] prompts, Tagalog invitations & dialogue
 │   │   │   │   ├── playmate_wander_controller.gd   # Curiosity wander, barrio exploration & companion travel
@@ -75,6 +76,7 @@ res://
 │   │   └── taguan/                       # Taguan (Hide & Seek) minigame system
 │   │       ├── components/               # Specialized Taguan match sub-components (<150 lines each)
 │   │       │   ├── taguan_chant_director.gd    # 15s rhythmic chant cadence & boundary enforcement
+│   │       │   ├── taguan_hiding_planner.gd    # Hider dispersion, rear-prop cover planning & panic triggers
 │   │       │   ├── taguan_roster_manager.gd    # Hider roster, Save All rule & sideline positions
 │   │       │   └── taguan_seeker_ai.gd         # Seeker patrol sweeps, stealth spotting & sneaking
 │   │       ├── maiba_taya_logic.gd       # Pure Filipino palm-reveal elimination game logic
@@ -83,6 +85,9 @@ res://
 │   │       ├── taguan_hud.gd             # Timer and chant display HUD
 │   │       ├── taguan_match_coordinator.gd # Match coordinator & game state orchestrator
 │   │       └── taguan_match_coordinator.tscn
+│   ├── effects/                          # Atmospheric visual effects & spatial cues
+│   │   ├── footstep_cue.gd               # Dynamic directional footprint marker (<150 lines)
+│   │   └── footstep_spawner.gd           # Distance-stride accumulator & cue spawner (<150 lines)
 │   ├── ui/
 │   │   ├── common/                       # Reusable UI widgets
 │   │   │   └── action_button.gd          # Tactile button with press scale & bounce animation
@@ -95,6 +100,8 @@ res://
 │   │   ├── hud/                          # Retro barrio HUD widgets
 │   │   │   ├── analog_clock.gd           # Modular 24h/12h analog clock controller & hand rotation
 │   │   │   ├── notification_popup.gd     # Slide-down hanging wooden notification signboard
+│   │   │   ├── vignette_overlay.gd       # Perimeter blackening screen vignette controller
+│   │   │   ├── vignette.gdshader         # CanvasItem radial darkness shader
 │   │   │   ├── day_night_hud.gd          # HUD coordinator (< 150 lines)
 │   │   │   └── day_night_hud.tscn
 │   │   └── movement_controller/          # Virtual joystick & 4-way D-Pad HUD
@@ -413,6 +420,11 @@ An authentic cultural recreation of the traditional barrio game *Taguan*:
 - **Top-Down Character Pass-Through Physics (Layer 2 vs Layer 1)**:
   - Standard top-down character collision model: Player and Playmates reside on Physics Layer 2 (`collision_layer = 2`) and mask only Layer 1 (`collision_mask = 1`, StaticBody2D terrain, walls, trees, rocks).
   - Characters pass smoothly through each other, preventing player trapping, doorway wedging, or getting stuck after bumping into each other.
+- **Surround Awareness, Whisker Obstacle Avoidance & Anti-Stuck Watchdog (`playmate_obstacle_avoider.gd`)**:
+  - **Sensory Whiskers (Context Steering Lite)**: Inspired by commercial top-down RPGs like *Chef RPG* and *Stardew Valley*, playmates sense their immediate surroundings using 5 sensory raycast whiskers (forward, forward-left 35°, forward-right 35°, wide-left 70°, wide-right 70°). When approaching trees, rocks, or houses, steering deflects smoothly toward the clearest side *before* physical collision occurs.
+  - **Contact Slide Normal Redirection**: When physical contact occurs with world obstacles, `Playmate` captures the collision normal from `get_slide_collision()` and projects the movement vector along the surface tangent (`desired_dir.slide(normal)`), allowing characters to glide naturally around corners and along fences.
+  - **Anti-Stuck Watchdog**: Monitors displacement over a continuous sample interval. If an NPC attempts to move toward a target but progresses less than 3.5px over `0.65s`, it triggers an anti-stuck sidestep nudge. If trapped past `1.3s`, it emits `stuck_abandoned` to cancel the unreachable destination and trigger an idle recovery pause instead of running indefinitely into walls.
+  - **Clear Wander Target Validation**: Before setting an autonomous wander destination, `PlaymateObstacleAvoider.find_clear_wander_target()` samples prospective points against world colliders using `PhysicsPointQueryParameters2D`, ensuring kids never pick destinations inside trees, rocks, or buildings.
 - **Reliable Proximity Interaction & Multi-Layer Area2D Detection (`playmate_interactor.gd`)**:
   - `PlaymateInteractor` Area2D is configured with `collision_mask = 3` (Layer 1 + Layer 2) and an expanded `56px` interaction radius with fallback physical distance polling in `_physics_process(delta)`.
   - Guarantees `[E] Yayain/Kausapin` interaction prompts reliably appear and function when approaching or passing through NPCs, avoiding missed collision events or stopping-distance deadzones.
@@ -448,6 +460,30 @@ An authentic cultural recreation of the traditional barrio game *Taguan*:
     - Title: *"Bawal Dumaya!"*
     - Subtitle: *"Bumalik sa bilog ng Base habang nagbibilang!"*
   - **Anti-Spam Debounce**: Enforces a 2.5-second cooldown timer between repeated notification signboards while continuously tracking `cheat_warning_count` for moral behavior evaluation.
+- **Closed Eyes Counting Simulation (Pitch Black Counting Screen)**:
+  - When the player is the Seeker (*Taya*), the screen simulates closing one's eyes (*nakapikit*) during the 15-second chant countdown.
+  - The `DayNightCycle`'s CanvasModulate ambient color is temporarily overridden to pure black (`Color(0, 0, 0, 1.0)`).
+  - Only the player character and their immediate circular foot lighting (`PointLight2D`) remain faintly visible, preventing the player from peeking at where playmates run to hide.
+  - Playmates automatically extinguish their flashlights during hiding states to maintain genuine stealth.
+  - The HUD displays an authentic subtitle reminder: `🙈 NAKAPIKIT ANG MATA (Bawal sumilip!)`.
+  - When countdown finishes and `SEEKING` begins, ambient lighting is smoothly restored.
+- **Dynamic Hiding Planner & Tactical Cover AI (`taguan_hiding_planner.gd`)**:
+  - Replaces predictable sequential bush hiding with barrio-wide tactical spot evaluation.
+  - Gathers all nearby cover elements within 420px (bushes, large trees, bahay kubo houses, rocks).
+  - **Rear-Cover Geometry**: For solid props (trees, houses, rocks), calculates reverse vantage positions relative to the base tree (`prop_pos + (prop_pos - base_pos).normalized() * offset`) so hiders hide behind the prop relative to the base tree.
+  - Shuffles candidate locations and assigns unique, non-overlapping spots to each hider.
+  - **Panic Dash**: If the seeker gets too close (within 52px) of a concealed hider, the hider panics and initiates a high-speed dash race towards the base tree!
+- **Perimeter Darkness Vignette Overlay (`vignette.gdshader` & `vignette_overlay.gd`)**:
+  - Fullscreen screen-space shader attached to the barrio HUD (`DayNightHUD`) that darkens and completely blackens peripheral world views outside a defined radius centered on the player.
+  - Dynamically calculates viewport aspect ratio and projects the player's world coordinates into normalized screen UV coordinates (`player_screen_pos`).
+  - Implements a smoothstep gradient (`inner_radius = 0.28`, `outer_radius = 0.48`) that transitions into pure pitch black (`vec4(0.0, 0.0, 0.0, 1.0)`).
+  - **Conditional Taguan Seeker Trigger**: The vignette remains completely disabled (`vignette_opacity = 0.0`) during normal daytime/nighttime barrio exploration and when the player is playing as a hider. During Tagu-taguan, the countdown phase starts in pitch black (`ambient_color_override` for closed eyes), and the vignette smoothly transitions open (`set_active(true, 1.0)`) **only upon entering the seeking phase when the player is the Seeker (`Taya`)**, confining the player's search vision to their immediate perimeter. It deactivates immediately when the round concludes.
+- **Call of Duty Style Directional Screen Sound Cues (`footstep_indicator_overlay.gd`, `footstep_cue.gd`, & `footstep_spawner.gd`)**:
+  - **Screen-Space Directional Audio Cues**: Inspired by Call of Duty / tactical audio compass indicators, movements made by out-of-sight characters generate visual acoustic cues around the screen perimeter pointing towards the direction where the footstep noise occurred.
+  - **Static Sound Origin (Not Following Character)**: Each footstep cue records the exact spatial coordinates where the footstep sound occurred. Cues do NOT dynamically track or follow moving characters across the screen; each step creates a discrete, fading sound ping with dual acoustic ripple arcs and a footstep icon.
+  - **Tagu-taguan Conditional Gating**: Sound cues are strictly active **only when a Tagu-taguan match is in progress (COUNTING or SEEKING phases)**. Outside of Taguan matches (daytime, exploration, or round conclusion), footstep indicators remain completely silent and hidden.
+  - **No Ground Footprint Decals**: No visual footprint decals are painted on the ground following characters, keeping the world environment clean and grounded.
+  - **Fair NPC Seeker AI Integration**: Playmates acting as Seeker (*Taya*) detect footstep audio markers left by moving hiders within 110px. When heard, the seeker turns their gaze, aligns their vision cone and flashlight toward the noise origin, and spots running hiders fairly.
 
 ---
 

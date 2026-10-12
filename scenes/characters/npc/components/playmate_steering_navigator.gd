@@ -6,12 +6,22 @@ extends RefCounted
 ## Offloads path steering, distance tolerances, and 8-way facing direction updates (<150 lines).
 
 const FacingDirection = Direction8.FacingDirection
+const PlaymateObstacleAvoider = preload("res://scenes/characters/npc/components/playmate_obstacle_avoider.gd")
 
 ## Emitted when the playmate arrives within tolerance of target_position.
 signal reached_target(target: Vector2)
 
 ## Emitted when the facing direction changes.
 signal facing_direction_changed(direction: FacingDirection)
+
+## Emitted when the playmate is physically blocked or stuck against an obstacle.
+signal stuck_detected(position: Vector2, normal: Vector2)
+
+## Emitted when a blocked path is abandoned after exceeding the stuck threshold.
+signal stuck_abandoned()
+
+## Sub-component managing sensory whiskers, collision sliding, and stuck watchdog.
+var obstacle_avoider: PlaymateObstacleAvoider = PlaymateObstacleAvoider.new()
 
 ## Standard walking speed in pixels per second.
 var walk_speed: float = 120.0
@@ -45,31 +55,61 @@ var has_target: bool = false
 var is_sprinting: bool = false
 
 
+func _init() -> void:
+	obstacle_avoider.stuck_detected.connect(_on_obstacle_stuck_detected)
+	obstacle_avoider.stuck_abandoned.connect(_on_obstacle_stuck_abandoned)
+
+
+func _on_obstacle_stuck_detected(pos: Vector2, norm: Vector2) -> void:
+	stuck_detected.emit(pos, norm)
+
+
+func _on_obstacle_stuck_abandoned() -> void:
+	has_target = false
+	stuck_abandoned.emit()
+
+
+
 ## Commands the playmate to move towards a target global position.
 func move_to(target: Vector2, sprint: bool = false) -> void:
 	target_position = target
 	has_target = true
 	is_sprinting = sprint
+	obstacle_avoider.reset()
 
 
 ## Immediately halts autonomous movement and begins decelerating.
 func stop_movement() -> void:
 	has_target = false
 	is_sprinting = false
+	obstacle_avoider.reset()
 
 
-## Computes updated velocity and facing direction toward target_position.
+## Computes updated velocity and facing direction toward target_position with surround awareness.
 ## Returns a dictionary: {"velocity": Vector2, "reached": bool}
-func process_navigation(current_pos: Vector2, current_velocity: Vector2, delta: float) -> Dictionary:
+func process_navigation(
+	current_pos: Vector2,
+	current_velocity: Vector2,
+	delta: float,
+	space_state: PhysicsDirectSpaceState2D = null,
+	exclude_rids: Array[RID] = []
+) -> Dictionary:
 	var to_target := target_position - current_pos
 	var distance := to_target.length()
 
 	if distance <= arrival_tolerance:
 		has_target = false
+		obstacle_avoider.reset()
 		reached_target.emit(target_position)
 		return {"velocity": Vector2.ZERO, "reached": true}
 
-	var move_dir := to_target.normalized()
+	# Update stuck watchdog monitoring
+	obstacle_avoider.update_stuck_watchdog(current_pos, has_target, delta)
+
+	# Compute steer direction with whisker sensory awareness
+	var raw_dir := to_target.normalized()
+	var move_dir := obstacle_avoider.compute_steering_direction(current_pos, raw_dir, space_state, exclude_rids)
+
 	facing_direction = Direction8.from_vector(move_dir)
 
 	var speed := sprint_speed if is_sprinting else walk_speed
@@ -82,3 +122,4 @@ func process_navigation(current_pos: Vector2, current_velocity: Vector2, delta: 
 ## Applies deceleration when the character is stopping or idle.
 func apply_friction(current_velocity: Vector2, delta: float) -> Vector2:
 	return current_velocity.move_toward(Vector2.ZERO, friction * delta)
+

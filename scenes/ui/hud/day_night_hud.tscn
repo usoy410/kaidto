@@ -11,6 +11,18 @@
 [ext_resource type="Texture2D" uid="uid://o32a0cn31s0b" path="res://assets/ui/rope_connecting_notification_and_clockframe.png" id="8_rope"]
 [ext_resource type="PackedScene" path="res://scenes/ui/fast_forward_button/fast_forward_button.tscn" id="9_ffbtn"]
 [ext_resource type="Script" path="res://scenes/ui/hud/notification_popup.gd" id="10_notifpop"]
+[ext_resource type="Shader" path="res://scenes/ui/hud/vignette.gdshader" id="11_vignette_shader"]
+[ext_resource type="Script" path="res://scenes/ui/hud/vignette_overlay.gd" id="12_vignette_script"]
+[ext_resource type="Script" path="res://scenes/ui/hud/footstep_indicator_overlay.gd" id="13_footstep_overlay_script"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("11_vignette_shader")
+shader_parameter/player_screen_pos = Vector2(0.5, 0.5)
+shader_parameter/inner_radius = 0.28
+shader_parameter/outer_radius = 0.48
+shader_parameter/vignette_color = Color(0, 0, 0, 1)
+shader_parameter/vignette_opacity = 0.0
+shader_parameter/aspect_ratio = 1.5
 
 
 [sub_resource type="LabelSettings" id="LabelSettings_day"]
@@ -41,6 +53,28 @@ font_color = Color(0.36, 0.24, 0.12, 1)
 [node name="DayNightHUD" type="CanvasLayer" unique_id=880286366]
 layer = 10
 script = ExtResource("1_dnhud")
+
+[node name="VignetteOverlay" type="ColorRect" parent="." unique_id=198273641]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+script = ExtResource("12_vignette_script")
+
+[node name="FootstepIndicatorOverlay" type="Control" parent="." unique_id=198273642]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("13_footstep_overlay_script")
 
 [node name="ClockMargin" type="MarginContainer" parent="." unique_id=1550855848]
 anchors_preset = -1

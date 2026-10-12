@@ -52,6 +52,11 @@ static func to_angle(direction: FacingDirection) -> float:
 	return 0.0
 
 
+## Returns the normalized 2D direction vector for a given 8-way FacingDirection.
+static func to_vector(direction: FacingDirection) -> Vector2:
+	return Vector2.from_angle(to_angle(direction))
+
+
 ## Returns true if the direction is diagonal (NE, SE, SW, NW).
 static func is_diagonal(direction: FacingDirection) -> bool:
 	return direction == FacingDirection.SOUTH_EAST \

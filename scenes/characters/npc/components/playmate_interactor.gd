@@ -21,8 +21,7 @@ var _dialogue_tween: Tween
 var _dnc: DayNightCycle = null
 
 func _ready() -> void:
-	collision_layer = 0
-	collision_mask = 3
+	collision_layer = 0; collision_mask = 3
 	_ensure_references()
 	if prompt_badge != null: prompt_badge.visible = false
 	if dialogue_badge != null: dialogue_badge.visible = false
@@ -36,10 +35,8 @@ func _physics_process(_delta: float) -> void:
 		var my_pos: Vector2 = global_position if global_position != Vector2.ZERO else position
 		var player_pos: Vector2 = player.global_position if player.global_position != Vector2.ZERO else player.position
 		var dist := my_pos.distance_to(player_pos)
-		if dist <= 56.0 and _player_inside == null:
-			_on_body_entered(player)
-		elif dist > 72.0 and _player_inside != null:
-			_on_body_exited(player)
+		if dist <= 56.0 and _player_inside == null: _on_body_entered(player)
+		elif dist > 72.0 and _player_inside != null: _on_body_exited(player)
 
 func _ensure_references() -> void:
 	if parent_playmate == null: parent_playmate = get_parent() as Node2D
@@ -56,34 +53,38 @@ func _get_dnc() -> DayNightCycle:
 
 func _on_morning() -> void:
 	is_invited = false; _update_prompt_text()
-
 func is_night_time() -> bool:
 	var cycle := _get_dnc()
 	return cycle == null or cycle.is_night()
-
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") or body.name == "Player":
 		_player_inside = body
 		if not body.interacted.is_connected(_on_player_interacted): body.interacted.connect(_on_player_interacted)
 		_update_prompt_text(); _show_prompt(true)
-
 func _on_body_exited(body: Node2D) -> void:
 	if body == _player_inside or body.is_in_group("player") or body.name == "Player":
 		if _player_inside != null and _player_inside.interacted.is_connected(_on_player_interacted):
 			_player_inside.interacted.disconnect(_on_player_interacted)
 		_player_inside = null; _show_prompt(false)
-
 func _on_player_interacted() -> void:
 	if _player_inside != null: interact(_player_inside)
+func _get_coordinator() -> Node:
+	return NodeUtils.find_taguan_coordinator(self)
 
 ## Handles [E] / Interact input from player or fellow peer playmate.
 func interact(actor: Node2D) -> void:
 	_ensure_references()
+	var coord: Node = _get_coordinator()
+	if coord != null and coord.get("phase") == 3 and coord.get("taya") == actor:
+		if coord.has_method("tag_hider_directly"):
+			coord.tag_hider_directly(parent_playmate)
+			show_dialogue("Ayy! Nahuli mo ako!", 2.5)
+			_play_prompt_bounce(); return
 	if not is_night_time():
-		show_dialogue(_get_daytime_dialogue()); _play_prompt_bounce(); return
+		show_dialogue(_get_dialogue("daytime")); _play_prompt_bounce(); return
 	if not is_invited:
 		is_invited = true
-		show_dialogue(_get_acceptance_dialogue())
+		show_dialogue(_get_dialogue("accept"))
 		playmate_invited.emit(parent_playmate)
 		if actor != null and (actor.is_in_group("player") or actor.name == "Player"):
 			var wander: Node = parent_playmate.get_node_or_null("PlaymateWanderController")
@@ -95,29 +96,17 @@ func interact(actor: Node2D) -> void:
 		show_dialogue(_get_reminder_dialogue())
 	_play_prompt_bounce()
 
-func _get_daytime_dialogue() -> String:
-	match parent_playmate.get("playmate_name") if parent_playmate != null else "":
-		"Jun-jun": return "Sa gabi tayo mag-Taguan, 'pag maliwanag ang buwan!"
-		"Carlo": return "Mainit pa sa labas! Mamayang gabi na lang tayo mag-Taguan."
-		"Maya": return "Bata pa ako para maglaro sa initan! Sa gabi na lang ang Taguan."
-		_: return "Sa gabi pa puwedeng mag-Taguan!"
-
-func _get_acceptance_dialogue() -> String:
-	match parent_playmate.get("playmate_name") if parent_playmate != null else "":
-		"Jun-jun": return "Tara, Taguan tayo! Maghanap ka ng Base Tree!"
-		"Carlo": return "Sige! Saan ang Base natin? Pupunta ako doon."
-		"Maya": return "Sali ako! Magtatago ako nang maayos, huwag n'yo 'kong iwan!"
-		_: return "Tara, laro tayo ng Taguan!"
+func _get_dialogue(cat: String) -> String:
+	var n: String = parent_playmate.get("playmate_name") if parent_playmate != null else ""
+	if cat == "daytime":
+		return "Sa gabi tayo mag-Taguan, 'pag maliwanag ang buwan!" if n == "Jun-jun" else ("Mainit pa sa labas! Mamayang gabi na lang tayo mag-Taguan." if n == "Carlo" else ("Bata pa ako para maglaro sa initan! Sa gabi na lang ang Taguan." if n == "Maya" else "Sa gabi pa puwedeng mag-Taguan!"))
+	return "Tara, Taguan tayo! Maghanap ka ng Base Tree!" if n == "Jun-jun" else ("Sige! Saan ang Base natin? Pupunta ako doon." if n == "Carlo" else ("Sali ako! Magtatago ako nang maayos, huwag n'yo 'kong iwan!" if n == "Maya" else "Tara, laro tayo ng Taguan!"))
 
 func _get_reminder_dialogue() -> String:
-	if _has_active_base(): return "Nandito na ang Base! Pindutin ang [E] sa puno para magsimula!"
-	return "Pumili ka na ng Base Tree sa malaking puno!"
-
-func _has_active_base() -> bool:
 	if is_inside_tree() and get_tree() != null:
 		for s in get_tree().get_nodes_in_group("taguan_base_spots"):
-			if s.get("is_active_base"): return true
-	return false
+			if s.get("is_active_base"): return "Nandito na ang Base! Pindutin ang [E] sa puno para magsimula!"
+	return "Pumili ka na ng Base Tree sa malaking puno!"
 
 ## Displays floating speech bubble above character head.
 func show_dialogue(text: String, duration: float = 3.5) -> void:
@@ -136,8 +125,17 @@ func show_dialogue(text: String, duration: float = 3.5) -> void:
 func _update_prompt_text() -> void:
 	_ensure_references()
 	if prompt_badge == null: return
-	var pname: String = parent_playmate.get("playmate_name") if parent_playmate != null else "Kalaro"
-	prompt_badge.text = "[E] Kausapin si %s" % pname if (is_invited or not is_night_time()) else "[E] Yayain si %s" % pname
+	var pname: String = "Kalaro"
+	if parent_playmate != null:
+		var pm_str: String = str(parent_playmate.get("playmate_name"))
+		pname = pm_str if not pm_str.is_empty() else parent_playmate.name
+	var coord: Node = _get_coordinator()
+	if coord != null and coord.get("phase") == 3 and coord.get("taya") == _player_inside:
+		prompt_badge.text = "[E] Bong %s!" % pname
+	elif is_invited or not is_night_time():
+		prompt_badge.text = "[E] Kausapin si %s" % pname
+	else:
+		prompt_badge.text = "[E] Yayain si %s" % pname
 
 func _show_prompt(visible_state: bool) -> void:
 	_ensure_references()
@@ -146,6 +144,6 @@ func _show_prompt(visible_state: bool) -> void:
 func _play_prompt_bounce() -> void:
 	if not is_inside_tree() or prompt_badge == null: return
 	var tween := create_tween()
-	if tween == null: return
-	tween.tween_property(prompt_badge, "scale", Vector2(1.15, 1.15), 0.08)
-	tween.tween_property(prompt_badge, "scale", Vector2.ONE, 0.12)
+	if tween != null:
+		tween.tween_property(prompt_badge, "scale", Vector2(1.15, 1.15), 0.08)
+		tween.tween_property(prompt_badge, "scale", Vector2.ONE, 0.12)

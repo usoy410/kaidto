@@ -18,6 +18,7 @@ const MaibaTayaHUDScript = preload("res://scenes/minigames/taguan/maiba_taya_hud
 const TaguanChantDirector = preload("res://scenes/minigames/taguan/components/taguan_chant_director.gd")
 const TaguanRosterManager = preload("res://scenes/minigames/taguan/components/taguan_roster_manager.gd")
 const TaguanSeekerAI = preload("res://scenes/minigames/taguan/components/taguan_seeker_ai.gd")
+const TaguanHidingPlanner = preload("res://scenes/minigames/taguan/components/taguan_hiding_planner.gd")
 
 signal maiba_taya_started(candidates: Array[Node2D])
 signal seeker_chosen(seeker: Node2D)
@@ -42,6 +43,7 @@ enum MatchPhase {
 var chant_director: TaguanChantDirector = TaguanChantDirector.new()
 var roster: TaguanRosterManager = TaguanRosterManager.new()
 var seeker_ai: TaguanSeekerAI = TaguanSeekerAI.new()
+var hiding_planner: TaguanHidingPlanner = TaguanHidingPlanner.new()
 
 @export_group("Match Settings")
 @export var counting_duration: int:
@@ -101,6 +103,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	add_to_group("taguan_coordinators")
 	_ensure_hud()
 	var dnc := _get_day_night_cycle()
 	if dnc != null and not dnc.night_started.is_connected(_on_night_started):
@@ -124,13 +127,17 @@ func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D])
 		return
 
 	active_base = base
-	active_base.is_game_active = true
+	if "is_game_active" in active_base:
+		active_base.is_game_active = true
+	if "is_active_base" in active_base:
+		active_base.is_active_base = true
 	_connect_base_spot(active_base)
 
 	roster.setup(chosen_taya, participants)
 
 	phase = MatchPhase.COUNTING
 	chant_director.reset(counting_duration)
+	hiding_planner.reset()
 
 	if taya is PlaymateScript:
 		taya.taguan_state = PlaymateScript.TaguanState.HIDING
@@ -144,6 +151,18 @@ func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D])
 
 	_scatter_npc_hiders()
 
+	# If the player is the Seeker, simulate closing eyes (pitch black screen, only player light)
+	if taya == _find_player():
+		var dnc := _get_day_night_cycle()
+		if dnc != null:
+			dnc.ambient_color_override = Color(0.0, 0.0, 0.0, 1.0)
+		if taya.has_method("set_flashlight_on"):
+			taya.set_flashlight_on(false)
+		if hud != null and hud.has_method("set_closed_eyes_mode"):
+			hud.set_closed_eyes_mode(true)
+
+	_set_vignette_active(false, 0.0)
+
 	if hud != null:
 		hud.set_hud_visible(true)
 		hud.update_timer(_countdown_seconds)
@@ -154,6 +173,9 @@ func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D])
 
 
 func _process_counting_cadence(delta: float) -> void:
+	if active_base != null:
+		hiding_planner.process_hiders_arrival(hiders, active_base.global_position)
+
 	var count_res := chant_director.process_counting(delta)
 	if count_res.ticked:
 		if hud != null:
@@ -175,14 +197,27 @@ func _begin_seeking_phase() -> void:
 	phase = MatchPhase.SEEKING
 	seeker_ai.reset()
 
+	# Re-open eyes (restore normal night ambient lighting)
+	var dnc := _get_day_night_cycle()
+	if dnc != null:
+		dnc.ambient_color_override = Color(0.0, 0.0, 0.0, 0.0)
+
 	if taya is PlaymateScript:
 		taya.taguan_state = PlaymateScript.TaguanState.TAYA
 		if taya.vision_cone != null and not taya.vision_cone.target_spotted.is_connected(_on_taya_spotted_target):
 			taya.vision_cone.target_spotted.connect(_on_taya_spotted_target)
 
 	if hud != null:
+		if hud.has_method("set_closed_eyes_mode"):
+			hud.set_closed_eyes_mode(false)
 		hud.update_timer(0)
 		hud.update_chant("HANAP NA!")
+
+	# If player is the seeker, open the vignette overlay around them
+	if taya == _find_player():
+		_set_vignette_active(true, 1.0)
+	else:
+		_set_vignette_active(false, 0.0)
 
 	seeking_started.emit()
 
@@ -191,21 +226,53 @@ func _process_seeking_phase(delta: float) -> void:
 	if taya == null or active_base == null:
 		return
 
+	var base_pos: Vector2 = active_base.global_position
+	var chalk_rad: float = float(active_base.get("chalk_radius")) if "chalk_radius" in active_base else 56.0
+
+	# 1. Direct physical proximity tag (touching distance <= 40px)
+	for h in hiders:
+		if h == null or h == taya or saved_hiders.has(h) or caught_hiders.has(h):
+			continue
+		if taya.global_position.distance_to(h.global_position) <= 40.0:
+			tag_hider_directly(h)
+			break
+
+	# 2. Arrival at Base during active race
+	if current_chase_target != null and not caught_hiders.has(current_chase_target):
+		if taya.global_position.distance_to(base_pos) <= chalk_rad + 8.0:
+			_on_base_tagged(taya)
+		elif current_chase_target.global_position.distance_to(base_pos) <= chalk_rad + 8.0:
+			_on_base_tagged(current_chase_target)
+
+	# 3. Sneaking hiders reaching Base
+	for h in hiders:
+		if h == null or h == taya or saved_hiders.has(h) or caught_hiders.has(h):
+			continue
+		if h != current_chase_target and h.global_position.distance_to(base_pos) <= chalk_rad + 4.0:
+			_on_base_tagged(h)
+
 	var bushes: Array = get_tree().get_nodes_in_group("bushes") if is_inside_tree() else []
 
-	# Line-of-sight and sound checks
+	# 4. Line-of-sight and sound checks
 	if current_chase_target == null:
 		var spotted := seeker_ai.check_sight_and_sound(taya, hiders, saved_hiders, caught_hiders)
 		if spotted != null:
 			_on_taya_spotted_target(spotted)
 			return
 
-	# Seeker autonomous patrol and scanning
+	# 5. Danger detection for hidden NPCs near Seeker
 	if current_chase_target == null:
-		seeker_ai.process_patrol_and_scan(taya, active_base.global_position, bushes, delta)
+		var panicked := hiding_planner.process_hider_danger(hiders, saved_hiders, caught_hiders, taya.global_position, base_pos, current_chase_target)
+		if panicked != null:
+			_on_taya_spotted_target(panicked)
+			return
 
-	# Sneak-to-Base for NPC hiders
-	seeker_ai.process_hider_sneaking(hiders, saved_hiders, caught_hiders, current_chase_target, taya.global_position, active_base.global_position, delta)
+	# 6. Seeker autonomous patrol and scanning
+	if current_chase_target == null:
+		seeker_ai.process_patrol_and_scan(taya, base_pos, bushes, delta)
+
+	# 7. Sneak-to-Base for NPC hiders
+	seeker_ai.process_hider_sneaking(hiders, saved_hiders, caught_hiders, current_chase_target, taya.global_position, base_pos, delta)
 
 
 func _on_taya_spotted_target(target: Node2D) -> void:
@@ -217,13 +284,36 @@ func _on_taya_spotted_target(target: Node2D) -> void:
 		seeker_ai.seeker_is_scanning = false
 		hider_spotted.emit(taya, target)
 
+		var tname: String = target.get("playmate_name") if target.get("playmate_name") != null else target.name
 		if hud != null:
-			hud.update_chant("BONG %s! Takbuhan sa Base!" % [target.name])
+			hud.update_chant("BONG %s! Takbuhan sa Base!" % [tname])
 
 		if taya is PlaymateScript:
 			taya.move_to(active_base.global_position, true)
 		if target is PlaymateScript:
 			target.move_to(active_base.global_position, true)
+		elif target == _find_player():
+			_notify_hud("Nakita ka ng Taya!", "Takbo sa Base bago ka maunahan!")
+
+
+## Directly tags and catches a hider via physical touch or [E] interaction.
+func tag_hider_directly(hider: Node2D) -> void:
+	if phase != MatchPhase.SEEKING or hider == null:
+		return
+	if not hiders.has(hider) or saved_hiders.has(hider) or caught_hiders.has(hider):
+		return
+
+	var base_pos: Vector2 = active_base.global_position if active_base != null else Vector2.ZERO
+	if hider == current_chase_target:
+		current_chase_target = null
+
+	roster.catch_hider(hider, base_pos)
+	var hname: String = hider.get("playmate_name") if hider.get("playmate_name") != null else hider.name
+	if hud != null:
+		hud.update_chant("BONG %s! TAYA KA!" % [hname])
+		_update_hud_status()
+	_notify_hud("Huli si %s!" % [hname], "Nahuli sa Taguan!")
+	_check_round_end_condition()
 
 
 func _on_base_tagged(actor: Node2D) -> void:
@@ -265,11 +355,19 @@ func _check_round_end_condition() -> void:
 
 func _conclude_round() -> void:
 	phase = MatchPhase.ROUND_OVER
-	if active_base != null:
+	if active_base != null and "is_game_active" in active_base:
 		active_base.is_game_active = false
+
+	var dnc := _get_day_night_cycle()
+	if dnc != null:
+		dnc.ambient_color_override = Color(0.0, 0.0, 0.0, 0.0)
+
+	_set_vignette_active(false, 0.5)
 
 	var result_text := "PANALO ANG MGA HIDER!" if saved_hiders.size() > caught_hiders.size() else "HULI LAHAT!"
 	if hud != null:
+		if hud.has_method("set_closed_eyes_mode"):
+			hud.set_closed_eyes_mode(false)
 		hud.show_round_result(result_text)
 
 	match_concluded.emit(saved_hiders.size(), caught_hiders.size())
@@ -420,8 +518,12 @@ func _connect_base_spots() -> void:
 
 
 func _connect_base_spot(spot: Area2D) -> void:
-	if not spot.base_selected.is_connected(_on_base_selected): spot.base_selected.connect(_on_base_selected)
-	if not spot.base_tagged.is_connected(_on_base_tagged): spot.base_tagged.connect(_on_base_tagged)
+	if spot == null:
+		return
+	if spot.has_signal("base_selected") and not spot.base_selected.is_connected(_on_base_selected):
+		spot.base_selected.connect(_on_base_selected)
+	if spot.has_signal("base_tagged") and not spot.base_tagged.is_connected(_on_base_tagged):
+		spot.base_tagged.connect(_on_base_tagged)
 
 
 func _on_base_selected(spot: Area2D) -> void:
@@ -465,20 +567,9 @@ func _on_playmate_invited(playmate: Node2D) -> void:
 
 
 func _scatter_npc_hiders() -> void:
-	var bushes: Array = get_tree().get_nodes_in_group("bushes") if is_inside_tree() else []
-	var bush_index := 0
-	for h in hiders:
-		if h is PlaymateScript:
-			h.taguan_state = PlaymateScript.TaguanState.HIDING
-			var target_pos: Vector2
-			if bush_index < bushes.size() and bushes[bush_index] is Node2D:
-				target_pos = (bushes[bush_index] as Node2D).global_position
-				bush_index += 1
-			else:
-				var angle := randf() * TAU
-				var dist := randf_range(120.0, 200.0)
-				target_pos = active_base.global_position + Vector2(cos(angle), sin(angle)) * dist
-			h.move_to(target_pos, true)
+	if active_base == null:
+		return
+	hiding_planner.plan_hiding_spots(hiders, active_base.global_position, get_tree() if is_inside_tree() else null)
 
 
 func _trigger_game_start_from_base(trigger_actor: Node2D = null) -> void:
@@ -574,3 +665,25 @@ func _find_intelligent_patrol_point() -> Vector2:
 
 func _find_random_patrol_point() -> Vector2:
 	return _find_intelligent_patrol_point()
+
+
+## Controls the player-focused vignette overlay visibility during Tagu-taguan.
+## Only enabled when the player is actively seeking to simulate focused, narrow search vision.
+func _set_vignette_active(active: bool, duration: float = 1.0) -> void:
+	var hud_nodes: Array[Node] = []
+	if is_inside_tree() and get_tree() != null:
+		hud_nodes.append_array(get_tree().get_nodes_in_group("hud"))
+	elif get_parent() != null:
+		for sibling in get_parent().get_children():
+			if sibling.is_in_group("hud"):
+				hud_nodes.append(sibling)
+
+	for h in hud_nodes:
+		if h is DayNightHUD and h.vignette_overlay != null:
+			h.vignette_overlay.set_active(active, duration)
+			return
+		elif h.has_node("%VignetteOverlay"):
+			var vo := h.get_node("%VignetteOverlay")
+			if vo.has_method("set_active"):
+				vo.set_active(active, duration)
+				return

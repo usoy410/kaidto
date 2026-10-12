@@ -71,7 +71,10 @@ static func get_ambient_wander_spot(playmate: Node2D, player_pos: Vector2, peers
 static func trigger_curiosity_wander(playmate: CharacterBody2D, player_pos: Vector2, peers: Array[Node2D]) -> bool:
 	var prop := find_curiosity_prop(playmate)
 	if prop != null and randf() < 0.45:
-		playmate.move_to(prop.global_position, false)
+		var my_pos: Vector2 = playmate.global_position if playmate.global_position != Vector2.ZERO else playmate.position
+		var prop_pos: Vector2 = prop.global_position if prop.global_position != Vector2.ZERO else prop.position
+		var offset_dir := (my_pos - prop_pos).normalized() if my_pos.distance_squared_to(prop_pos) > 1.0 else Vector2.DOWN
+		playmate.move_to(prop_pos + offset_dir * 30.0, false)
 		return true
 	playmate.move_to(get_ambient_wander_spot(playmate, player_pos, peers), false)
 	return false

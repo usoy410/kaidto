@@ -37,18 +37,26 @@ func _ready() -> void:
 		body_exited.connect(_on_body_exited)
 
 
-## Handles entering bodies, activating concealment if the body is a Player.
+## Handles entering bodies, activating concealment if the body is a Player or Playmate.
 func _on_body_entered(body: Node2D) -> void:
 	if body is Player:
+		body.is_hidden = true
 		_animate_opacity(concealed_opacity)
 		player_hidden.emit(true)
+	elif body.has_method("set_concealed"):
+		body.set_concealed(true)
+		_animate_opacity(concealed_opacity)
 
 
-## Handles exiting bodies, restoring standard opacity if the body is a Player.
+## Handles exiting bodies, restoring standard opacity if the body is a Player or Playmate.
 func _on_body_exited(body: Node2D) -> void:
 	if body is Player:
+		body.is_hidden = false
 		_animate_opacity(1.0)
 		player_hidden.emit(false)
+	elif body.has_method("set_concealed"):
+		body.set_concealed(false)
+		_animate_opacity(1.0)
 
 
 ## Smoothly interpolates the bush sprite alpha channel to provide tactile visual feedback.

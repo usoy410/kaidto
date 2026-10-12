@@ -12,6 +12,7 @@ extends CharacterBody2D
 
 const PlaymateSteeringNavigator = preload("res://scenes/characters/npc/components/playmate_steering_navigator.gd")
 const PlaymateArchetypeDirector = preload("res://scenes/characters/npc/components/playmate_archetype_director.gd")
+const FootstepSpawner = preload("res://scenes/effects/footstep_spawner.gd")
 
 const Archetype = PlaymateArchetypeDirector.Archetype
 
@@ -23,6 +24,13 @@ signal taguan_state_changed(new_state: TaguanState)
 
 ## Emitted when concealment state changes (entering/exiting hiding bush).
 signal concealment_changed(is_hidden: bool)
+
+## Emitted when the playmate detects they are stuck against an obstacle.
+signal stuck_detected(position: Vector2, normal: Vector2)
+
+## Emitted when the playmate abandons a blocked target destination.
+signal stuck_abandoned()
+
 
 ## Taguan (Hide & Seek) minigame role and lifecycle states.
 enum TaguanState {
@@ -37,6 +45,7 @@ enum TaguanState {
 
 var navigator: PlaymateSteeringNavigator = PlaymateSteeringNavigator.new()
 var archetype_director: PlaymateArchetypeDirector = PlaymateArchetypeDirector.new()
+var footstep_spawner: FootstepSpawner = FootstepSpawner.new()
 
 @export var archetype: Archetype:
 	get: return archetype_director.archetype
@@ -129,6 +138,8 @@ var _is_invited: bool = false
 
 func _init() -> void:
 	navigator.reached_target.connect(func(pos: Vector2) -> void: reached_target.emit(pos))
+	navigator.stuck_detected.connect(func(pos: Vector2, norm: Vector2) -> void: stuck_detected.emit(pos, norm))
+	navigator.stuck_abandoned.connect(func() -> void: stuck_abandoned.emit())
 
 
 func _ready() -> void:
@@ -160,7 +171,11 @@ func _physics_process(delta: float) -> void:
 		_apply_friction(delta)
 
 	move_and_slide()
+	if get_slide_collision_count() > 0:
+		navigator.obstacle_avoider.record_slide_collision(get_slide_collision(0))
+
 	_update_animation()
+	footstep_spawner.process_steps(self, is_sprinting, Direction8.to_vector(facing_direction))
 
 
 func move_to(target: Vector2, sprint: bool = false) -> void:
@@ -185,10 +200,13 @@ func set_concealed(hidden: bool) -> void:
 
 func _process_navigation(delta: float) -> void:
 	var current_pos: Vector2 = global_position if (global_position != Vector2.ZERO or position == Vector2.ZERO) else position
-	var res := navigator.process_navigation(current_pos, velocity, delta)
+	var space_state := get_world_2d().direct_space_state if (is_inside_tree() and get_world_2d() != null) else null
+	var exclude_rids: Array[RID] = [get_rid()]
+	var res := navigator.process_navigation(current_pos, velocity, delta, space_state, exclude_rids)
 	velocity = res.velocity
 	if vision_cone != null:
 		vision_cone.align_to_direction(facing_direction)
+
 
 
 func _apply_friction(delta: float) -> void:
@@ -228,7 +246,8 @@ func _update_flashlight_state() -> void:
 		return
 	var cycle := NodeUtils.find_day_night_cycle(self)
 	var is_night: bool = cycle.is_night() if cycle != null else true
-	fl.enabled = (taguan_state == TaguanState.TAYA) or (is_night and is_invited)
+	var is_hiding: bool = (taguan_state == TaguanState.HIDING or taguan_state == TaguanState.HIDDEN or taguan_state == TaguanState.RUNNING_TO_BASE or taguan_state == TaguanState.SAVED or taguan_state == TaguanState.CAUGHT)
+	fl.enabled = (taguan_state == TaguanState.TAYA) or (is_night and is_invited and not is_hiding)
 
 
 func _update_animation() -> void:

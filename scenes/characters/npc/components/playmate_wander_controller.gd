@@ -6,6 +6,7 @@ extends Node2D
 ## Strictly <150 lines compliant.
 
 const PlaymateKidBehavior = preload("res://scenes/characters/npc/components/playmate_kid_behavior.gd")
+const PlaymateObstacleAvoider = preload("res://scenes/characters/npc/components/playmate_obstacle_avoider.gd")
 
 @onready var playmate: CharacterBody2D = get_parent() as CharacterBody2D
 
@@ -21,7 +22,17 @@ var _is_inviting_peer: bool = false; var _is_inspecting_prop: bool = false
 var _peer_target: Node2D = null; var is_paused_near_player: bool = false
 
 func _ready() -> void:
-	_ensure_playmate(); _wander_timer = randf_range(1.5, 3.5)
+	_ensure_playmate()
+	_wander_timer = randf_range(1.5, 3.5)
+	if playmate != null and playmate.has_signal("stuck_abandoned"):
+		if not playmate.stuck_abandoned.is_connected(_on_playmate_stuck):
+			playmate.stuck_abandoned.connect(_on_playmate_stuck)
+
+func _on_playmate_stuck() -> void:
+	if playmate == null: return
+	if playmate.has_target: playmate.stop_movement()
+	_wander_timer = randf_range(0.8, 1.8)
+	_fidget_timer = 0.1
 
 func _physics_process(delta: float) -> void:
 	if _ensure_playmate() == null or playmate.get("taguan_state") != 0: return
@@ -48,8 +59,10 @@ func _process_uninvited_behavior(delta: float) -> void:
 	if is_paused_near_player: return
 	_wander_timer -= delta
 	if _wander_timer <= 0.0:
-		_wander_timer = randf_range(3.0, 6.0); var a := randf() * TAU
-		playmate.move_to(home_position + Vector2(cos(a), sin(a)) * randf_range(25.0, wander_radius), false)
+		_wander_timer = randf_range(3.0, 6.0)
+		var space_state := playmate.get_world_2d().direct_space_state if (playmate.is_inside_tree() and playmate.get_world_2d() != null) else null
+		var target := PlaymateObstacleAvoider.find_clear_wander_target(home_position, 25.0, wander_radius, space_state, [playmate.get_rid()])
+		playmate.move_to(target, false)
 
 func _process_invited_behavior(delta: float) -> void:
 	if _ensure_playmate() == null: return

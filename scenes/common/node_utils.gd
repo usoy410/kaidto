@@ -74,3 +74,32 @@ static func find_day_night_cycle(context: Node) -> DayNightCycle:
 		curr = curr.get_parent()
 
 	return null
+
+
+## Finds the active TaguanMatchCoordinator instance in the scene tree or hierarchy.
+static func find_taguan_coordinator(context: Node) -> Node:
+	if context == null:
+		return null
+
+	if context.is_inside_tree() and context.get_tree() != null:
+		var tree := context.get_tree()
+		var group_node = tree.get_first_node_in_group("taguan_coordinators")
+		if group_node != null:
+			return group_node
+		if tree.root != null:
+			var r_found = tree.root.find_child("TaguanMatchCoordinator", true, false)
+			if r_found != null:
+				return r_found
+
+	var curr: Node = context.get_parent()
+	while curr != null:
+		if "TaguanMatchCoordinator" in curr.name:
+			return curr
+		if curr.has_node("TaguanMatchCoordinator"):
+			return curr.get_node("TaguanMatchCoordinator")
+		for child in curr.get_children():
+			if "TaguanMatchCoordinator" in child.name:
+				return child
+		curr = curr.get_parent()
+
+	return null

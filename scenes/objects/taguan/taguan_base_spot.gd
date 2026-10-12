@@ -145,6 +145,9 @@ func _on_body_entered(body: Node2D) -> void:
 			body.interacted.connect(_on_player_interacted)
 		_update_prompt_text()
 		_show_prompt(true)
+	elif is_game_active and (body.is_in_group("playmates") or body is CharacterBody2D):
+		# Autonomous Playmate NPC reached the active base during Taguan
+		base_tagged.emit(body)
 
 
 ## Handles body leaving the tree base perimeter.

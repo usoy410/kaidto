@@ -26,6 +26,15 @@ const SLIDE_UP_DURATION: float = 0.45
 @onready var notification_title: Label = %NotificationTitle
 @onready var notification_subtitle: Label = %NotificationSubtitle
 @onready var fast_forward_button: FastForwardButton = get_node_or_null("%FastForwardButton")
+var _vignette_overlay_override: VignetteOverlay
+@onready var vignette_overlay: VignetteOverlay:
+	get: return _vignette_overlay_override if _vignette_overlay_override != null else get_node_or_null("%VignetteOverlay") as VignetteOverlay
+	set(val): _vignette_overlay_override = val
+
+var _footstep_overlay_override: Control
+@onready var footstep_indicator_overlay: Control:
+	get: return _footstep_overlay_override if _footstep_overlay_override != null else get_node_or_null("%FootstepIndicatorOverlay") as Control
+	set(val): _footstep_overlay_override = val
 
 ## Backward compatibility accessors for tests and external scripts
 var curfew_banner: Control:

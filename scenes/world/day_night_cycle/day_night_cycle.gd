@@ -94,6 +94,13 @@ var transition_ctrl: DayNightTransitionController = DayNightTransitionController
 	get: return modulator.custom_gradient
 	set(value): modulator.custom_gradient = value
 
+## Optional ambient color override (e.g. pitch black for closing eyes during Taguan counting).
+## If alpha > 0, overrides standard diurnal color calculation.
+@export var ambient_color_override: Color = Color(0, 0, 0, 0):
+	set(value):
+		ambient_color_override = value
+		_update_lighting()
+
 var current_hour: float:
 	get: return time_keeper.current_hour
 	set(value): time_keeper.current_hour = value
@@ -156,7 +163,10 @@ func _process(delta: float) -> void:
 
 
 func _update_lighting() -> void:
-	color = modulator.get_ambient_color(current_hour)
+	if ambient_color_override.a > 0.0:
+		color = ambient_color_override
+	else:
+		color = modulator.get_ambient_color(current_hour)
 
 
 ## Public API Forwarding
