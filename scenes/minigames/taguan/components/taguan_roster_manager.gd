@@ -28,8 +28,17 @@ var caught_hiders: Array[Node2D] = []
 ## Playmates who have accepted an invitation to join the Taguan match.
 var invited_playmates: Array[Node2D] = []
 
-## Hider currently being actively pursued to the base by the Seeker.
-var current_chase_target: Node2D = null
+## Hiders spotted by the Seeker racing to base ("remembered" targets).
+var spotted_hiders: Array[Node2D] = []
+
+## Hider currently being actively pursued to the base by the Seeker (for backward compatibility).
+var current_chase_target: Node2D:
+	get: return spotted_hiders[0] if not spotted_hiders.is_empty() else null
+	set(value):
+		if value == null:
+			spotted_hiders.clear()
+		elif not spotted_hiders.has(value):
+			spotted_hiders.append(value)
 
 
 ## Initializes roster for a new round.
@@ -38,7 +47,7 @@ func setup(chosen_taya: Node2D, participants: Array[Node2D]) -> void:
 	hiders.clear()
 	saved_hiders.clear()
 	caught_hiders.clear()
-	current_chase_target = null
+	spotted_hiders.clear()
 
 	for p in participants:
 		if p != taya and p != null:
@@ -57,6 +66,7 @@ func get_sideline_position(base_pos: Vector2, is_caught: bool, slot_index: int) 
 ## Saves a hider and executes the cultural "Save All!" rule if applicable.
 func save_hider(hider: Node2D, base_pos: Vector2) -> Dictionary:
 	saved_hiders.append(hider)
+	spotted_hiders.erase(hider)
 	if hider is PlaymateScript:
 		hider.taguan_state = PlaymateScript.TaguanState.SAVED
 		var slot_idx: int = saved_hiders.size() - 1
@@ -86,7 +96,7 @@ func save_hider(hider: Node2D, base_pos: Vector2) -> Dictionary:
 ## Catches a hider and sends them to the East sideline waiting slots.
 func catch_hider(hider: Node2D, base_pos: Vector2) -> void:
 	caught_hiders.append(hider)
-	current_chase_target = null
+	spotted_hiders.erase(hider)
 
 	if hider is PlaymateScript:
 		hider.taguan_state = PlaymateScript.TaguanState.CAUGHT

@@ -42,7 +42,7 @@ static func find_curiosity_prop(playmate: Node2D, radius: float = 120.0) -> Node
 	var min_dist_sq := radius * radius
 	var candidates: Array[Node] = []
 	if playmate.is_inside_tree() and playmate.get_tree() != null:
-		for g in ["bushes", "props", "rocks", "trees"]: candidates.append_array(playmate.get_tree().get_nodes_in_group(g))
+		for g in ["bushes", "props", "rocks", "trees", "houses"]: candidates.append_array(playmate.get_tree().get_nodes_in_group(g))
 	var curr: Node = playmate.get_parent()
 	while curr != null:
 		var props_node := curr.get_node_or_null("Props")

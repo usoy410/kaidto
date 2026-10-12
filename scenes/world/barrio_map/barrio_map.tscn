@@ -73,6 +73,18 @@ position = Vector2(-170, 85)
 z_index = 1
 position = Vector2(504, 275)
 
+[node name="House3" parent="." unique_id=1836429153 instance=ExtResource("5_qwou4")]
+z_index = 1
+position = Vector2(160, -280)
+
+[node name="House4" parent="." unique_id=332444126 instance=ExtResource("7_44m1p")]
+z_index = 1
+position = Vector2(-600, 240)
+
+[node name="House5" parent="." unique_id=1836429154 instance=ExtResource("5_qwou4")]
+z_index = 1
+position = Vector2(-420, -180)
+
 [node name="Player" parent="." unique_id=306307605 instance=ExtResource("2_ed1op")]
 z_index = 1
 position = Vector2(603, 138)

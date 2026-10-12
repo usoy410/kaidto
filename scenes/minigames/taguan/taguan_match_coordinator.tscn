@@ -8,7 +8,7 @@
 script = ExtResource("1_coordinator_script")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=712948103]
-layer = 5
+layer = 15
 
 [node name="TaguanHUD" parent="CanvasLayer" instance=ExtResource("2_taguan_hud")]
 

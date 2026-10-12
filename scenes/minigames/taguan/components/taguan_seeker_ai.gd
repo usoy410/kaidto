@@ -22,40 +22,68 @@ func reset() -> void:
 
 
 ## Checks line-of-sight and sound/footstep triggers from the Seeker towards active hiders.
+## Returns the first spotted hider or null (for backward compatibility).
 func check_sight_and_sound(
 	taya: Node2D,
 	hiders: Array[Node2D],
 	saved_hiders: Array[Node2D],
 	caught_hiders: Array[Node2D]
 ) -> Node2D:
-	if not (taya is PlaymateScript):
-		return check_player_seeker_sight(taya, hiders, saved_hiders, caught_hiders)
+	var list := check_sight_and_sound_all(taya, hiders, saved_hiders, caught_hiders)
+	return list[0] if not list.is_empty() else null
 
+
+## Checks line-of-sight and sound/footstep triggers, returning an Array[Node2D] of all spotted hiders.
+func check_sight_and_sound_all(
+	taya: Node2D,
+	hiders: Array[Node2D],
+	saved_hiders: Array[Node2D],
+	caught_hiders: Array[Node2D]
+) -> Array[Node2D]:
+	var spotted_list: Array[Node2D] = []
+	if not (taya is PlaymateScript):
+		var p_spotted := check_player_seeker_sight(taya, hiders, saved_hiders, caught_hiders)
+		if p_spotted != null:
+			spotted_list.append(p_spotted)
+		return spotted_list
+
+	# 1. Line-of-sight check via SeekerVisionCone for all active hiders
 	for h in hiders:
 		if h == null or h == taya or saved_hiders.has(h) or caught_hiders.has(h):
 			continue
-
-		# 1. Line-of-sight check via SeekerVisionCone
 		if taya.vision_cone != null and taya.vision_cone.can_see_target(h):
-			return h
+			spotted_list.append(h)
 
-		# 2. Sound / Rustling footsteps check
+	if not spotted_list.is_empty():
+		return spotted_list
+
+	# 2. Sound / Rustling footsteps check: if a hider is moving nearby, turn towards them and investigate
+	for h in hiders:
+		if h == null or h == taya or saved_hiders.has(h) or caught_hiders.has(h):
+			continue
 		if ("is_hidden" not in h or not h.is_hidden):
 			var is_moving_fast: bool = false
 			if "velocity" in h and h.velocity is Vector2:
-				is_moving_fast = (h.velocity as Vector2).length_squared() > 1200.0
+				is_moving_fast = (h.velocity as Vector2).length_squared() > 1000.0
 			elif "is_sprinting" in h:
 				is_moving_fast = bool(h.is_sprinting)
 
 			var dist: float = taya.global_position.distance_to(h.global_position)
-			if (is_moving_fast and dist < 130.0) or (dist < 85.0 and "velocity" in h and (h.velocity as Vector2).length_squared() > 100.0):
-				taya.facing_direction = Direction8.from_vector(h.global_position - taya.global_position)
+			if (is_moving_fast and dist < 140.0) or (dist < 85.0 and "velocity" in h and (h.velocity as Vector2).length_squared() > 80.0):
+				var dir_to_h := (h.global_position - taya.global_position).normalized()
+				taya.facing_direction = Direction8.from_vector(dir_to_h)
 				if taya.vision_cone != null:
 					taya.vision_cone.align_to_direction(taya.facing_direction)
 					if taya.vision_cone.can_see_target(h):
-						return h
+						spotted_list.append(h)
+						return spotted_list
+				# Heard footsteps: guess location and walk over to investigate
+				if not taya.has_target:
+					seeker_is_scanning = false
+					taya.move_to(h.global_position, false)
+				break
 
-	# 3. Check for nearby FootstepCue markers out-of-sight to turn toward and spot
+	# 3. Check for nearby FootstepCue markers to investigate sound origin
 	var cues: Array = []
 	if taya.is_inside_tree() and taya.get_tree() != null:
 		cues = taya.get_tree().get_nodes_in_group("footstep_cues")
@@ -68,14 +96,21 @@ func check_sight_and_sound(
 		if cue is Node2D and is_instance_valid(cue):
 			var src: Node2D = cue.get("source_character")
 			if src != null and src != taya and not saved_hiders.has(src) and not caught_hiders.has(src):
-				if taya.global_position.distance_to(cue.global_position) < 110.0:
-					taya.facing_direction = Direction8.from_vector(cue.global_position - taya.global_position)
+				if taya.global_position.distance_to(cue.global_position) < 120.0:
+					var to_cue: Vector2 = (cue.global_position - taya.global_position).normalized()
+					taya.facing_direction = Direction8.from_vector(to_cue)
 					if taya.vision_cone != null:
 						taya.vision_cone.align_to_direction(taya.facing_direction)
 						if taya.vision_cone.can_see_target(src):
-							return src
+							spotted_list.append(src)
+							return spotted_list
+					# Move to the footstep cue to check it out
+					if not taya.has_target:
+						seeker_is_scanning = false
+						taya.move_to(cue.global_position, false)
+					break
 
-	return null
+	return spotted_list
 
 
 ## Line-of-sight detection when the Player is the Seeker.
@@ -107,22 +142,21 @@ func process_patrol_and_scan(taya: Node2D, base_pos: Vector2, bushes: Array, del
 		return
 	if seeker_is_scanning:
 		seeker_scan_timer -= delta
-		if seeker_scan_timer > 0.8:
-			var cur_ang := Direction8.to_angle(taya.facing_direction)
-			taya.facing_direction = Direction8.from_vector(Vector2.from_angle(cur_ang - 0.75))
-			if taya.vision_cone != null: taya.vision_cone.align_to_direction(taya.facing_direction)
-		elif seeker_scan_timer > 0.0:
-			var cur_ang := Direction8.to_angle(taya.facing_direction)
-			taya.facing_direction = Direction8.from_vector(Vector2.from_angle(cur_ang + 1.5))
-			if taya.vision_cone != null: taya.vision_cone.align_to_direction(taya.facing_direction)
-		else:
+		if seeker_scan_timer <= 0.0:
 			seeker_is_scanning = false
 			var patrol_spot := find_intelligent_patrol_point(base_pos, bushes)
-			if patrol_spot != Vector2.ZERO: taya.move_to(patrol_spot, false)
+			if patrol_spot != Vector2.ZERO:
+				taya.move_to(patrol_spot, false)
 	else:
 		seeker_is_scanning = true
-		seeker_scan_timer = randf_range(1.4, 2.2)
+		seeker_scan_timer = randf_range(2.0, 3.2)
 		patrol_spots_visited += 1
+		# Naturally glance slightly left or right while paused
+		var cur_ang := Direction8.to_angle(taya.facing_direction)
+		var glance_offset := 0.785 * (1.0 if randf() < 0.5 else -1.0)
+		taya.facing_direction = Direction8.from_vector(Vector2.from_angle(cur_ang + glance_offset))
+		if taya.vision_cone != null:
+			taya.vision_cone.align_to_direction(taya.facing_direction)
 
 ## Triggers occasional sneaky dashes toward base for hiders when the Seeker wanders far.
 func process_hider_sneaking(hiders: Array[Node2D], saved: Array[Node2D], caught: Array[Node2D], chase_target: Node2D, taya_pos: Vector2, base_pos: Vector2, delta: float) -> void:

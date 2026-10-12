@@ -133,14 +133,17 @@ func _create_hand_node(p: Node2D, is_candidate: bool, angle: float) -> Control:
 	hand.position = -hand_display_size * 0.5; hand.pivot_offset = hand_display_size * 0.5
 	hand.texture = TEX_HAND_BACK; hand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	hand.rotation = angle + (PI * 0.5)
+	# Rotate fingers inward towards circle center so participants point hands at each other
+	hand.rotation = angle - (PI * 0.5)
 
 	var label := Label.new()
 	label.name = "NameTag"; label.text = MaibaLogic._get_name(p)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 10)
 	label.modulate = Color(1.0, 0.95, 0.85) if is_candidate else Color(0.65, 0.65, 0.65)
-	label.position = Vector2(-45, 36).rotated(angle) - Vector2(0, 8)
+	label.custom_minimum_size = Vector2(110, 18); label.size = Vector2(110, 18)
+	# Position nametag outward along wrist radius to keep center chant uncrowded
+	label.position = Vector2(cos(angle), sin(angle)) * 52.0 - Vector2(55, 9)
 
 	container.add_child(hand); container.add_child(label)
 	return container

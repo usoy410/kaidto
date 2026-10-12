@@ -11,7 +11,7 @@ height = 324.11273
 cull_mode = 0
 polygon = PackedVector2Array(-107.0, -267.9, -158.8, -338.3, -145.8, -424.7, -75.4, -476.6, 11.0, -463.5, 93.0, -414.1, 144.8, -343.7, 131.8, -257.3, 61.4, -205.4, -25.0, -218.5)
 
-[node name="House" type="StaticBody2D" unique_id=1836429152]
+[node name="House" type="StaticBody2D" unique_id=1836429152 groups=["houses", "props"]]
 y_sort_enabled = true
 script = ExtResource("1_house_script")
 

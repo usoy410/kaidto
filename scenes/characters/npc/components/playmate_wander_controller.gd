@@ -1,20 +1,14 @@
 class_name PlaymateWanderController
 extends Node2D
 
-## Autonomous companion travel, base gathering, anti-clustering, and authentic child AI.
-## Behavior: Uninvited wanders near home; Invited travels with player or gathers at active Base Tree.
-## Strictly <150 lines compliant.
-
+## Autonomous companion travel, base gathering, anti-clustering, and authentic child AI (<150 lines).
 const PlaymateKidBehavior = preload("res://scenes/characters/npc/components/playmate_kid_behavior.gd")
 const PlaymateObstacleAvoider = preload("res://scenes/characters/npc/components/playmate_obstacle_avoider.gd")
 
 @onready var playmate: CharacterBody2D = get_parent() as CharacterBody2D
-
 var home_position: Vector2 = Vector2.ZERO
-@export var wander_radius: float = 75.0
-@export var near_player_pause_distance: float = 45.0
-@export var follow_trigger_distance: float = 80.0
-@export var follow_stop_distance: float = 50.0
+@export var wander_radius: float = 140.0; @export var near_player_pause_distance: float = 45.0
+@export var follow_trigger_distance: float = 80.0; @export var follow_stop_distance: float = 50.0
 
 var _wander_timer: float = 2.0; var _peer_check_timer: float = 3.0
 var _fidget_timer: float = 2.0; var _banter_timer: float = 12.0
@@ -31,8 +25,7 @@ func _ready() -> void:
 func _on_playmate_stuck() -> void:
 	if playmate == null: return
 	if playmate.has_target: playmate.stop_movement()
-	_wander_timer = randf_range(0.8, 1.8)
-	_fidget_timer = 0.1
+	_wander_timer = randf_range(0.8, 1.8); _fidget_timer = 0.1
 
 func _physics_process(delta: float) -> void:
 	if _ensure_playmate() == null or playmate.get("taguan_state") != 0: return
@@ -57,12 +50,19 @@ func _process_uninvited_behavior(delta: float) -> void:
 			return
 		elif to_p.length() > near_player_pause_distance + 15.0: is_paused_near_player = false
 	if is_paused_near_player: return
+	_fidget_timer -= delta
+	if _fidget_timer <= 0.0:
+		_fidget_timer = randf_range(2.0, 4.5); playmate.facing_direction = PlaymateKidBehavior.get_random_facing(playmate.facing_direction)
 	_wander_timer -= delta
 	if _wander_timer <= 0.0:
-		_wander_timer = randf_range(3.0, 6.0)
-		var space_state := playmate.get_world_2d().direct_space_state if (playmate.is_inside_tree() and playmate.get_world_2d() != null) else null
-		var target := PlaymateObstacleAvoider.find_clear_wander_target(home_position, 25.0, wander_radius, space_state, [playmate.get_rid()])
-		playmate.move_to(target, false)
+		_wander_timer = randf_range(3.5, 6.5)
+		if randf() < 0.45:
+			_is_inspecting_prop = PlaymateKidBehavior.trigger_curiosity_wander(playmate, _get_pos(playmate), _get_peer_playmates())
+		else:
+			_is_inspecting_prop = false
+			var space_state := playmate.get_world_2d().direct_space_state if (playmate.is_inside_tree() and playmate.get_world_2d() != null) else null
+			var target := PlaymateObstacleAvoider.find_clear_wander_target(home_position, 35.0, wander_radius, space_state, [playmate.get_rid()])
+			playmate.move_to(target, false)
 
 func _process_invited_behavior(delta: float) -> void:
 	if _ensure_playmate() == null: return
@@ -116,7 +116,8 @@ func _process_lingering_curiosity(delta: float, target_pos: Vector2) -> void:
 func _check_player_bump(player: Node2D) -> bool:
 	if playmate == null or player == null: return false
 	if (_get_pos(player) - _get_pos(playmate)).length() <= 24.0: return true
-	for i in playmate.get_slide_collision_count(): if playmate.get_slide_collision(i).get_collider() == player: return true
+	for i in playmate.get_slide_collision_count():
+		if playmate.get_slide_collision(i).get_collider() == player: return true
 	return false
 
 func try_invite_peer() -> bool:
@@ -141,15 +142,8 @@ func _shout_dialogue(text: String) -> void:
 	var inter: Area2D = playmate.get_node_or_null("PlaymateInteractor") if playmate != null else null
 	if inter != null and inter.has_method("show_dialogue"): inter.show_dialogue(text, 2.5)
 
-func _get_pos(n: Node2D) -> Vector2:
-	return n.global_position if (n != null and (n.global_position != Vector2.ZERO or n.position == Vector2.ZERO)) else (n.position if n != null else Vector2.ZERO)
-
-func _get_peer_playmates() -> Array[Node2D]:
-	return PlaymateKidBehavior.find_peer_playmates(playmate if playmate != null else self)
-
-func _find_uninvited_friends() -> Array[Node2D]:
-	return _get_peer_playmates().filter(func(n: Node2D) -> bool: return not n.get("is_invited"))
-
-func _get_active_base() -> Node2D:
-	return PlaymateKidBehavior.find_active_base(self)
+func _get_pos(n: Node2D) -> Vector2: return n.global_position if (n != null and (n.global_position != Vector2.ZERO or n.position == Vector2.ZERO)) else (n.position if n != null else Vector2.ZERO)
+func _get_peer_playmates() -> Array[Node2D]: return PlaymateKidBehavior.find_peer_playmates(playmate if playmate != null else self)
+func _find_uninvited_friends() -> Array[Node2D]: return _get_peer_playmates().filter(func(n: Node2D) -> bool: return not n.get("is_invited"))
+func _get_active_base() -> Node2D: return PlaymateKidBehavior.find_active_base(self)
 

@@ -73,6 +73,10 @@ var invited_playmates: Array[Node2D]:
 	get: return roster.invited_playmates
 	set(value): roster.invited_playmates = value
 
+var spotted_hiders: Array[Node2D]:
+	get: return roster.spotted_hiders
+	set(value): roster.spotted_hiders = value
+
 var current_chase_target: Node2D:
 	get: return roster.current_chase_target
 	set(value): roster.current_chase_target = value
@@ -162,6 +166,7 @@ func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D])
 			hud.set_closed_eyes_mode(true)
 
 	_set_vignette_active(false, 0.0)
+	_set_gameplay_ui_visible(true)
 
 	if hud != null:
 		hud.set_hud_visible(true)
@@ -238,37 +243,44 @@ func _process_seeking_phase(delta: float) -> void:
 			break
 
 	# 2. Arrival at Base during active race
-	if current_chase_target != null and not caught_hiders.has(current_chase_target):
-		if taya.global_position.distance_to(base_pos) <= chalk_rad + 8.0:
-			_on_base_tagged(taya)
-		elif current_chase_target.global_position.distance_to(base_pos) <= chalk_rad + 8.0:
-			_on_base_tagged(current_chase_target)
+	# Check if any spotted hider reached the base before the seeker
+	var resolved_hider: Node2D = null
+	for spotted in spotted_hiders:
+		if spotted != null and not caught_hiders.has(spotted) and not saved_hiders.has(spotted):
+			if spotted.global_position.distance_to(base_pos) <= chalk_rad + 8.0:
+				resolved_hider = spotted
+				break
 
-	# 3. Sneaking hiders reaching Base
+	if resolved_hider != null:
+		_on_base_tagged(resolved_hider)
+	elif not spotted_hiders.is_empty() and taya.global_position.distance_to(base_pos) <= chalk_rad + 8.0:
+		# Seeker reached the base first! Catch all currently remembered/spotted hiders
+		_on_base_tagged(taya)
+
+	# 3. Sneaking un-spotted hiders reaching Base
 	for h in hiders:
 		if h == null or h == taya or saved_hiders.has(h) or caught_hiders.has(h):
 			continue
-		if h != current_chase_target and h.global_position.distance_to(base_pos) <= chalk_rad + 4.0:
+		if not spotted_hiders.has(h) and h.global_position.distance_to(base_pos) <= chalk_rad + 4.0:
 			_on_base_tagged(h)
 
 	var bushes: Array = get_tree().get_nodes_in_group("bushes") if is_inside_tree() else []
 
-	# 4. Line-of-sight and sound checks
-	if current_chase_target == null:
-		var spotted := seeker_ai.check_sight_and_sound(taya, hiders, saved_hiders, caught_hiders)
-		if spotted != null:
-			_on_taya_spotted_target(spotted)
-			return
+	# 4. Line-of-sight and sound checks (spotting hiders)
+	var spotted_new := seeker_ai.check_sight_and_sound_all(taya, hiders, saved_hiders, caught_hiders)
+	for s in spotted_new:
+		if not spotted_hiders.has(s):
+			_on_taya_spotted_target(s)
 
 	# 5. Danger detection for hidden NPCs near Seeker
-	if current_chase_target == null:
+	if spotted_hiders.is_empty():
 		var panicked := hiding_planner.process_hider_danger(hiders, saved_hiders, caught_hiders, taya.global_position, base_pos, current_chase_target)
 		if panicked != null:
 			_on_taya_spotted_target(panicked)
 			return
 
 	# 6. Seeker autonomous patrol and scanning
-	if current_chase_target == null:
+	if spotted_hiders.is_empty():
 		seeker_ai.process_patrol_and_scan(taya, base_pos, bushes, delta)
 
 	# 7. Sneak-to-Base for NPC hiders
@@ -280,13 +292,17 @@ func _on_taya_spotted_target(target: Node2D) -> void:
 		return
 
 	if hiders.has(target) and not saved_hiders.has(target) and not caught_hiders.has(target):
-		current_chase_target = target
+		if not spotted_hiders.has(target):
+			spotted_hiders.append(target)
 		seeker_ai.seeker_is_scanning = false
 		hider_spotted.emit(taya, target)
 
 		var tname: String = target.get("playmate_name") if target.get("playmate_name") != null else target.name
 		if hud != null:
-			hud.update_chant("BONG %s! Takbuhan sa Base!" % [tname])
+			if spotted_hiders.size() > 1:
+				hud.update_chant("BONG LAHAT! Takbuhan sa Base!")
+			else:
+				hud.update_chant("BONG %s! Takbuhan sa Base!" % [tname])
 
 		if taya is PlaymateScript:
 			taya.move_to(active_base.global_position, true)
@@ -304,8 +320,7 @@ func tag_hider_directly(hider: Node2D) -> void:
 		return
 
 	var base_pos: Vector2 = active_base.global_position if active_base != null else Vector2.ZERO
-	if hider == current_chase_target:
-		current_chase_target = null
+	spotted_hiders.erase(hider)
 
 	roster.catch_hider(hider, base_pos)
 	var hname: String = hider.get("playmate_name") if hider.get("playmate_name") != null else hider.name
@@ -330,19 +345,25 @@ func _on_base_tagged(actor: Node2D) -> void:
 	var base_pos: Vector2 = active_base.global_position if active_base != null else Vector2.ZERO
 
 	if actor == taya:
-		if current_chase_target != null and not caught_hiders.has(current_chase_target):
-			var target_caught := current_chase_target
-			roster.catch_hider(target_caught, base_pos)
-			if hud != null:
-				hud.update_chant("BONG %s!" % [target_caught.name])
+		# Seeker touches base first: all currently spotted hiders are caught!
+		if not spotted_hiders.is_empty():
+			var to_catch := spotted_hiders.duplicate()
+			var names: Array[String] = []
+			for target_caught in to_catch:
+				if not caught_hiders.has(target_caught) and not saved_hiders.has(target_caught):
+					var tname: String = target_caught.get("playmate_name") if target_caught.get("playmate_name") != null else target_caught.name
+					names.append(tname)
+					roster.catch_hider(target_caught, base_pos)
+			if hud != null and not names.is_empty():
+				hud.update_chant("BONG %s!" % [", ".join(names)])
 				_update_hud_status()
 			_check_round_end_condition()
 	elif hiders.has(actor) and not saved_hiders.has(actor):
 		var save_res := roster.save_hider(actor, base_pos)
-		if actor == current_chase_target:
-			current_chase_target = null
+		spotted_hiders.erase(actor)
 		if hud != null:
-			var banner := "SAVE ALL!" if save_res.is_save_all else "SAVE: %s!" % [actor.name]
+			var aname: String = actor.get("playmate_name") if actor.get("playmate_name") != null else actor.name
+			var banner := "SAVE ALL!" if save_res.is_save_all else "SAVE: %s!" % [aname]
 			hud.update_chant(banner)
 			_update_hud_status()
 		_check_round_end_condition()
@@ -401,6 +422,7 @@ func start_maiba_taya_selection(base: Area2D, participants: Array[Node2D]) -> vo
 
 	maiba_taya_started.emit(maiba_candidates)
 	_position_participants_around_base(participants)
+	_set_gameplay_ui_visible(false)
 	_prompt_maiba_taya_round()
 
 
@@ -415,6 +437,14 @@ func _position_participants_around_base(participants: Array[Node2D]) -> void:
 			var slot_pos := base_pos + Vector2(cos(angle), sin(angle)) * 48.0
 			p.move_to(slot_pos, false)
 			p.facing_direction = Direction8.from_vector(base_pos - slot_pos)
+		elif p != null and p == _find_player():
+			var angle := (float(i) / float(count)) * TAU
+			var slot_pos := base_pos + Vector2(cos(angle), sin(angle)) * 48.0
+			p.global_position = slot_pos
+			if "velocity" in p:
+				p.velocity = Vector2.ZERO
+			if "facing_direction" in p:
+				p.facing_direction = Direction8.from_vector(base_pos - slot_pos)
 
 
 func _prompt_maiba_taya_round() -> void:
@@ -687,3 +717,19 @@ func _set_vignette_active(active: bool, duration: float = 1.0) -> void:
 			if vo.has_method("set_active"):
 				vo.set_active(active, duration)
 				return
+
+
+## Toggles external gameplay HUD elements (analog clock, fast forward, virtual joystick, action buttons)
+## so the screen remains uncluttered, preventing accidental inputs and focusing only on the Maiba Taya ritual.
+func _set_gameplay_ui_visible(is_shown: bool) -> void:
+	var hud_nodes: Array[Node] = []
+	if is_inside_tree() and get_tree() != null:
+		hud_nodes.append_array(get_tree().get_nodes_in_group("hud"))
+	elif get_parent() != null:
+		for sibling in get_parent().get_children():
+			if sibling.is_in_group("hud"):
+				hud_nodes.append(sibling)
+
+	for h in hud_nodes:
+		if h is CanvasLayer or h is Control:
+			h.visible = is_shown

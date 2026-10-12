@@ -123,10 +123,15 @@ func _init() -> void:
 	maiba_circle.setup_participants(candidates, candidates)
 	assert(maiba_circle.hands_pivot.get_child_count() == 4, "Should have 4 radial hand instances for participants")
 
-	# Verify hands start with back_hand texture
+	# Verify hands start with back_hand texture and point inwards towards center (pointing at each other)
 	var first_hand: TextureRect = maiba_circle.hands_pivot.get_child(0).get_node("HandIcon")
 	assert(first_hand != null, "HandIcon child must exist")
 	assert(first_hand.texture.resource_path.contains("hand_back"), "Hands should start as hand_back")
+	# Hand 0 (top, angle = -PI/2): rotation should be approx PI or -PI (facing downwards into center)
+	assert(is_equal_approx(abs(first_hand.rotation), PI), "Top hand should point downwards towards circle center")
+	var second_hand: TextureRect = maiba_circle.hands_pivot.get_child(1).get_node("HandIcon")
+	# Hand 1 (right, angle = 0): rotation should be approx -PI/2 (facing leftwards into center)
+	assert(is_equal_approx(second_hand.rotation, -PI * 0.5), "Right hand should point leftwards towards circle center")
 
 	maiba_circle.show_selection_prompt(true, 1)
 	assert(maiba_circle.visible == true, "HUD should be visible")
@@ -134,7 +139,7 @@ func _init() -> void:
 
 	maiba_circle.display_round_result(res_1, candidates)
 	assert(maiba_circle.subtitle_label.text.contains("Naiba si Maya"), "Subtitle should announce unique candidate")
-	print("[PASS] Test 5: MaibaTayaCircleScene displays radial hands, palm buttons, and flip outcomes")
+	print("[PASS] Test 5: MaibaTayaCircleScene displays inward pointing radial hands, palm buttons, and flip outcomes")
 
 	# =========================================================================
 	# TEST 5: Match Coordinator Integration
@@ -147,15 +152,25 @@ func _init() -> void:
 	world.add_child(coord)
 	coord._ready()
 
+	# Verify CanvasLayer is on layer 15 (higher than DayNightHUD layer 10) so Maiba Taya is drawn above gameplay HUD
+	var canvas_layer: CanvasLayer = coord.get_node("CanvasLayer")
+	assert(canvas_layer.layer >= 15, "TaguanMatchCoordinator CanvasLayer must be >= 15 to stay above DayNightHUD")
+
 	var base_scene: PackedScene = load("res://scenes/objects/taguan/taguan_base_spot.tscn")
 	var base_tree: Area2D = base_scene.instantiate()
 	world.add_child(base_tree)
 	base_tree._ready()
 
+	# Add a mock gameplay HUD to verify visibility toggling
+	var mock_gameplay_hud := CanvasLayer.new()
+	mock_gameplay_hud.add_to_group("hud")
+	world.add_child(mock_gameplay_hud)
+
 	# Start Maiba Taya ritual
 	coord.start_maiba_taya_selection(base_tree, candidates)
 	assert(coord.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA, "Phase should be MAIBA_TAYA")
 	assert(coord.maiba_candidates.size() == 4, "Should register 4 initial candidates")
+	assert(mock_gameplay_hud.visible == false, "Gameplay HUD should be hidden during Maiba Taya selection")
 
 	# Simulate player clicking Palm Up
 	coord._on_maiba_player_choice(LogicScript.PALM_UP)
@@ -163,7 +178,11 @@ func _init() -> void:
 	assert(coord.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA or coord.phase == CoordinatorScript.MatchPhase.COUNTING,
 		"Phase should remain MAIBA_TAYA or transition to COUNTING")
 
-	print("[PASS] Test 6: TaguanMatchCoordinator initiates Maiba Taya and handles player palm selection")
+	coord.start_match(base_tree, p1, candidates)
+	assert(mock_gameplay_hud.visible == true, "Gameplay HUD should be restored when match begins")
+	mock_gameplay_hud.queue_free()
+
+	print("[PASS] Test 6: TaguanMatchCoordinator initiates Maiba Taya, hides external HUD, and handles player palm selection")
 
 	# Cleanup
 	p1.free(); p2.free(); p3.free(); p4.free(); p5.free()
