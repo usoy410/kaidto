@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://k5pjip63okmh" path="res://scenes/objects/rocks/rock.tscn" id="8_rock_prop"]
 [ext_resource type="PackedScene" uid="uid://cy81kpvsmv0k3" path="res://scenes/world/day_night_cycle/day_night_cycle.tscn" id="9_dnc"]
 [ext_resource type="PackedScene" uid="uid://c6yv8xq5f4s2h" path="res://scenes/ui/hud/day_night_hud.tscn" id="10_dnhud"]
-[ext_resource type="PackedScene" path="res://scenes/characters/npc/playmate.tscn" id="11_playmate"]
+[ext_resource type="PackedScene" uid="uid://dw04ay7bwgmir" path="res://scenes/characters/npc/playmate.tscn" id="11_playmate"]
 [ext_resource type="PackedScene" path="res://scenes/objects/taguan/taguan_base_spot.tscn" id="12_taguan_base"]
 [ext_resource type="PackedScene" path="res://scenes/minigames/taguan/taguan_match_coordinator.tscn" id="13_taguan_coordinator"]
 
@@ -68,14 +68,17 @@ tile_set = SubResource("TileSet_l2vrj")
 [node name="House2" parent="." unique_id=1836429152 instance=ExtResource("5_qwou4")]
 z_index = 1
 position = Vector2(-170, 85)
+house_owner = "Carlo"
 
 [node name="House" parent="." unique_id=332444125 instance=ExtResource("7_44m1p")]
 z_index = 1
 position = Vector2(504, 275)
+house_owner = "Jun-jun"
 
 [node name="House3" parent="." unique_id=1836429153 instance=ExtResource("5_qwou4")]
 z_index = 1
 position = Vector2(160, -280)
+house_owner = "Maya"
 
 [node name="House4" parent="." unique_id=332444126 instance=ExtResource("7_44m1p")]
 z_index = 1
@@ -107,9 +110,6 @@ position = Vector2(80, -192)
 
 [node name="TreeLarge2" parent="Props" unique_id=1218013798 instance=ExtResource("6_tree_large")]
 position = Vector2(-896, -288)
-
-[node name="TreeLarge3" parent="Props" unique_id=1481299035 instance=ExtResource("6_tree_large")]
-position = Vector2(-304, -384)
 
 [node name="TreeLarge4" parent="Props" unique_id=1496138483 instance=ExtResource("6_tree_large")]
 position = Vector2(784, -224)
@@ -156,39 +156,34 @@ position = Vector2(350, 100)
 [node name="Rock2" parent="Props" unique_id=1248814532 instance=ExtResource("8_rock_prop")]
 position = Vector2(997, -64)
 
-[node name="TaguanBaseSpot1" parent="Props" instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot1" parent="Props" unique_id=1382385518 instance=ExtResource("12_taguan_base")]
 position = Vector2(80, -192)
-tree_name = "Puno ng Mangga"
 
-[node name="TaguanBaseSpot2" parent="Props" instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot2" parent="Props" unique_id=1018519535 instance=ExtResource("12_taguan_base")]
 position = Vector2(784, -224)
 tree_name = "Acacia sa Silangan"
 
-[node name="TaguanBaseSpot3" parent="Props" instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot3" parent="Props" unique_id=1399905215 instance=ExtResource("12_taguan_base")]
 position = Vector2(-896, -288)
 tree_name = "Malaking Puno sa Kanluran"
 
-[node name="TaguanBaseSpot4" parent="Props" instance=ExtResource("12_taguan_base")]
-position = Vector2(-304, -384)
-tree_name = "Narra sa Hilaga"
-
-[node name="TaguanBaseSpot5" parent="Props" instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot5" parent="Props" unique_id=1780555696 instance=ExtResource("12_taguan_base")]
 position = Vector2(-32, 480)
 tree_name = "Mangga sa Timog"
 
-[node name="TaguanBaseSpot6" parent="Props" instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot6" parent="Props" unique_id=1107349157 instance=ExtResource("12_taguan_base")]
 position = Vector2(-432, 608)
 tree_name = "Acacia sa Dulo"
 
-[node name="TaguanBaseSpot7" parent="Props" instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot7" parent="Props" unique_id=32842000 instance=ExtResource("12_taguan_base")]
 position = Vector2(-1024, 432)
 tree_name = "Lumang Puno sa Bukid"
 
-[node name="TaguanBaseSpot8" parent="Props" instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot8" parent="Props" unique_id=1947317911 instance=ExtResource("12_taguan_base")]
 position = Vector2(224, 800)
 tree_name = "Puno sa Looban"
 
-[node name="TaguanBaseSpot9" parent="Props" instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot9" parent="Props" unique_id=2029806276 instance=ExtResource("12_taguan_base")]
 position = Vector2(304, 448)
 tree_name = "Acacia sa Gitna"
 
@@ -196,19 +191,19 @@ tree_name = "Acacia sa Gitna"
 z_index = 1
 y_sort_enabled = true
 
-[node name="Junjun" parent="Playmates" instance=ExtResource("11_playmate")]
-position = Vector2(490, 160)
+[node name="Junjun" parent="Playmates" unique_id=2331127 instance=ExtResource("11_playmate")]
+position = Vector2(504, 311)
 archetype = 1
 
-[node name="Carlo" parent="Playmates" instance=ExtResource("11_playmate")]
-position = Vector2(170, -90)
+[node name="Carlo" parent="Playmates" unique_id=1069503796 instance=ExtResource("11_playmate")]
+position = Vector2(-170, 121)
 archetype = 2
 
-[node name="Maya" parent="Playmates" instance=ExtResource("11_playmate")]
-position = Vector2(720, 40)
+[node name="Maya" parent="Playmates" unique_id=2095656729 instance=ExtResource("11_playmate")]
+position = Vector2(160, -244)
 archetype = 3
 
-[node name="TaguanMatchCoordinator" parent="." instance=ExtResource("13_taguan_coordinator")]
+[node name="TaguanMatchCoordinator" parent="." unique_id=1627394554 instance=ExtResource("13_taguan_coordinator")]
 
 [node name="DayNightCycle" parent="." unique_id=954092573 instance=ExtResource("9_dnc")]
 

@@ -46,16 +46,19 @@ func _init() -> void:
 	assert(prop != null, "Playmate should detect curious village props or houses nearby")
 	print("[PASS] Test 3: Playmate detects village environment prop: %s" % prop.name)
 
-	# 5. Verify uninvited behavior triggers wandering and fidgeting
-	var initial_facing = junjun.facing_direction
-	junjun.wander_controller.wander_radius = 140.0
-	assert(junjun.wander_controller.wander_radius >= 120.0, "Wander radius should allow village exploration")
+	# 5. Verify home house assignment and front door positioning
+	assert(junjun.wander_controller.assigned_house != null, "Jun-jun should have an assigned home house")
+	assert(junjun.wander_controller.assigned_house.get("house_owner") == "Jun-jun", "Jun-jun's assigned house owner should match")
+	var junjun_door: Vector2 = junjun.wander_controller.assigned_house.get_front_door_position()
+	assert(junjun.global_position.distance_to(junjun_door) < 15.0, "Jun-jun should spawn at his house front door")
+	print("[PASS] Test 4: Resident home assignment and front door coordinates verified")
 
-	# Simulate behavior ticks
-	junjun.wander_controller._process_uninvited_behavior(5.0)
-	assert(junjun.has_target == true or junjun.facing_direction != initial_facing or junjun.wander_controller._is_inspecting_prop,
-		"Playmate should explore or fidget when uninvited in the village")
-	print("[PASS] Test 4: NPC autonomous village exploration and curiosity wander verified")
+	# 6. Verify continuous exploration legs and house door visits
+	junjun.wander_controller.wander_radius = 140.0
+	junjun.wander_controller._pick_next_exploration_leg()
+	assert(junjun.wander_controller._wander_timer >= 10.0, "Exploration leg duration should be sustained (up to ~55s)")
+	assert(junjun.has_target == true, "NPC should actively have an exploration or house target")
+	print("[PASS] Test 5: Continuous exploration and sustained walk leg duration verified")
 
 	map.queue_free()
 	print("\n=========================================================")

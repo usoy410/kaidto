@@ -276,6 +276,8 @@ func _update_animation() -> void:
 func _apply_archetype_preset() -> void:
 	archetype_director.apply_archetype(archetype, navigator)
 	_update_visuals()
+	if wander_controller != null and wander_controller.has_method("_assign_home_house"):
+		wander_controller._assign_home_house()
 
 
 func _update_visuals() -> void:

@@ -34,11 +34,10 @@ static func get_peer_separation(playmate: Node2D, peers: Array[Node2D], min_dist
 			separation += diff.normalized() * (min_dist - d)
 	return separation.limit_length(min_dist)
 
-## Finds the nearest curious environmental prop (bush, rock, tree) within radius.
-static func find_curiosity_prop(playmate: Node2D, radius: float = 120.0) -> Node2D:
+## Finds a curious environmental prop (bush, rock, tree, house) within radius.
+static func find_curiosity_prop(playmate: Node2D, radius: float = 380.0) -> Node2D:
 	if playmate == null: return null
 	var my_pos: Vector2 = playmate.global_position if playmate.global_position != Vector2.ZERO else playmate.position
-	var nearest: Node2D = null
 	var min_dist_sq := radius * radius
 	var candidates: Array[Node] = []
 	if playmate.is_inside_tree() and playmate.get_tree() != null:
@@ -48,17 +47,16 @@ static func find_curiosity_prop(playmate: Node2D, radius: float = 120.0) -> Node
 		var props_node := curr.get_node_or_null("Props")
 		if props_node != null: candidates.append_array(props_node.get_children())
 		for ch in curr.get_children():
-			if ch.is_in_group("bushes") or ch.is_in_group("props") or ch.is_in_group("rocks") or ch.is_in_group("trees") or ch.name.begins_with("Bush") or ch.name.begins_with("Rock") or ch.name.begins_with("Tree") or ch.name.begins_with("HidingBush"):
-				candidates.append(ch)
+			if ch.is_in_group("bushes") or ch.is_in_group("props") or ch.is_in_group("rocks") or ch.is_in_group("trees") or ch.is_in_group("houses") or ch.name.begins_with("Bush") or ch.name.begins_with("Rock") or ch.name.begins_with("Tree") or ch.name.begins_with("HidingBush") or ch.name.begins_with("House"):
+				if not candidates.has(ch): candidates.append(ch)
 		curr = curr.get_parent()
+	var valid: Array[Node2D] = []
 	for node in candidates:
 		if node is Node2D and node != playmate and not node.is_in_group("playmates"):
-			var node_pos: Vector2 = node.global_position if node.global_position != Vector2.ZERO else node.position
-			var d_sq := my_pos.distance_squared_to(node_pos)
-			if d_sq < min_dist_sq and d_sq >= 400.0:
-				min_dist_sq = d_sq
-				nearest = node as Node2D
-	return nearest
+			var n_pos: Vector2 = node.global_position if node.global_position != Vector2.ZERO else node.position
+			var d_sq := my_pos.distance_squared_to(n_pos)
+			if d_sq < min_dist_sq and d_sq >= 400.0 and not valid.has(node): valid.append(node as Node2D)
+	return valid.pick_random() if not valid.is_empty() else null
 
 ## Calculates an organic wandering spot near the player that avoids peer crowding.
 static func get_ambient_wander_spot(playmate: Node2D, player_pos: Vector2, peers: Array[Node2D]) -> Vector2:
@@ -70,7 +68,10 @@ static func get_ambient_wander_spot(playmate: Node2D, player_pos: Vector2, peers
 ## Triggers autonomous exploration toward a nearby prop or ambient wander spot. Returns true if inspecting a prop.
 static func trigger_curiosity_wander(playmate: CharacterBody2D, player_pos: Vector2, peers: Array[Node2D]) -> bool:
 	var prop := find_curiosity_prop(playmate)
-	if prop != null and randf() < 0.45:
+	if prop != null and randf() < 0.65:
+		if prop.has_method("get_front_door_position"):
+			playmate.move_to(prop.get_front_door_position(), false)
+			return true
 		var my_pos: Vector2 = playmate.global_position if playmate.global_position != Vector2.ZERO else playmate.position
 		var prop_pos: Vector2 = prop.global_position if prop.global_position != Vector2.ZERO else prop.position
 		var offset_dir := (my_pos - prop_pos).normalized() if my_pos.distance_squared_to(prop_pos) > 1.0 else Vector2.DOWN
@@ -81,21 +82,15 @@ static func trigger_curiosity_wander(playmate: CharacterBody2D, player_pos: Vect
 
 ## Selects a new facing direction for natural idle glancing around.
 static func get_random_facing(curr: Direction8.FacingDirection) -> Direction8.FacingDirection:
-	var pool := [
-		Direction8.FacingDirection.NORTH, Direction8.FacingDirection.SOUTH,
-		Direction8.FacingDirection.EAST, Direction8.FacingDirection.WEST,
-		Direction8.FacingDirection.NORTH_EAST, Direction8.FacingDirection.NORTH_WEST,
-		Direction8.FacingDirection.SOUTH_EAST, Direction8.FacingDirection.SOUTH_WEST
-	]
-	pool.erase(curr)
-	return pool.pick_random() if not pool.is_empty() else curr
+	var pool := [0, 1, 2, 3, 4, 5, 6, 7]; pool.erase(int(curr))
+	return (pool.pick_random() if not pool.is_empty() else int(curr)) as Direction8.FacingDirection
 
 ## Authentic 90s Filipino childhood banter while lingering near the player.
 static func get_ambient_banter(pname: String) -> String:
 	match pname:
 		"Jun-jun": return ["Bilisan mo naman!", "Tagal naman, tara na!", "May nahuli akong tutubi kanina!", "San tayo pupunta?"][randi() % 4]
 		"Carlo": return ["Ang init naman...", "Gutom na yata ako ah.", "May kalaro kaya sa kabila?", "Pahinga muna tayo."][randi() % 4]
-		"Maya": return ["Ang ganda ng mga halaman!", "Huwag kayong maingay!", "Dito muna tayo saglit.", "May narinig ako kanina!"][randi() % 4]
+		"Maya": return ["Ang ganda ng mga halaman!", "Huwag kayong maingay!", "Dito muna tayo saglit!", "May narinig ako kanina!"][randi() % 4]
 		_: return "Ano nang gagawin natin?"
 
 ## Quick shout when catching up after falling behind.
@@ -130,16 +125,25 @@ static func find_peer_playmates(playmate: Node2D) -> Array[Node2D]:
 
 ## Finds the active TaguanBaseSpot designated as the active base across groups or ancestors.
 static func find_active_base(context: Node) -> Node2D:
-	if context == null: return null
-	if context.is_inside_tree() and context.get_tree() != null:
-		for s in context.get_tree().get_nodes_in_group("taguan_base_spots"):
-			if s.get("is_active_base"): return s as Node2D
-	var curr := context.get_parent()
-	while curr != null:
-		for ch in curr.get_children():
-			if ch.is_in_group("taguan_base_spots") and ch.get("is_active_base"): return ch as Node2D
-			if ch.name == "Props":
-				for p in ch.get_children():
-					if p.get("is_active_base"): return p as Node2D
-		curr = curr.get_parent()
+	if context == null or not context.is_inside_tree() or context.get_tree() == null: return null
+	for s in context.get_tree().get_nodes_in_group("taguan_base_spots"):
+		if s.get("is_active_base"): return s as Node2D
 	return null
+
+## Finds the assigned resident house for the given playmate name or hash.
+static func find_assigned_house(context: Node, pname: String) -> Node2D:
+	if context == null: return null
+	var houses: Array[Node] = []
+	if context.is_inside_tree() and context.get_tree() != null:
+		houses = context.get_tree().get_nodes_in_group("houses")
+	if houses.is_empty():
+		var curr := context.get_parent()
+		while curr != null:
+			for ch in curr.get_children():
+				if ch.is_in_group("houses") or ch.name.begins_with("House"): houses.append(ch)
+			curr = curr.get_parent()
+	if houses.is_empty(): return null
+	for h in houses:
+		if h is Node2D and h.get("house_owner") == pname: return h as Node2D
+	var idx: int = abs(pname.hash()) % houses.size()
+	return houses[idx] as Node2D

@@ -17,7 +17,18 @@ extends StaticBody2D
 
 @onready var light_occluder: LightOccluder2D = $LightOccluder2D
 
+## Offset from foundation pivot to front door / entryway threshold.
+@export var door_offset: Vector2 = Vector2(0.0, 36.0)
+
+## Designated playmate owner or resident of this house.
+@export var house_owner: String = ""
+
 
 func _ready() -> void:
 	add_to_group("houses")
 	add_to_group("props")
+
+
+## Returns the world coordinates of the house's front door threshold.
+func get_front_door_position() -> Vector2:
+	return global_position + door_offset
