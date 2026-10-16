@@ -226,6 +226,38 @@ func _init() -> void:
 	assert(intercept.y > runner_pos.y, "Seeker lead interception must aim ahead of runner toward base")
 	print("[PASS] Test 15: Taguan Seeker predictive lead pursuit interception verified")
 
+	# Test 16: Dynamic Follow Standoff Deceleration Easing Curve
+	var ease_nav := PlaymateSteeringNavigator.new()
+	var target_char := Node2D.new()
+	world.add_child(target_char)
+	target_char.global_position = Vector2(100.0, 0.0)
+	ease_nav.follow_target(target_char, 50.0, false)
+	# At full distance (100px away, outside slow_radius 85px), speed is full walk_speed (120)
+	var full_vel := ease_nav.walk_speed * Vector2.RIGHT
+	# Nearing standoff (55px away, inside slow_radius 85px with factor ~ 5/35 = 0.14 -> factor^2 = 0.02)
+	# After navigating from pos (45.0, 0.0) where dist is 55.0, desired speed is heavily dampened
+	var eased_res := ease_nav.process_navigation(Vector2(45.0, 0.0), full_vel, 0.1, null)
+	assert(eased_res["velocity"].length() < full_vel.length() * 0.75, "Approaching follow standoff should smoothly ease and decelerate velocity")
+	target_char.queue_free()
+	print("[PASS] Test 16: Dynamic follow standoff deceleration easing curve verified")
+
+	# Test 17: Footstep Sound-Cue Priority Exploration
+	var sound_cue := Node2D.new()
+	sound_cue.name = "FootstepCue1"
+	sound_cue.add_to_group("footstep_cues")
+	sound_cue.global_position = Vector2(150.0, 150.0)
+	world.add_child(sound_cue)
+	var static_bush := Node2D.new()
+	static_bush.name = "Bush1"
+	static_bush.add_to_group("bushes")
+	static_bush.global_position = Vector2(80.0, 80.0)
+	world.add_child(static_bush)
+	var prioritized_prop := PlaymateKidBehavior.find_curiosity_prop(playmate, 300.0)
+	assert(prioritized_prop == sound_cue, "Active footstep sound cues must be prioritized over static props")
+	sound_cue.queue_free()
+	static_bush.queue_free()
+	print("[PASS] Test 17: Footstep sound-cue priority exploration scheduling verified")
+
 	# Cleanup
 	flock_leader.queue_free()
 	leader.queue_free()

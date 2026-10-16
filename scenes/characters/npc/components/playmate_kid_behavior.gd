@@ -1,11 +1,7 @@
 class_name PlaymateKidBehavior
 extends RefCounted
 
-## Authentic child companion behavior engine for barrio playmates in Project Kaidto.
-##
-## Provides anti-clustering peer separation, archetype-based formation offsets,
-## environmental prop curiosity, idle look-around fidgets, and authentic 90s barrio chatter.
-## Strictly <150 lines compliant.
+## Child companion behavior: peer separation, archetype offsets, sound/prop curiosity, and banter (<150 lines).
 
 ## Calculates personal formation follow offset based on archetype personality.
 static func get_archetype_offset(playmate: Node2D, to_player: Vector2) -> Vector2:
@@ -39,7 +35,7 @@ static func get_barkada_flocking(playmate: Node2D, leader: Node2D, peers: Array[
 		force += (leader.velocity as Vector2).normalized() * 10.0
 	return force
 
-## Finds a curious environmental prop (bush, rock, tree, house) within radius.
+## Finds a curious environmental prop (bush, rock, tree, house, footstep sound cue) within radius.
 static func find_curiosity_prop(playmate: Node2D, radius: float = 380.0) -> Node2D:
 	if playmate == null: return null
 	var my_pos: Vector2 = playmate.global_position if playmate.global_position != Vector2.ZERO else playmate.position
@@ -55,13 +51,18 @@ static func find_curiosity_prop(playmate: Node2D, radius: float = 380.0) -> Node
 			if ch.is_in_group("footstep_cues") or ch.is_in_group("bushes") or ch.is_in_group("props") or ch.is_in_group("rocks") or ch.is_in_group("trees") or ch.is_in_group("houses") or ch.name.begins_with("Bush") or ch.name.begins_with("Rock") or ch.name.begins_with("Tree") or ch.name.begins_with("HidingBush") or ch.name.begins_with("House"):
 				if not candidates.has(ch): candidates.append(ch)
 		curr = curr.get_parent()
-	var valid: Array[Node2D] = []
+	var sound_cues: Array[Node2D] = []; var props: Array[Node2D] = []
 	for node in candidates:
 		if node is Node2D and node != playmate and not node.is_in_group("playmates"):
 			var n_pos: Vector2 = node.global_position if node.global_position != Vector2.ZERO else node.position
 			var d_sq := my_pos.distance_squared_to(n_pos)
-			if d_sq < min_dist_sq and d_sq >= 400.0 and not valid.has(node): valid.append(node as Node2D)
-	return valid.pick_random() if not valid.is_empty() else null
+			if d_sq < min_dist_sq and d_sq >= 400.0:
+				if node.is_in_group("footstep_cues"): sound_cues.append(node as Node2D)
+				elif not props.has(node): props.append(node as Node2D)
+	if not sound_cues.is_empty():
+		sound_cues.sort_custom(func(a: Node2D, b: Node2D) -> bool: return my_pos.distance_squared_to(a.global_position) < my_pos.distance_squared_to(b.global_position))
+		return sound_cues[0]
+	return props.pick_random() if not props.is_empty() else null
 
 ## Calculates an organic wandering spot near the player that avoids peer crowding.
 static func get_ambient_wander_spot(playmate: Node2D, player_pos: Vector2, peers: Array[Node2D]) -> Vector2:
@@ -78,9 +79,6 @@ static func trigger_curiosity_wander(playmate: CharacterBody2D, player_pos: Vect
 			playmate.move_to(prop.global_position if prop.global_position != Vector2.ZERO else prop.position, false); return true
 		if prop.has_method("get_front_door_position"):
 			playmate.move_to(prop.get_front_door_position(), false); return true
-		var my_pos: Vector2 = playmate.global_position if playmate.global_position != Vector2.ZERO else playmate.position
-		var prop_pos: Vector2 = prop.global_position if prop.global_position != Vector2.ZERO else prop.position
-		var offset_dir := (my_pos - prop_pos).normalized() if my_pos.distance_squared_to(prop_pos) > 1.0 else Vector2.DOWN
 	playmate.move_to(get_ambient_wander_spot(playmate, player_pos, peers), false); return false
 
 ## Selects a new facing direction for natural idle glancing around.
@@ -98,16 +96,18 @@ static func get_ambient_banter(pname: String) -> String:
 
 ## Quick shout when catching up after falling behind.
 static func get_catchup_banter(pname: String) -> String:
-	if pname == "Jun-jun": return "Hoy hintayin mo 'ko!"
-	elif pname == "Carlo": return "Sandali lang, ang bilis mo naman!"
-	elif pname == "Maya": return "Teka, huwag n'yo 'kong iwan!"
+	match pname:
+		"Jun-jun": return "Hoy hintayin mo 'ko!"
+		"Carlo": return "Sandali lang, ang bilis mo naman!"
+		"Maya": return "Teka, huwag n'yo 'kong iwan!"
 	return "Hintay!"
 
 ## Dialogue when inspecting a curious environment prop.
 static func get_inspection_banter(pname: String) -> String:
-	if pname == "Jun-jun": return ["Uy, ano kayang meron dito?", "Baka may gagamba!", "Silipin ko lang 'to!"][randi() % 3]
-	elif pname == "Carlo": return ["Titingnan ko 'tong bato...", "May butiki yata rito.", "Sandali lang, may tinitingnan ako."][randi() % 3]
-	elif pname == "Maya": return ["Ang ganda ng halaman na 'to!", "Pwedeng taguan 'to mamaya!", "Uy, may paruparo!"][randi() % 3]
+	match pname:
+		"Jun-jun": return ["Uy, ano kayang meron dito?", "Baka may gagamba!", "Silipin ko lang 'to!"][randi() % 3]
+		"Carlo": return ["Titingnan ko 'tong bato...", "May butiki yata rito.", "Sandali lang, may tinitingnan ako."][randi() % 3]
+		"Maya": return ["Ang ganda ng halaman na 'to!", "Pwedeng taguan 'to mamaya!", "Uy, may paruparo!"][randi() % 3]
 	return "Ano kaya 'to?"
 
 ## Discovers all peer playmates in the scene tree or ancestor containers.
@@ -140,9 +140,8 @@ static func find_assigned_house(context: Node, pname: String) -> Node2D:
 		var curr := context.get_parent()
 		while curr != null:
 			for ch in curr.get_children():
-				if ch.is_in_group("houses") or ch.name.begins_with("House"): houses.append(ch)
+				if (ch.is_in_group("houses") or ch.name.begins_with("House")) and not houses.has(ch): houses.append(ch)
 			curr = curr.get_parent()
-	if houses.is_empty(): return null
 	for h in houses:
 		if h is Node2D and h.get("house_owner") == pname: return h as Node2D
-	return houses[abs(pname.hash()) % houses.size()] as Node2D
+	return (houses[abs(pname.hash()) % houses.size()] as Node2D) if not houses.is_empty() else null
