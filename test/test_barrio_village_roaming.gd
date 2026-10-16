@@ -47,6 +47,7 @@ func _init() -> void:
 	print("[PASS] Test 3: Playmate detects village environment prop: %s" % prop.name)
 
 	# 5. Verify home house assignment and front door positioning
+	junjun.wander_controller._ensure_playmate()
 	assert(junjun.wander_controller.assigned_house != null, "Jun-jun should have an assigned home house")
 	assert(junjun.wander_controller.assigned_house.get("house_owner") == "Jun-jun", "Jun-jun's assigned house owner should match")
 	var junjun_door: Vector2 = junjun.wander_controller.assigned_house.get_front_door_position()

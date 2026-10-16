@@ -131,14 +131,24 @@ func _init() -> void:
 	junjun.wander_controller._process_invited_behavior(0.016)
 	assert(junjun.has_target == true, "Jun-jun should navigate towards designated base tree")
 
-	# Second interact on active base starts the match
+	# Interacting with only 1 invited playmate should reject starting (needs at least 2 playmates for Maiba Taya)
+	player.interact()
+	assert(coordinator.phase == CoordinatorScript.MatchPhase.IDLE, "Match should not start with only 1 invited playmate")
+
+	# Invite second playmate (Carlo) so there are enough participants for Maiba Taya
+	var carlo: Playmate = map.get_node_or_null("Playmates/Carlo")
+	assert(carlo != null, "Carlo missing from barrio_map")
+	coordinator._on_playmate_invited(carlo)
+	carlo.is_invited = true
+
+	# Now interact on active base starts the match
 	player.interact()
 	assert(coordinator.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA or coordinator.phase == CoordinatorScript.MatchPhase.COUNTING,
 		"Match should enter MAIBA_TAYA or COUNTING phase")
 
 	# Complete Maiba Taya selection to advance to COUNTING if in MAIBA_TAYA
 	if coordinator.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA:
-		var all_p: Array[Node2D] = [player, junjun]
+		var all_p: Array[Node2D] = [player, junjun, carlo]
 		coordinator.start_match(spot1, junjun, all_p)
 
 	assert(coordinator.phase == CoordinatorScript.MatchPhase.COUNTING, "Match should enter COUNTING phase")

@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 
 func _ensure_playmate() -> CharacterBody2D:
 	if playmate == null: playmate = get_parent() as CharacterBody2D
-	if playmate != null and home_position == Vector2.ZERO:
+	if playmate != null and (assigned_house == null or home_position == Vector2.ZERO):
 		_assign_home_house()
 		if home_position == Vector2.ZERO: home_position = _get_pos(playmate)
 	return playmate

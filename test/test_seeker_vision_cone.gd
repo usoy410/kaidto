@@ -99,6 +99,31 @@ func _init() -> void:
 	assert(is_equal_approx(taya_cone.facing_angle, PI * 0.5), "Vision cone must align to Playmate's SOUTH facing direction")
 	print("[PASS] Test 5: Playmate Taya role and vision cone synchronization verified")
 
+	# 6. Line-of-Sight & Stealth Diagnostics Inspection
+	var test_cone: SeekerVisionCone = cone as SeekerVisionCone
+	test_cone.show_debug_los = true
+	assert(test_cone.show_debug_los == true, "show_debug_los should be toggleable")
+
+	var visible_inspection := test_cone.inspect_target_visibility(target_front)
+	assert(visible_inspection["is_visible"] == true, "Target in front should be visible")
+	assert(visible_inspection["reason"] == "visible", "Reason should be 'visible'")
+
+	hiding_playmate.is_hidden = true
+	var stealth_inspection := test_cone.inspect_target_visibility(hiding_playmate)
+	assert(stealth_inspection["is_visible"] == false, "Hiding target must not be visible")
+	assert(stealth_inspection["reason"] == "stealth_hidden", "Reason should be 'stealth_hidden'")
+
+	var fov_inspection := test_cone.inspect_target_visibility(target_behind)
+	assert(fov_inspection["reason"] == "out_of_fov", "Target behind should be 'out_of_fov'")
+	print("[PASS] Test 6: Line-of-Sight & stealth diagnostics inspection verified")
+
+	playmate_scene = null
+	playmate_taya.queue_free()
+	target_front.queue_free()
+	target_behind.queue_free()
+	target_far.queue_free()
+	hiding_playmate.queue_free()
+	seeker.queue_free()
 	world.queue_free()
 	print("\n=========================================================")
 	print("ALL SEEKER VISION CONE TESTS PASSED SUCCESSFULLY!")

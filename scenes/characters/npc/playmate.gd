@@ -109,6 +109,15 @@ var is_sprinting: bool:
 
 var is_hidden: bool = false
 
+## Whether to render the whisker radar beams and obstacle hits for debugging (matching prototype).
+@export var debug_draw_whiskers: bool = false:
+	set(value):
+		debug_draw_whiskers = value
+		queue_redraw()
+
+var steering_mode: PlaymateSteeringNavigator.SteeringMode:
+	get: return navigator.steering_mode
+
 var taguan_state: TaguanState = TaguanState.IDLE:
 	set(value):
 		if taguan_state != value:
@@ -176,10 +185,22 @@ func _physics_process(delta: float) -> void:
 
 	_update_animation()
 	footstep_spawner.process_steps(self, is_sprinting, Direction8.to_vector(facing_direction))
+	if debug_draw_whiskers:
+		queue_redraw()
 
 
 func move_to(target: Vector2, sprint: bool = false) -> void:
 	navigator.move_to(target, sprint)
+
+
+## Commands the playmate to follow a target Node2D, maintaining a standoff distance (Follow state).
+func follow_target(node: Node2D, standoff: float = 55.0, sprint: bool = false) -> void:
+	navigator.follow_target(node, standoff, sprint)
+
+
+## Commands the playmate to flee from a threat Node2D or global coordinate (Flee state).
+func flee_from(threat: Variant, sprint: bool = true) -> void:
+	navigator.flee_from(threat, sprint)
 
 
 func stop_movement() -> void:
@@ -211,6 +232,29 @@ func _process_navigation(delta: float) -> void:
 
 func _apply_friction(delta: float) -> void:
 	velocity = navigator.apply_friction(velocity, delta)
+
+
+## Draws whisker radar rays and obstacle hit markers matching prototype visual guide.
+func _draw() -> void:
+	if not debug_draw_whiskers or navigator == null or navigator.obstacle_avoider == null:
+		return
+	var my_pos: Vector2 = global_position if (global_position != Vector2.ZERO or position == Vector2.ZERO) else position
+	var whiskers := navigator.obstacle_avoider.get_debug_whiskers()
+	for w in whiskers:
+		var is_hit: bool = w.get("hit", false)
+		var hit_world: Vector2 = w.get("hit_point", my_pos)
+		var tip: Vector2 = hit_world - my_pos
+		var color := Color(1.0, 0.35, 0.3, 0.9) if is_hit else Color(0.25, 0.65, 1.0, 0.8)
+		draw_line(Vector2.ZERO, tip, color, 1.5)
+		draw_circle(tip, 2.5, color)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F3:
+			debug_draw_whiskers = not debug_draw_whiskers
+			if vision_cone != null and "show_debug_los" in vision_cone:
+				vision_cone.show_debug_los = debug_draw_whiskers
 
 
 func _update_vision_cone_state() -> void:

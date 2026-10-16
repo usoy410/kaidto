@@ -107,8 +107,12 @@ func process_hider_danger(
 				continue
 			var dist_to_taya := h.global_position.distance_to(taya_pos)
 			if dist_to_taya < 52.0:
-				# Panic and bolt for the base!
 				h.taguan_state = PlaymateScript.TaguanState.RUNNING_TO_BASE
-				h.move_to(base_pos, true)
+				var to_base: Vector2 = base_pos - h.global_position
+				var to_taya: Vector2 = taya_pos - h.global_position
+				if to_base.dot(to_taya) > 0.0 and dist_to_taya < 42.0 and h.has_method("flee_from"):
+					h.flee_from(taya_pos, true)
+				else:
+					h.move_to(base_pos, true)
 				return h
 	return null

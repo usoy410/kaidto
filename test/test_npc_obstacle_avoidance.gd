@@ -7,10 +7,18 @@ extends SceneTree
 ## 2. Contact slide normal tangential projection.
 ## 3. Stuck watchdog timing (detection, recovery, and abandoned path bailout).
 ## 4. Clear wander target validation.
+## 5. Playmate node integration.
+## 6. Multi-whisker radar array geometry (11 forward rays + 2 lateral rays).
+## 7. Context steering Interest and Danger resolution.
+## 8. Dynamic steering states: Follow mode with standoff buffer.
+## 9. Dynamic steering states: Flee mode threat evasion.
+## 10. Whisker radar debug drawing data output.
 
 const PlaymateScript = preload("res://scenes/characters/npc/playmate.gd")
 const PlaymateObstacleAvoider = preload("res://scenes/characters/npc/components/playmate_obstacle_avoider.gd")
 const PlaymateSteeringNavigator = preload("res://scenes/characters/npc/components/playmate_steering_navigator.gd")
+const WhiskerRadar = preload("res://scenes/characters/npc/components/whisker_radar.gd")
+const ContextSteerer = preload("res://scenes/characters/npc/components/context_steerer.gd")
 
 
 func _init() -> void:
@@ -96,7 +104,85 @@ func _init() -> void:
 	assert(target_dist >= 29.0 and target_dist <= 81.0, "Clear wander target must lie within requested radius bounds")
 	print("[PASS] Test 5: Playmate scene integration and clear wander target generator verified")
 
+	# Test 6: WhiskerRadar Multi-Beam Configuration
+	var radar := WhiskerRadar.new()
+	assert(radar.whisker_count == 11, "Default forward whisker count must be 11 (matching prototype)")
+	var rays := radar._build_ray_configurations(Vector2.RIGHT)
+	# 11 forward whiskers + 2 lateral whiskers = 13 total
+	assert(rays.size() == 13, "Whisker radar must produce 13 beams (11 forward fan + 2 lateral)")
+	var center_ray: Dictionary = rays[5] # Index 5 is center ray (0-indexed out of 11)
+	assert(absf(center_ray["direction"].angle_to(Vector2.RIGHT)) < 0.05, "Center ray must point straight ahead")
+	assert(center_ray["length"] >= radar.side_whisker_length, "Center whisker must be longer or equal to side whiskers")
+	print("[PASS] Test 6: Multi-whisker radar array geometry verified")
+
+	# Test 7: ContextSteerer Interest and Danger Evaluation
+	var steerer := ContextSteerer.new()
+	var test_radar_results: Array[Dictionary] = []
+	for ray in rays:
+		test_radar_results.append({
+			"direction": ray["direction"],
+			"length": ray["length"],
+			"hit": false,
+			"hit_point": ray["direction"] * ray["length"],
+			"hit_normal": Vector2.ZERO,
+			"danger": 0.0,
+		})
+
+	# Case A: Clear path straight ahead -> moves straight ahead
+	var clear_dir := steerer.compute_context_direction(Vector2.RIGHT, test_radar_results, 0.016)
+	assert(clear_dir.dot(Vector2.RIGHT) > 0.95, "Clear radar path should steer directly towards goal")
+
+	# Case B: Direct forward ray and immediate left flank blocked by high danger
+	test_radar_results[4]["danger"] = 0.95
+	test_radar_results[5]["danger"] = 1.0 # center blocked!
+	test_radar_results[6]["danger"] = 0.95
+	steerer.reset()
+	var deflected_dir := steerer.compute_context_direction(Vector2.RIGHT, test_radar_results, 0.016)
+	assert(absf(deflected_dir.y) > 0.2, "Blocked forward path should deflect laterally around danger")
+	print("[PASS] Test 7: Context steering Interest and Danger resolution verified")
+
+	# Test 8: Dynamic Steering States - FOLLOW Mode & Standoff Buffer
+	var follow_nav := PlaymateSteeringNavigator.new()
+	var leader := Node2D.new()
+	world.add_child(leader)
+	leader.global_position = Vector2(100.0, 0.0)
+
+	follow_nav.follow_target(leader, 50.0, false)
+	assert(follow_nav.steering_mode == PlaymateSteeringNavigator.SteeringMode.FOLLOW, "Mode should be FOLLOW")
+	assert(follow_nav.has_target, "Navigator should have active target")
+
+	# At pos (0, 0), distance is 100 > standoff (50), should produce forward velocity
+	var follow_res := follow_nav.process_navigation(Vector2.ZERO, Vector2.ZERO, 0.016, null)
+	assert(follow_res["velocity"].x > 0.0, "Follow mode should move towards leader when outside standoff")
+
+	# At pos (70, 0), distance is 30 <= standoff (50), should stop/decelerate
+	var standoff_res := follow_nav.process_navigation(Vector2(70.0, 0.0), follow_res["velocity"], 0.016, null)
+	assert(standoff_res["reached"] == true, "Follow mode should signal reached within standoff distance")
+	assert(standoff_res["velocity"].length() < follow_res["velocity"].length(), "Follow mode should decelerate within standoff")
+	print("[PASS] Test 8: Dynamic steering FOLLOW mode with standoff buffer verified")
+
+	# Test 9: Dynamic Steering States - FLEE Mode
+	var flee_nav := PlaymateSteeringNavigator.new()
+	var threat_pos := Vector2(50.0, 50.0)
+	var my_pos := Vector2(100.0, 50.0) # To the right of threat
+	flee_nav.flee_from(threat_pos, true)
+	assert(flee_nav.steering_mode == PlaymateSteeringNavigator.SteeringMode.FLEE, "Mode should be FLEE")
+	assert(flee_nav.is_sprinting, "Flee mode should default to sprint")
+
+	var flee_res := flee_nav.process_navigation(my_pos, Vector2.ZERO, 0.016, null)
+	# Flee direction should move away from threat (to the right, +X)
+	assert(flee_res["velocity"].x > 0.0, "Flee mode should move in repulsive direction away from threat")
+	print("[PASS] Test 9: Dynamic steering FLEE mode verified")
+
+	# Test 10: Whisker Radar Debug Output on Playmate
+	playmate.debug_draw_whiskers = true
+	assert(playmate.debug_draw_whiskers == true, "debug_draw_whiskers property must be toggleable")
+	var debug_whiskers := playmate.navigator.obstacle_avoider.get_debug_whiskers()
+	assert(debug_whiskers is Array, "Debug whiskers must return an Array of ray info")
+	print("[PASS] Test 10: Whisker radar debug drawing data output verified")
+
 	# Cleanup
+	leader.queue_free()
 	playmate.queue_free()
 	world.queue_free()
 

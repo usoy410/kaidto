@@ -563,7 +563,6 @@ func _on_base_selected(spot: Area2D) -> void:
 		if pm != null and pm.has_method("move_to"):
 			var offset := Vector2(randf_range(-25.0, 25.0), randf_range(20.0, 35.0))
 			pm.move_to(active_base.global_position + offset, false)
-	if phase == MatchPhase.IDLE: _trigger_game_start_from_base()
 
 
 func _connect_playmates() -> void:
@@ -602,38 +601,43 @@ func _scatter_npc_hiders() -> void:
 	hiding_planner.plan_hiding_spots(hiders, active_base.global_position, get_tree() if is_inside_tree() else null)
 
 
+## Initiates the Taguan match and Maiba Taya ritual from the active base tree.
+##
+## Validates nocturnal conditions and participant requirements. Taguan with Maiba Taya
+## mathematically requires at least 3 total participants (Player + at least 2 playmates)
+## to resolve palm up/down minority outcomes without permanent ties.
 func _trigger_game_start_from_base(trigger_actor: Node2D = null) -> void:
-	if active_base == null: return
+	if active_base == null:
+		return
 	if not is_night_time():
 		_notify_hud("Sa gabi pa ang Taguan!", "Hintaying sumapit ang 6:00 PM bago magsimula.")
 		return
 	_connect_playmates()
 
-	var available_playmates: Array[Node2D] = []
-	if is_inside_tree():
-		for node in get_tree().get_nodes_in_group("playmates"):
-			if node is Node2D and not available_playmates.has(node): available_playmates.append(node)
-	if get_parent() != null:
-		for sibling in get_parent().get_children():
-			if (sibling is PlaymateScript or sibling.has_node("PlaymateInteractor")) and not available_playmates.has(sibling):
-				available_playmates.append(sibling)
-			elif sibling.name == "Playmates":
-				for pm in sibling.get_children():
-					if not available_playmates.has(pm): available_playmates.append(pm)
-	for pm in invited_playmates:
-		if pm is Node2D and not available_playmates.has(pm): available_playmates.append(pm)
-
-	if available_playmates.is_empty(): return
-	for pm in available_playmates:
-		if not invited_playmates.has(pm): invited_playmates.append(pm)
-		if pm.has_method("set"): pm.set("is_invited", true)
-
 	var player_node: Node2D = _find_player()
-	if player_node == null and trigger_actor != null: player_node = trigger_actor
+	if player_node == null and trigger_actor != null:
+		player_node = trigger_actor
+
+	# Only actually invited playmates are gathered for the match
+	var valid_invited: Array[Node2D] = []
+	for pm in invited_playmates:
+		if pm != null and is_instance_valid(pm) and not valid_invited.has(pm):
+			valid_invited.append(pm)
+
+	if valid_invited.is_empty():
+		_notify_hud("Walang kalaro!", "Mag-aya muna ng mga kalaro bago magsimula ng Taguan!")
+		return
+
+	# Traditional barrio Taguan with Maiba Taya requires at least 3 participants (Player + at least 2 playmates)
+	# so minority-palm selection can resolve without permanent ties.
+	if valid_invited.size() < 2:
+		_notify_hud("Kulang pa sa kalaro!", "Kailangan ng kahit 2 kalaro para makapag-Taguan! (Kalaro: %d/2)" % [valid_invited.size()])
+		return
 
 	var participants: Array[Node2D] = []
-	participants.append_array(available_playmates)
-	if player_node != null and not participants.has(player_node): participants.append(player_node)
+	participants.append_array(valid_invited)
+	if player_node != null and not participants.has(player_node):
+		participants.append(player_node)
 
 	start_maiba_taya_selection(active_base, participants)
 

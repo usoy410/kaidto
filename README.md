@@ -37,8 +37,10 @@ res://
 │   │   │   └── character_1_sprite_frames.tres # Shared 8-direction walk/idle SpriteFrames
 │   │   ├── npc/                          # Modulated barrio playmates & NPCs
 │   │   │   ├── components/               # Specialized NPC sub-components (<150 lines each)
-│   │   │   │   ├── playmate_steering_navigator.gd  # Autonomous navigation, velocity smoothing & arrival checks
-│   │   │   │   ├── playmate_obstacle_avoider.gd    # Whisker sensory radar, slide normals & anti-stuck watchdog
+│   │   │   │   ├── playmate_steering_navigator.gd  # Dynamic state steering (Wander, Follow, Flee) & kinematics
+│   │   │   │   ├── playmate_obstacle_avoider.gd    # Whisker radar coordinator & anti-stuck watchdog
+│   │   │   │   ├── whisker_radar.gd                # 11-beam multi-whisker array & lateral radar beams
+│   │   │   │   ├── context_steerer.gd              # Context steering Interest & Danger map resolution
 │   │   │   │   ├── playmate_archetype_director.gd  # Personality archetypes, CanvasItem tinting & nametags
 │   │   │   │   ├── playmate_interactor.gd          # Proximity [E] prompts, Tagalog invitations & dialogue
 │   │   │   │   ├── playmate_wander_controller.gd   # Curiosity wander, barrio exploration & companion travel
@@ -411,18 +413,27 @@ An authentic cultural recreation of the traditional barrio game *Taguan*:
   - **Nocturnal Schedule (18:00 - 06:00)**: Tagu-taguan is traditionally played under the bright moonlight. Base spots and playmate invitations are strictly nocturnal:
     - **Daytime (06:00 - 18:00)**: Tree prompts indicate `(Sa gabi pa ang Taguan)` and reject interaction; playmates respond with daytime banter reminding the player (*"Sa gabi tayo mag-Taguan, 'pag maliwanag ang buwan!"*).
     - **Nighttime (18:00 - 06:00)**: Prompts update to `[E] Gawing Base` and `[E] Yayain si <Name>`. When night falls, the coordinator broadcasts a HUD notification: *"Maliwanag ang Buwan!"*.
-  - **Full Barrio Tree Coverage**: Walk up to any large tree in the barrio (Mango, East Acacia, West Acacia, Plaza trees) from any 360° approach (80px radius interaction zone) and press <kbd>E</kbd> or the HUD Interact button to designate it as the match's Mother Tree (*Puno / Base*).
+  - **Full Barrio Tree Coverage & Calibrated Radius**: Walk up to any large tree in the barrio (Mango, East Acacia, West Acacia, Plaza trees) from any approach (calibrated 56px radius matching the chalk ring) and press <kbd>E</kbd> or the HUD Interact button to designate it as the match's Mother Tree (*Puno / Base*).
   - Procedural ground chalk ring (`_draw()`) indicates the active base with mutual exclusion across all trees in the barrio.
-  - Contextual prompt switching: `(Sa gabi pa ang Taguan)` -> `[E] Gawing Base` -> `★ Base ng Taguan` -> `[E] Magsimula ng Taguan` / `[E] Save!`.
+  - **Base Selection vs Match Start Separation**: Designating a tree as the base tree solely marks `active_base` and summons invited companions to assemble; it never automatically starts the match.
+  - **Group Recruitment Requirement (Min 3 Participants)**: Traditional barrio Taguan with Maiba Taya requires at least 3 participants (Player + at least 2 invited playmates) to resolve palm-flip minority outcomes. Interacting with the base before recruiting enough friends alerts the player (*"Kulang pa sa kalaro! Kailangan ng kahit 2 kalaro para makapag-Taguan!"*) and preserves match setup until the group is assembled.
+  - Contextual prompt switching: `(Sa gabi pa ang Taguan)` -> `[E] Gawing Base` -> `★ Base ng Taguan` -> `[E] Save!`.
 - **Seeker AI Line-of-Sight Vision Cone (`scenes/characters/npc/components/seeker_vision_cone.tscn`)**:
   - 85-degree field-of-view, 220px view distance with 2D physics raycasts respecting terrain and buildings.
   - Full concealment bypass: hiders inside `HidingBush` entities are 100% invisible to the Seeker.
+  - **Real-Time Line-of-Sight & Stealth Diagnostics (`show_debug_los`)**: Visualizes live ray indicators matching the *NPC Sensing & Steering Guide*: green solid lines for unoccluded visible targets, red contact lines with 'X' markers for obstacles/walls blocking line of sight, and red perimeter rings for concealed hiding spots (`HidingBush`).
   - Synchronized with `Playmate.taguan_state == TAYA` and directional facing.
 - **Top-Down Character Pass-Through Physics (Layer 2 vs Layer 1)**:
   - Standard top-down character collision model: Player and Playmates reside on Physics Layer 2 (`collision_layer = 2`) and mask only Layer 1 (`collision_mask = 1`, StaticBody2D terrain, walls, trees, rocks).
   - Characters pass smoothly through each other, preventing player trapping, doorway wedging, or getting stuck after bumping into each other.
-- **Surround Awareness, Whisker Obstacle Avoidance & Anti-Stuck Watchdog (`playmate_obstacle_avoider.gd`)**:
-  - **Sensory Whiskers (Context Steering Lite)**: Inspired by commercial top-down RPGs like *Chef RPG* and *Stardew Valley*, playmates sense their immediate surroundings using 5 sensory raycast whiskers (forward, forward-left 35°, forward-right 35°, wide-left 70°, wide-right 70°). When approaching trees, rocks, or houses, steering deflects smoothly toward the clearest side *before* physical collision occurs.
+- **Multi-Whisker Radar Array & Context Steering Engine (`whisker_radar.gd`, `context_steerer.gd`, `playmate_obstacle_avoider.gd`)**:
+  - **Multi-Whisker Radar Array (`whisker_radar.gd`)**: Directly implementing the *NPC Sensing & Steering Prototype* radar array, projecting 11 forward-facing whiskers evenly distributed across a 110-degree forward arc (-55° to +55°), plus two wide lateral awareness whiskers (±80°) for corner clearance (13 total rays). Forward whiskers are elongated (36px) for high-speed lookahead, tapering to 26px flank whiskers and 20px lateral whiskers.
+  - **Context Steering Engine (`context_steerer.gd`)**: Computes **Interest Maps** aligned with the current navigation goal and **Danger Maps** penalized by obstacle proximity. Features neighbor danger bleeding (0.35) to prevent corner clipping and single-side clustering to prevent deadlock when facing obstacles head-on. Temporal blending (`smoothing_speed = 12.0`) eliminates frame-to-frame twitching and ensures organic, curved navigation.
+  - **Dynamic State Steering (`playmate_steering_navigator.gd`)**:
+    - **Curiosity Wander (`WANDER`)**: Roams and explores the barrio, smoothly contouring around props and trees. Autonomous exploration checks for environmental props and nearby audio markers (`FootstepCue` rustles, twig cracks) to investigate interesting sounds.
+    - **Follow Target (`FOLLOW`)**: Tracks leader or companion with an arrival standoff buffer distance (`55.0px`), smoothly decelerating when in proximity and facing the target.
+    - **Threat Evasion (`FLEE`)**: Generates repulsive vectors directly away from threats (e.g., Seeker or danger). Used during Taguan sprints if the Seeker attempts to cut off the hider's path to the base, evading the threat before circling back to base.
+  - **In-Engine Whisker & LOS Debug Visualizer & Runtime `F3` Toggle (`playmate.gd`)**: Pressing `F3` or toggling `@export var debug_draw_whiskers: bool` renders the radar beams in real time directly on the NPC canvas: blue lines (`#40a6ff`) with endpoint dots for clear open rays, and red/orange lines (`#ff594d`) with contact point dots when intersecting world geometry, matching the prototype design guide 1:1. Also toggles `show_debug_los` on active vision cones.
   - **Contact Slide Normal Redirection**: When physical contact occurs with world obstacles, `Playmate` captures the collision normal from `get_slide_collision()` and projects the movement vector along the surface tangent (`desired_dir.slide(normal)`), allowing characters to glide naturally around corners and along fences.
   - **Anti-Stuck Watchdog**: Monitors displacement over a continuous sample interval. If an NPC attempts to move toward a target but progresses less than 3.5px over `0.65s`, it triggers an anti-stuck sidestep nudge. If trapped past `1.3s`, it emits `stuck_abandoned` to cancel the unreachable destination and trigger an idle recovery pause instead of running indefinitely into walls.
   - **Clear Wander Target Validation**: Before setting an autonomous wander destination, `PlaymateObstacleAvoider.find_clear_wander_target()` samples prospective points against world colliders using `PhysicsPointQueryParameters2D`, ensuring kids never pick destinations inside trees, rocks, or buildings.

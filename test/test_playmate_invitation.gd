@@ -132,8 +132,10 @@ func _init() -> void:
 	coordinator._on_base_selected(base_tree)
 	assert(coordinator.active_base == base_tree, "Active base should be set on coordinator")
 
-	# Invite Carlo via coordinator
+	# Invite Jun-jun and Carlo via coordinator
+	coordinator._on_playmate_invited(junjun)
 	coordinator._on_playmate_invited(carlo)
+	assert(coordinator.invited_playmates.has(junjun), "Jun-jun should be tracked in invited_playmates")
 	assert(coordinator.invited_playmates.has(carlo), "Carlo should be tracked in invited_playmates")
 
 	# 8. Base Tree Match Trigger

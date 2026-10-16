@@ -41,13 +41,13 @@ static func find_curiosity_prop(playmate: Node2D, radius: float = 380.0) -> Node
 	var min_dist_sq := radius * radius
 	var candidates: Array[Node] = []
 	if playmate.is_inside_tree() and playmate.get_tree() != null:
-		for g in ["bushes", "props", "rocks", "trees", "houses"]: candidates.append_array(playmate.get_tree().get_nodes_in_group(g))
+		for g in ["footstep_cues", "bushes", "props", "rocks", "trees", "houses"]: candidates.append_array(playmate.get_tree().get_nodes_in_group(g))
 	var curr: Node = playmate.get_parent()
 	while curr != null:
 		var props_node := curr.get_node_or_null("Props")
 		if props_node != null: candidates.append_array(props_node.get_children())
 		for ch in curr.get_children():
-			if ch.is_in_group("bushes") or ch.is_in_group("props") or ch.is_in_group("rocks") or ch.is_in_group("trees") or ch.is_in_group("houses") or ch.name.begins_with("Bush") or ch.name.begins_with("Rock") or ch.name.begins_with("Tree") or ch.name.begins_with("HidingBush") or ch.name.begins_with("House"):
+			if ch.is_in_group("footstep_cues") or ch.is_in_group("bushes") or ch.is_in_group("props") or ch.is_in_group("rocks") or ch.is_in_group("trees") or ch.is_in_group("houses") or ch.name.begins_with("Bush") or ch.name.begins_with("Rock") or ch.name.begins_with("Tree") or ch.name.begins_with("HidingBush") or ch.name.begins_with("House"):
 				if not candidates.has(ch): candidates.append(ch)
 		curr = curr.get_parent()
 	var valid: Array[Node2D] = []
@@ -69,14 +69,14 @@ static func get_ambient_wander_spot(playmate: Node2D, player_pos: Vector2, peers
 static func trigger_curiosity_wander(playmate: CharacterBody2D, player_pos: Vector2, peers: Array[Node2D]) -> bool:
 	var prop := find_curiosity_prop(playmate)
 	if prop != null and randf() < 0.65:
+		if prop.is_in_group("footstep_cues"):
+			playmate.move_to(prop.global_position if prop.global_position != Vector2.ZERO else prop.position, false); return true
 		if prop.has_method("get_front_door_position"):
-			playmate.move_to(prop.get_front_door_position(), false)
-			return true
+			playmate.move_to(prop.get_front_door_position(), false); return true
 		var my_pos: Vector2 = playmate.global_position if playmate.global_position != Vector2.ZERO else playmate.position
 		var prop_pos: Vector2 = prop.global_position if prop.global_position != Vector2.ZERO else prop.position
 		var offset_dir := (my_pos - prop_pos).normalized() if my_pos.distance_squared_to(prop_pos) > 1.0 else Vector2.DOWN
-		playmate.move_to(prop_pos + offset_dir * 30.0, false)
-		return true
+		playmate.move_to(prop_pos + offset_dir * 30.0, false); return true
 	playmate.move_to(get_ambient_wander_spot(playmate, player_pos, peers), false)
 	return false
 
