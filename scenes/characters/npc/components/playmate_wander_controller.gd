@@ -99,7 +99,7 @@ func _process_invited_behavior(delta: float) -> void:
 		if _is_inspecting_prop and dist > 130.0 and _banter_timer <= 0.0:
 			_shout_dialogue(PlaymateKidBehavior.get_catchup_banter(playmate.get("playmate_name"))); _banter_timer = randf_range(16.0, 26.0)
 		_is_inspecting_prop = false
-		playmate.move_to(_get_pos(player) + PlaymateKidBehavior.get_archetype_offset(playmate, to_p) + PlaymateKidBehavior.get_peer_separation(playmate, _get_peer_playmates()), dist > 140.0)
+		playmate.move_to(_get_pos(player) + PlaymateKidBehavior.get_archetype_offset(playmate, to_p) + PlaymateKidBehavior.get_barkada_flocking(playmate, player, _get_peer_playmates()), dist > 140.0)
 	elif not playmate.has_target:
 		is_paused_near_player = false; _process_lingering_curiosity(delta, _get_pos(player))
 

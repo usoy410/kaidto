@@ -11,8 +11,7 @@ extends RefCounted
 static func get_archetype_offset(playmate: Node2D, to_player: Vector2) -> Vector2:
 	var base_dir := -to_player.normalized() if to_player.length_squared() > 1.0 else Vector2.DOWN
 	var arch: int = playmate.get("archetype") if playmate != null else 1
-	var angle_offset := 0.0
-	var distance := 60.0
+	var angle_offset := 0.0; var distance := 60.0
 	match arch:
 		1: angle_offset = 0.65; distance = 55.0 # Jun-jun: Eager scout, flanks slightly right-front
 		2: angle_offset = 2.40; distance = 75.0 # Carlo: Relaxed trail, lags behind-left
@@ -30,9 +29,15 @@ static func get_peer_separation(playmate: Node2D, peers: Array[Node2D], min_dist
 		var peer_pos: Vector2 = peer.global_position if (peer.global_position != Vector2.ZERO or peer.position == Vector2.ZERO) else peer.position
 		var diff := my_pos - peer_pos
 		var d := diff.length()
-		if d > 0.01 and d < min_dist:
-			separation += diff.normalized() * (min_dist - d)
+		if d > 0.01 and d < min_dist: separation += diff.normalized() * (min_dist - d)
 	return separation.limit_length(min_dist)
+
+## Computes Barkada flocking force (Separation + Heading Alignment) for companion group travel.
+static func get_barkada_flocking(playmate: Node2D, leader: Node2D, peers: Array[Node2D]) -> Vector2:
+	var force := get_peer_separation(playmate, peers, 38.0)
+	if leader != null and "velocity" in leader and leader.velocity is Vector2 and (leader.velocity as Vector2).length_squared() > 100.0:
+		force += (leader.velocity as Vector2).normalized() * 10.0
+	return force
 
 ## Finds a curious environmental prop (bush, rock, tree, house) within radius.
 static func find_curiosity_prop(playmate: Node2D, radius: float = 380.0) -> Node2D:
@@ -76,9 +81,7 @@ static func trigger_curiosity_wander(playmate: CharacterBody2D, player_pos: Vect
 		var my_pos: Vector2 = playmate.global_position if playmate.global_position != Vector2.ZERO else playmate.position
 		var prop_pos: Vector2 = prop.global_position if prop.global_position != Vector2.ZERO else prop.position
 		var offset_dir := (my_pos - prop_pos).normalized() if my_pos.distance_squared_to(prop_pos) > 1.0 else Vector2.DOWN
-		playmate.move_to(prop_pos + offset_dir * 30.0, false); return true
-	playmate.move_to(get_ambient_wander_spot(playmate, player_pos, peers), false)
-	return false
+	playmate.move_to(get_ambient_wander_spot(playmate, player_pos, peers), false); return false
 
 ## Selects a new facing direction for natural idle glancing around.
 static func get_random_facing(curr: Direction8.FacingDirection) -> Direction8.FacingDirection:
@@ -91,23 +94,21 @@ static func get_ambient_banter(pname: String) -> String:
 		"Jun-jun": return ["Bilisan mo naman!", "Tagal naman, tara na!", "May nahuli akong tutubi kanina!", "San tayo pupunta?"][randi() % 4]
 		"Carlo": return ["Ang init naman...", "Gutom na yata ako ah.", "May kalaro kaya sa kabila?", "Pahinga muna tayo."][randi() % 4]
 		"Maya": return ["Ang ganda ng mga halaman!", "Huwag kayong maingay!", "Dito muna tayo saglit!", "May narinig ako kanina!"][randi() % 4]
-		_: return "Ano nang gagawin natin?"
+	return "Ano nang gagawin natin?"
 
 ## Quick shout when catching up after falling behind.
 static func get_catchup_banter(pname: String) -> String:
-	match pname:
-		"Jun-jun": return "Hoy hintayin mo 'ko!"
-		"Carlo": return "Sandali lang, ang bilis mo naman!"
-		"Maya": return "Teka, huwag n'yo 'kong iwan!"
-		_: return "Hintay!"
+	if pname == "Jun-jun": return "Hoy hintayin mo 'ko!"
+	elif pname == "Carlo": return "Sandali lang, ang bilis mo naman!"
+	elif pname == "Maya": return "Teka, huwag n'yo 'kong iwan!"
+	return "Hintay!"
 
 ## Dialogue when inspecting a curious environment prop.
 static func get_inspection_banter(pname: String) -> String:
-	match pname:
-		"Jun-jun": return ["Uy, ano kayang meron dito?", "Baka may gagamba!", "Silipin ko lang 'to!"][randi() % 3]
-		"Carlo": return ["Titingnan ko 'tong bato...", "May butiki yata rito.", "Sandali lang, may tinitingnan ako."][randi() % 3]
-		"Maya": return ["Ang ganda ng halaman na 'to!", "Pwedeng taguan 'to mamaya!", "Uy, may paruparo!"][randi() % 3]
-		_: return "Ano kaya 'to?"
+	if pname == "Jun-jun": return ["Uy, ano kayang meron dito?", "Baka may gagamba!", "Silipin ko lang 'to!"][randi() % 3]
+	elif pname == "Carlo": return ["Titingnan ko 'tong bato...", "May butiki yata rito.", "Sandali lang, may tinitingnan ako."][randi() % 3]
+	elif pname == "Maya": return ["Ang ganda ng halaman na 'to!", "Pwedeng taguan 'to mamaya!", "Uy, may paruparo!"][randi() % 3]
+	return "Ano kaya 'to?"
 
 ## Discovers all peer playmates in the scene tree or ancestor containers.
 static func find_peer_playmates(playmate: Node2D) -> Array[Node2D]:
@@ -134,9 +135,8 @@ static func find_active_base(context: Node) -> Node2D:
 static func find_assigned_house(context: Node, pname: String) -> Node2D:
 	if context == null: return null
 	var houses: Array[Node] = []
-	if context.is_inside_tree() and context.get_tree() != null:
-		houses = context.get_tree().get_nodes_in_group("houses")
-	if houses.is_empty():
+	if context.is_inside_tree() and context.get_tree() != null: houses = context.get_tree().get_nodes_in_group("houses")
+	if houses.is_empty() and context.get_parent() != null:
 		var curr := context.get_parent()
 		while curr != null:
 			for ch in curr.get_children():
@@ -145,5 +145,4 @@ static func find_assigned_house(context: Node, pname: String) -> Node2D:
 	if houses.is_empty(): return null
 	for h in houses:
 		if h is Node2D and h.get("house_owner") == pname: return h as Node2D
-	var idx: int = abs(pname.hash()) % houses.size()
-	return houses[idx] as Node2D
+	return houses[abs(pname.hash()) % houses.size()] as Node2D

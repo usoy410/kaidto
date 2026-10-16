@@ -181,3 +181,11 @@ func find_intelligent_patrol_point(base_pos: Vector2, bushes: Array) -> Vector2:
 		return valid_bushes[randi() % valid_bushes.size()].global_position + Vector2(randf_range(-20.0, 20.0), randf_range(-20.0, 20.0))
 	var angle := randf() * TAU
 	return base_pos + Vector2(cos(angle), sin(angle)) * randf_range(70.0, 200.0)
+
+## Computes predictive interception lead vector cutting off a runner racing toward base.
+func calculate_lead_interception_point(taya_pos: Vector2, runner_pos: Vector2, runner_vel: Vector2, base_pos: Vector2) -> Vector2:
+	if base_pos == Vector2.ZERO: return runner_pos
+	if runner_vel.length_squared() > 1000.0:
+		var lead_t := clampf(runner_pos.distance_to(base_pos) / 320.0, 0.2, 0.65)
+		return base_pos.lerp(runner_pos + runner_vel.normalized() * 32.0, lead_t)
+	return base_pos

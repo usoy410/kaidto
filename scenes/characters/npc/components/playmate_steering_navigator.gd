@@ -134,7 +134,8 @@ func process_navigation(
 		return {"velocity": decel, "reached": should_stop}
 
 	obstacle_avoider.update_stuck_watchdog(current_pos, has_target, delta)
-	var move_dir := obstacle_avoider.compute_steering_direction(current_pos, raw_dir, space_state, exclude_rids, delta)
+	var cur_speed := current_velocity.length()
+	var move_dir := obstacle_avoider.compute_steering_direction(current_pos, raw_dir, space_state, exclude_rids, delta, cur_speed)
 	facing_direction = Direction8.from_vector(move_dir)
 
 	var speed := sprint_speed if is_sprinting else walk_speed

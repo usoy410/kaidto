@@ -305,7 +305,10 @@ func _on_taya_spotted_target(target: Node2D) -> void:
 				hud.update_chant("BONG %s! Takbuhan sa Base!" % [tname])
 
 		if taya is PlaymateScript:
-			taya.move_to(active_base.global_position, true)
+			var runner_vel: Vector2 = target.velocity if ("velocity" in target and target.velocity is Vector2) else Vector2.ZERO
+			var base_pos: Vector2 = active_base.global_position if active_base != null else Vector2.ZERO
+			var intercept := seeker_ai.calculate_lead_interception_point(taya.global_position, target.global_position, runner_vel, base_pos)
+			taya.move_to(intercept, true)
 		if target is PlaymateScript:
 			target.move_to(active_base.global_position, true)
 		elif target == _find_player():

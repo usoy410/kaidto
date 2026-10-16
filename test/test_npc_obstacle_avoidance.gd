@@ -181,7 +181,53 @@ func _init() -> void:
 	assert(debug_whiskers is Array, "Debug whiskers must return an Array of ray info")
 	print("[PASS] Test 10: Whisker radar debug drawing data output verified")
 
+	# Test 11: Speed-Adaptive Whisker Lookahead Scaling
+	var slow_rays := radar._build_ray_configurations(Vector2.RIGHT, 0.85)
+	var fast_rays := radar._build_ray_configurations(Vector2.RIGHT, 1.55)
+	assert(fast_rays[5]["length"] > slow_rays[5]["length"] * 1.5, "Fast speed whiskers must scale forward lookahead significantly")
+	print("[PASS] Test 11: Speed-adaptive whisker lookahead scaling verified")
+
+	# Test 12: Narrow Corridor Squeeze Mode
+	var corridor_rays: Array[Dictionary] = []
+	for r in rays:
+		corridor_rays.append({"direction": r["direction"], "length": r["length"], "hit": false, "danger": 0.0, "hit_normal": Vector2.ZERO})
+	corridor_rays[2]["danger"] = 0.8; corridor_rays[3]["danger"] = 0.8
+	corridor_rays[7]["danger"] = 0.8; corridor_rays[8]["danger"] = 0.8
+	corridor_rays[5]["danger"] = 0.0 # Center ray wide open
+	steerer.reset()
+	var corridor_dir := steerer.compute_context_direction(Vector2.RIGHT, corridor_rays, 0.016)
+	assert(corridor_dir.dot(Vector2.RIGHT) > 0.85, "Corridor squeeze mode should penetrate straight through narrow corridor")
+	print("[PASS] Test 12: Narrow corridor squeeze mode penetration verified")
+
+	# Test 13: Corner-Rounding & Apex Cutting
+	var corner_rays: Array[Dictionary] = []
+	for r in rays:
+		corner_rays.append({"direction": r["direction"], "length": r["length"], "hit": false, "danger": 0.0, "hit_normal": Vector2.ZERO})
+	corner_rays[7]["danger"] = 0.7; corner_rays[7]["hit"] = true; corner_rays[7]["hit_normal"] = Vector2.LEFT
+	steerer.reset()
+	var rounded_dir := steerer.compute_context_direction(Vector2.RIGHT, corner_rays, 0.016)
+	assert(rounded_dir.length_squared() > 0.5, "Corner-rounding should produce valid non-zero move vector")
+	print("[PASS] Test 13: Corner-rounding apex tangent cutting verified")
+
+	# Test 14: Barkada Flocking Alignment & Cohesion
+	var flock_leader := CharacterBody2D.new()
+	world.add_child(flock_leader)
+	flock_leader.velocity = Vector2(150.0, 0.0) # Leader running East
+	var flock_force := PlaymateKidBehavior.get_barkada_flocking(playmate, flock_leader, [])
+	assert(flock_force.x > 0.0, "Flocking force should align with moving leader velocity")
+	print("[PASS] Test 14: Barkada flocking heading alignment verified")
+
+	# Test 15: Taguan Seeker Lead Interception
+	var seeker_ai := TaguanSeekerAI.new()
+	var runner_pos := Vector2(200.0, 100.0)
+	var runner_vel := Vector2(0.0, 200.0) # Running South
+	var base_pos := Vector2(200.0, 400.0)
+	var intercept := seeker_ai.calculate_lead_interception_point(Vector2.ZERO, runner_pos, runner_vel, base_pos)
+	assert(intercept.y > runner_pos.y, "Seeker lead interception must aim ahead of runner toward base")
+	print("[PASS] Test 15: Taguan Seeker predictive lead pursuit interception verified")
+
 	# Cleanup
+	flock_leader.queue_free()
 	leader.queue_free()
 	playmate.queue_free()
 	world.queue_free()

@@ -97,7 +97,8 @@ func compute_steering_direction(
 	desired_dir: Vector2,
 	space_state: PhysicsDirectSpaceState2D,
 	exclude_rids: Array[RID] = [],
-	delta: float = 0.016
+	delta: float = 0.016,
+	current_speed: float = 0.0
 ) -> Vector2:
 	if desired_dir.is_zero_approx():
 		return Vector2.ZERO
@@ -116,8 +117,8 @@ func compute_steering_direction(
 				return slide.normalized()
 		return base_dir
 
-	# 1. Cast multi-whisker radar array (forward arc + lateral whiskers)
-	var radar_results := radar.cast_whiskers(current_pos, base_dir, space_state, exclude_rids)
+	# 1. Cast multi-whisker radar array (forward arc + lateral whiskers) with speed-scaled lookahead
+	var radar_results := radar.cast_whiskers(current_pos, base_dir, space_state, exclude_rids, current_speed)
 
 	# 2. Evaluate context steering (Interest vs Danger maps with temporal smoothing)
 	return steerer.compute_context_direction(base_dir, radar_results, delta, _last_collision_normal)
