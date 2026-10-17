@@ -84,6 +84,17 @@ var footstep_spawner: FootstepSpawner = FootstepSpawner.new()
 	get: return navigator.arrival_tolerance
 	set(value): navigator.arrival_tolerance = value
 
+## Custom set of locations for straight, purposive walking (if empty, uses barrio tour).
+@export var patrol_locations: Array[Vector2]:
+	get:
+		if wander_controller != null and "patrol_locations" in wander_controller:
+			return wander_controller.patrol_locations
+		return _patrol_locations
+	set(value):
+		_patrol_locations = value
+		if wander_controller != null and "patrol_locations" in wander_controller:
+			wander_controller.patrol_locations = value
+
 @export var show_nametag: bool:
 	get: return archetype_director.show_nametag
 	set(value):
@@ -143,6 +154,7 @@ var is_invited: bool:
 			interactor.is_invited = value
 
 var _is_invited: bool = false
+var _patrol_locations: Array[Vector2] = []
 
 
 func _init() -> void:
@@ -158,6 +170,8 @@ func _ready() -> void:
 	add_to_group("hiders")
 	add_to_group("playmates")
 	_ensure_node_references()
+	if not _patrol_locations.is_empty() and wander_controller != null:
+		wander_controller.patrol_locations = _patrol_locations
 	_apply_archetype_preset()
 	_update_visuals()
 	_update_vision_cone_state()

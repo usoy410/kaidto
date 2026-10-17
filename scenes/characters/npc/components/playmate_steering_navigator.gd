@@ -103,7 +103,8 @@ func process_navigation(
 	var cur_speed := current_velocity.length()
 	var move_dir := obstacle_avoider.compute_steering_direction(current_pos, raw_dir, space_state, exclude_rids, delta, cur_speed)
 	# Anticipatory facing: look ahead into the steering turn direction
-	facing_direction = Direction8.from_vector(move_dir)
+	if not move_dir.is_zero_approx() and (cur_speed > 8.0 or raw_dir.length_squared() > 0.05):
+		facing_direction = Direction8.from_vector(move_dir)
 
 	var target_speed := sprint_speed if is_sprinting else walk_speed
 	# Smooth standoff deceleration curve when nearing follow distance

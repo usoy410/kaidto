@@ -41,9 +41,10 @@ res://
 │   │   │   │   ├── playmate_obstacle_avoider.gd    # Whisker radar coordinator & anti-stuck watchdog
 │   │   │   │   ├── whisker_radar.gd                # 11-beam multi-whisker array & lateral radar beams
 │   │   │   │   ├── context_steerer.gd              # Context steering Interest & Danger map resolution
+│   │   │   │   ├── playmate_itinerary_planner.gd   # Purposive waypoint itineraries & non-reversing tour circuits
 │   │   │   │   ├── playmate_archetype_director.gd  # Personality archetypes, CanvasItem tinting & nametags
 │   │   │   │   ├── playmate_interactor.gd          # Proximity [E] prompts, Tagalog invitations & dialogue
-│   │   │   │   ├── playmate_wander_controller.gd   # Curiosity wander, barrio exploration & companion travel
+│   │   │   │   ├── playmate_wander_controller.gd   # Purposive itinerary travel, arrival dwell pauses & companion follow
 │   │   │   │   ├── playmate_kid_behavior.gd        # Peer separation, authentic idle fidgeting & dialogue
 │   │   │   │   ├── seeker_vision_cone.gd           # 85° FOV, LoS raycasting & bush stealth detection
 │   │   │   │   └── seeker_vision_cone.tscn
@@ -403,7 +404,10 @@ An authentic cultural recreation of the traditional barrio game *Taguan*:
   - **Curiosity Wandering & Prop Exploration**: When near the player or idling, kids have their own minds and wander autonomously. They detect nearby barrio props (bushes, rocks, trees) within 120px and stroll over to inspect them (*"Uy, silipin ko 'to!"*, *"May butiki yata rito"*, *"Pwedeng taguan 'to!"*).
   - **Idle Look-Around Fidgets**: When pausing, playmates periodically glance around in random 8-way directions instead of unnaturally staring fixedly at the player.
   - **Authentic 90s Filipino Childhood Banter**: Invited friends spontaneously share charming barrio dialogue (*"Bilisan mo naman!"*, *"May nahuli akong tutubi kanina!"*, *"Ang init naman..."*, *"Ang ganda ng mga halaman!"*), plus catch-up shouts (*"Hoy hintayin mo 'ko!"*) when sprinting after a moving player.
-  - **Living Barrio Village Ambient Stroll**: Uninvited playmates explore a wider, lifelike range across the barrio (140px radius), walking around houses, inspecting barrio props, and glancing around naturally with idle fidgets instead of pacing in static circles or acting like typical robotic NPCs.
+  - **Straight & Purposive Barrio Walking (`playmate_itinerary_planner.gd`)**: Replaces erratic, small-circle random wandering with straight, purposive travel along an ordered itinerary of distinct village landmarks (houses, landmark trees, base spots). Playmates traverse hundreds of pixels across the village rather than getting trapped in a tiny 140px circle near their front door.
+  - **Non-Reversal & No Sudden Turn-Around**: Ensures NPCs advance monotonically forward along the itinerary loop without doubling back or snapping 180° turns mid-walk. Recent destination history (`record_visit`) prevents immediate return to previous spots.
+  - **Arrival Dwell & Natural Destination Lingering**: When arriving at a destination (e.g., friend's house, plaza tree, scenic rock), the playmate cleanly halts and enters a natural dwell pause (3.0-5.5s), glancing around and fidgeting authentically like a child before departing for the next location in the itinerary.
+  - **Inspector-Configurable Patrol Locations**: Developers can assign custom `@export var patrol_locations: Array[Vector2]` on `Playmate` or `PlaymateWanderController` directly in the Godot inspector. If empty, the NPC automatically generates a non-self-intersecting perimeter circuit across barrio landmarks.
   - **Barrio Village & Settlement Architecture (`barrio_map.tscn`)**: Reuses modular Bahay Kubo houses (`house.tscn` and `house_nipa.tscn`) placed across the map to establish an authentic Filipino settlement layout complete with homes, acacia trees, mango trees, and hiding bushes, all registered under `"houses"` and `"props"` groups for NPC curiosity and gameplay interactions.
   - **Natural NPC Pause on Approach / Bump**: When uninvited, playmates never run away or avoid the player; if the player approaches within 45px or bumps into them, the playmate naturally pauses walking, halts movement, and faces the player.
   - **Companion Travel When Invited**: Once invited, playmates travel with the player in search of more kids, following comfortably while pausing if close (<50px) so as not to hinder the player's walking path.

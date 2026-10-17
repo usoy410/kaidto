@@ -77,8 +77,11 @@ static func trigger_curiosity_wander(playmate: CharacterBody2D, player_pos: Vect
 	if prop != null and randf() < 0.65:
 		if prop.is_in_group("footstep_cues"):
 			playmate.move_to(prop.global_position if prop.global_position != Vector2.ZERO else prop.position, false); return true
-		if prop.has_method("get_front_door_position"):
-			playmate.move_to(prop.get_front_door_position(), false); return true
+		var prop_pos := prop.global_position if prop.global_position != Vector2.ZERO else prop.position
+		var my_pos := playmate.global_position if playmate.global_position != Vector2.ZERO else playmate.position
+		var diff := my_pos - prop_pos; var dir := diff.normalized() if diff.length_squared() > 1.0 else Vector2.DOWN
+		var target: Vector2 = (prop.get_front_door_position() + Vector2(0.0, 16.0)) if prop.has_method("get_front_door_position") else (prop_pos + dir * 48.0)
+		playmate.move_to(target, false); return true
 	playmate.move_to(get_ambient_wander_spot(playmate, player_pos, peers), false); return false
 
 ## Selects a new facing direction for natural idle glancing around.
@@ -142,6 +145,5 @@ static func find_assigned_house(context: Node, pname: String) -> Node2D:
 			for ch in curr.get_children():
 				if (ch.is_in_group("houses") or ch.name.begins_with("House")) and not houses.has(ch): houses.append(ch)
 			curr = curr.get_parent()
-	for h in houses:
-		if h is Node2D and h.get("house_owner") == pname: return h as Node2D
+	for h in houses: if h is Node2D and h.get("house_owner") == pname: return h as Node2D
 	return (houses[abs(pname.hash()) % houses.size()] as Node2D) if not houses.is_empty() else null
