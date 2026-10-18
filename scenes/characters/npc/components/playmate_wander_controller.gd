@@ -5,7 +5,13 @@ extends Node2D
 const PlaymateKidBehavior = preload("res://scenes/characters/npc/components/playmate_kid_behavior.gd")
 const PlaymateObstacleAvoider = preload("res://scenes/characters/npc/components/playmate_obstacle_avoider.gd")
 @onready var playmate: CharacterBody2D = get_parent() as CharacterBody2D
-var home_position: Vector2 = Vector2.ZERO; var assigned_house: Node2D = null; var is_visiting_home: bool = false
+var home_position: Vector2 = Vector2.ZERO; var is_visiting_home: bool = false; var _assigned_house: Node2D = null
+## Assigned home house entity for the playmate. Resolves lazily if not yet bound.
+var assigned_house: Node2D:
+	get:
+		if _assigned_house == null: _assign_home_house()
+		return _assigned_house
+	set(val): _assigned_house = val
 @export var wander_radius: float = 140.0; @export var near_player_pause_distance: float = 45.0
 @export var follow_trigger_distance: float = 80.0; @export var follow_stop_distance: float = 50.0
 @export var min_walk_duration: float = 12.0; @export var max_walk_duration: float = 55.0
@@ -16,31 +22,32 @@ var _peer_target: Node2D = null; var is_paused_near_player: bool = false
 
 func _ready() -> void:
 	_ensure_playmate(); _wander_timer = randf_range(1.0, 3.0)
-	if playmate != null and playmate.has_signal("stuck_abandoned") and not playmate.stuck_abandoned.is_connected(_on_playmate_stuck):
-		playmate.stuck_abandoned.connect(_on_playmate_stuck)
+	if playmate != null and playmate.has_signal("stuck_abandoned") and not playmate.stuck_abandoned.is_connected(_on_playmate_stuck): playmate.stuck_abandoned.connect(_on_playmate_stuck)
 	_assign_home_house()
 
+## Locates and binds designated resident home house and front door threshold coordinates.
 func _assign_home_house() -> void:
+	if playmate == null: playmate = get_parent() as CharacterBody2D
 	if playmate == null: return
-	assigned_house = PlaymateKidBehavior.find_assigned_house(self, playmate.get("playmate_name") if playmate.get("playmate_name") != null else "")
-	if assigned_house != null:
-		home_position = assigned_house.get_front_door_position() if assigned_house.has_method("get_front_door_position") else _get_pos(assigned_house)
+	var pname: String = str(playmate.get("playmate_name")) if playmate.get("playmate_name") != null else ""
+	_assigned_house = PlaymateKidBehavior.find_assigned_house(self, pname)
+	if _assigned_house != null:
+		home_position = _assigned_house.get_front_door_position() if _assigned_house.has_method("get_front_door_position") else _get_pos(_assigned_house)
 
-func _on_playmate_stuck() -> void:
-	if playmate == null: return
-	_wander_timer = 0.5; _pick_next_exploration_leg()
+func _on_playmate_stuck() -> void: if playmate != null: _wander_timer = 0.5; _pick_next_exploration_leg()
 
 func _physics_process(delta: float) -> void:
 	if _ensure_playmate() == null or playmate.get("taguan_state") != 0: return
+	if _assigned_house == null: _assign_home_house()
 	if _is_inviting_peer: _process_peer_invitation(); return
 	if playmate.get("is_invited"): _process_invited_behavior(delta)
 	else: _process_uninvited_behavior(delta)
 
 func _ensure_playmate() -> CharacterBody2D:
 	if playmate == null: playmate = get_parent() as CharacterBody2D
+	if playmate != null and _assigned_house == null: _assign_home_house()
 	if playmate != null and home_position == Vector2.ZERO:
-		_assign_home_house()
-		if home_position == Vector2.ZERO: home_position = _get_pos(playmate)
+		home_position = (_assigned_house.get_front_door_position() if _assigned_house.has_method("get_front_door_position") else _get_pos(_assigned_house)) if _assigned_house != null else _get_pos(playmate)
 	return playmate
 
 func _process_uninvited_behavior(delta: float) -> void:
@@ -55,12 +62,11 @@ func _process_uninvited_behavior(delta: float) -> void:
 			return
 		elif to_p.length() > near_player_pause_distance + 15.0: is_paused_near_player = false
 	if is_paused_near_player: return
-	_wander_timer -= delta
-	if _wander_timer <= 0.0 or not playmate.has_target: _pick_next_exploration_leg()
+	_wander_timer -= delta; if _wander_timer <= 0.0 or not playmate.has_target: _pick_next_exploration_leg()
 
 func _pick_next_exploration_leg() -> void:
-	_wander_timer = randf_range(min_walk_duration, max_walk_duration)
-	var roll := randf()
+	if _assigned_house == null: _assign_home_house()
+	_wander_timer = randf_range(min_walk_duration, max_walk_duration); var roll := randf()
 	if roll < 0.35 and assigned_house != null and is_instance_valid(assigned_house):
 		is_visiting_home = true
 		var door: Vector2 = assigned_house.get_front_door_position() if assigned_house.has_method("get_front_door_position") else _get_pos(assigned_house)
@@ -85,8 +91,7 @@ func _process_invited_behavior(delta: float) -> void:
 			playmate.move_to(_get_pos(base) + PlaymateKidBehavior.get_archetype_offset(playmate, Vector2.DOWN), false); return
 		elif not playmate.has_target:
 			_process_lingering_curiosity(delta, _get_pos(base)); return
-	var player := NodeUtils.find_player(self)
-	if player == null: return
+	var player := NodeUtils.find_player(self); if player == null: return
 	var to_p := _get_pos(player) - _get_pos(playmate); var dist := to_p.length()
 	_banter_timer -= delta
 	if dist <= follow_stop_distance or _check_player_bump(player):
@@ -104,11 +109,9 @@ func _process_invited_behavior(delta: float) -> void:
 		is_paused_near_player = false; _process_lingering_curiosity(delta, _get_pos(player))
 
 func _process_lingering_curiosity(delta: float, target_pos: Vector2) -> void:
-	_fidget_timer -= delta
-	if _fidget_timer <= 0.0:
+	_fidget_timer -= delta; if _fidget_timer <= 0.0:
 		_fidget_timer = randf_range(1.8, 3.8); playmate.facing_direction = PlaymateKidBehavior.get_random_facing(playmate.facing_direction)
-	_wander_timer -= delta
-	if _wander_timer <= 0.0:
+	_wander_timer -= delta; if _wander_timer <= 0.0:
 		_wander_timer = randf_range(3.0, 5.5); _is_inspecting_prop = PlaymateKidBehavior.trigger_curiosity_wander(playmate, target_pos, _get_peer_playmates())
 		if _banter_timer <= 0.0 and randf() < 0.35:
 			var pname: String = playmate.get("playmate_name") if playmate != null else "Kalaro"
@@ -118,14 +121,12 @@ func _process_lingering_curiosity(delta: float, target_pos: Vector2) -> void:
 func _check_player_bump(player: Node2D) -> bool:
 	if playmate == null or player == null: return false
 	if (_get_pos(player) - _get_pos(playmate)).length() <= 24.0: return true
-	for i in playmate.get_slide_collision_count():
-		if playmate.get_slide_collision(i).get_collider() == player: return true
+	for i in playmate.get_slide_collision_count(): if playmate.get_slide_collision(i).get_collider() == player: return true
 	return false
 
 func try_invite_peer() -> bool:
 	if _ensure_playmate() == null: return false
-	var uninvited := _find_uninvited_friends()
-	if uninvited.is_empty(): return false
+	var uninvited := _find_uninvited_friends(); if uninvited.is_empty(): return false
 	var my_pos := _get_pos(playmate)
 	uninvited.sort_custom(func(a: Node2D, b: Node2D) -> bool: return my_pos.distance_squared_to(_get_pos(a)) < my_pos.distance_squared_to(_get_pos(b)))
 	_peer_target = uninvited[0]; _is_inviting_peer = true
@@ -136,9 +137,9 @@ func try_invite_peer() -> bool:
 func _process_peer_invitation() -> void:
 	if _peer_target == null or _peer_target.get("is_invited"): _is_inviting_peer = false; return
 	if _get_pos(playmate).distance_to(_get_pos(_peer_target)) <= 55.0:
-		var inter: Area2D = _peer_target.get_node_or_null("PlaymateInteractor")
-		if inter != null and inter.has_method("interact"): inter.interact(playmate)
+		var inter: Area2D = _peer_target.get_node_or_null("PlaymateInteractor"); if inter != null and inter.has_method("interact"): inter.interact(playmate)
 		_is_inviting_peer = false; _wander_timer = 2.0
+
 func _shout_dialogue(text: String) -> void:
 	var inter: Area2D = playmate.get_node_or_null("PlaymateInteractor") if playmate != null else null
 	if inter != null and inter.has_method("show_dialogue"): inter.show_dialogue(text, 2.5)

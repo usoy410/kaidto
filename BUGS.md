@@ -7,7 +7,7 @@
 
 ### ISSUE-001: Barrio Village Playmate Home House Assignment in Headless Tests
 
-- **Status**: Open / In Progress
+- **Status**: Resolved
 - **Priority**: High
 - **Category**: NPC AI / Scene Tree Lifecycle
 - **Branch**: `feat/barrio-village-and-npc-roaming`

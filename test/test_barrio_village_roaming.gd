@@ -51,7 +51,21 @@ func _init() -> void:
 	assert(junjun.wander_controller.assigned_house.get("house_owner") == "Jun-jun", "Jun-jun's assigned house owner should match")
 	var junjun_door: Vector2 = junjun.wander_controller.assigned_house.get_front_door_position()
 	assert(junjun.global_position.distance_to(junjun_door) < 15.0, "Jun-jun should spawn at his house front door")
-	print("[PASS] Test 4: Resident home assignment and front door coordinates verified")
+
+	var carlo: Playmate = playmates_node.get_node_or_null("Carlo") as Playmate
+	assert(carlo != null, "Carlo playmate node missing in barrio map")
+	assert(carlo.wander_controller.assigned_house != null, "Carlo should have an assigned home house")
+	assert(carlo.wander_controller.assigned_house.get("house_owner") == "Carlo", "Carlo's assigned house owner should match")
+	var carlo_door: Vector2 = carlo.wander_controller.assigned_house.get_front_door_position()
+	assert(carlo.global_position.distance_to(carlo_door) < 15.0, "Carlo should spawn at his house front door")
+
+	var maya: Playmate = playmates_node.get_node_or_null("Maya") as Playmate
+	assert(maya != null, "Maya playmate node missing in barrio map")
+	assert(maya.wander_controller.assigned_house != null, "Maya should have an assigned home house")
+	assert(maya.wander_controller.assigned_house.get("house_owner") == "Maya", "Maya's assigned house owner should match")
+	var maya_door: Vector2 = maya.wander_controller.assigned_house.get_front_door_position()
+	assert(maya.global_position.distance_to(maya_door) < 15.0, "Maya should spawn at her house front door")
+	print("[PASS] Test 4: Resident home assignment and front door coordinates verified (Jun-jun, Carlo, Maya)")
 
 	# 6. Verify continuous exploration legs and house door visits
 	junjun.wander_controller.wander_radius = 140.0
