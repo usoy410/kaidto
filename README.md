@@ -60,9 +60,13 @@ res://
 │   │   ├── bushes/                       # Hiding bushes with Taguan stealth fade
 │   │   │   ├── hiding_bush.gd
 │   │   │   └── hiding_bush.tscn
+│   │   ├── common/                       # Shared object utility components
+│   │   │   ├── ground_occluder_2d.gd     # Procedural 360° light occluder generator
+│   │   │   └── prop_occlusion_area_2d.gd # Dynamic opacity fading for occluding props
 │   │   ├── house/                        # Bahay Kubo with foundation collision & roof Y-sort
 │   │   │   ├── house.gd
-│   │   │   └── house.tscn
+│   │   │   ├── house.tscn
+│   │   │   └── house_nipa.tscn
 │   │   ├── rocks/                        # Rock obstacles with ground base collision
 │   │   │   ├── rock.gd
 │   │   │   └── rock.tscn
@@ -70,6 +74,7 @@ res://
 │   │   │   ├── taguan_base_spot.gd       # Dynamic base tree selection & Save! interaction
 │   │   │   └── taguan_base_spot.tscn     # Area2D with procedural chalk ring & prompt badge
 │   │   └── trees/                        # Canopy trees with trunk collision & Y-sort
+│   │       ├── coconut_tree.tscn
 │   │       ├── tree_large.gd
 │   │       └── tree_large.tscn
 │   ├── minigames/                        # Authentic Filipino traditional street games
@@ -222,6 +227,12 @@ Project Kaidto utilizes Godot 4's 2D Y-Sorting engine to achieve natural depth p
 - **Taguan (Hide & Seek) Stealth Bushes (`hiding_bush.gd`)**:
   - Functions as an interactive concealment zone (`Area2D`).
   - Smoothly interpolates opacity to `0.65` on entry so the player can see their position while remaining concealed, and emits `player_hidden(bool)` for seeker AI.
+- **Dynamic Prop Occlusion Opacity Fading (`prop_occlusion_area_2d.gd`)**:
+  - Addresses visibility behind tall props like trees (`TreeLarge`) and houses (`House`, `HouseNipa`).
+  - When the player or any tracked character walks behind the upper occluding zone (tree canopy or house roof/walls), the reusable `PropOcclusionArea2D` component triggers and smoothly fades the sprite's opacity to `0.45` via a fast `Tween` (0.15s duration, `Tween.TRANS_SINE`).
+  - Tracks multiple simultaneous characters: the prop stays faded until all characters exit the upper occluding zone, at which point it smoothly restores full `1.0` opacity.
+  - Automatically handles unexpected character despawns / scene removals cleanly without getting stuck in semi-transparent state.
+  - Automated headless test suite in `test/test_prop_occlusion_fade.gd` verifies opacity tweening on entry/exit across `TreeLarge`, `House`, and `HouseNipa`.
 - **TileSet Scene Collection**: `TileSet_w1d0y` includes a `TileSetScenesCollectionSource` containing the modular scenes, enabling level designers to paint trees, bushes, and rocks directly onto the map using the TileMap editor.
 
 ---
