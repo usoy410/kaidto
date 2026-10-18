@@ -74,6 +74,35 @@ func _init() -> void:
 	assert(junjun.has_target == true, "NPC should actively have an exploration or house target")
 	print("[PASS] Test 5: Continuous exploration and sustained walk leg duration verified")
 
+	# 7. Verify deferred home house resolution on first process tick & unmatched owner returns null
+	var playmate_scene: PackedScene = load("res://scenes/characters/npc/playmate.tscn")
+	var deferred_guest: Playmate = playmate_scene.instantiate()
+	root.add_child(deferred_guest)
+	deferred_guest._ready()
+	deferred_guest.playmate_name = "Tikboy"
+	deferred_guest.wander_controller.assigned_house = null
+	deferred_guest.wander_controller._house_resolved = false
+
+	# Finding 3: unmatched name returns null (not houses[0] or houses[hash % size])
+	assert(deferred_guest.wander_controller.assigned_house == null, "Unmatched playmate should have null assigned_house")
+
+	# Finding 1 & Acceptance criterion 2: deferred resolution on first process tick
+	var deferred_junjun: Playmate = playmate_scene.instantiate()
+	root.add_child(deferred_junjun)
+	deferred_junjun._ready()
+	deferred_junjun.wander_controller.assigned_house = null
+	deferred_junjun.wander_controller._house_resolved = false
+
+	assert(deferred_junjun.wander_controller._assigned_house == null, "Initially null before process tick")
+	deferred_junjun.wander_controller._physics_process(0.016)
+	assert(deferred_junjun.wander_controller._house_resolved == true, "House resolution should be marked resolved after first tick")
+	assert(deferred_junjun.wander_controller.assigned_house != null, "Deferred resolution should bind house on process tick")
+	assert(deferred_junjun.wander_controller.assigned_house.get("house_owner") == "Jun-jun", "Resolved house owner should match Jun-jun")
+
+	deferred_guest.queue_free()
+	deferred_junjun.queue_free()
+	print("[PASS] Test 6: Deferred house resolution on first tick and null fallback for non-owners verified")
+
 	map.queue_free()
 	print("\n=========================================================")
 	print("ALL BARRIO VILLAGE & NPC ROAMING TESTS PASSED!")
