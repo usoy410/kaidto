@@ -110,6 +110,9 @@ static func is_taguan_match_active(node: Node) -> bool:
 
 ## Line of sight check between player and target character.
 static func can_player_see_target(player: Node2D, target: Node2D) -> bool:
+	var coord := NodeUtils.find_taguan_coordinator(player)
+	if coord != null and coord.get("taya") == player and int(coord.get("phase")) in [2, 3]:
+		return int(coord.get("phase")) == 3 and PlayerSeekerSight.can_see(player, target)
 	if player == null or target == null:
 		return false
 	if "is_hidden" in target and target.is_hidden:
