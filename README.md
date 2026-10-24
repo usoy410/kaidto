@@ -590,3 +590,14 @@ godot --headless -s test/test_maiba_taya.gd
 godot --editor
 ```
 
+
+## UI typography
+
+The UI uses **Patrick Hand**, an OFL-licensed handwritten font, as its project
+font. HUD text, keyboard hints, dialogue, and minigame labels share it; scaled
+clock/signboard text uses MSDF rendering for smooth edges. Notifications wrap
+inside the wooden signboard, and NPC speech leaves room for prompts and names.
+See [asset credits](assets/CREDITS.md) for attribution and the included license.
+
+Run `godot --headless -s test/test_readable_ui_font.gd` to check font inheritance,
+notification wrapping, and representative text fitting at 1080x720.
