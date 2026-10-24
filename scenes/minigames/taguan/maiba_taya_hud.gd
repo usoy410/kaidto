@@ -140,7 +140,7 @@ func _create_participant_badge(p: Node2D, is_active_candidate: bool) -> PanelCon
 	var name_lbl := Label.new()
 	name_lbl.text = MaibaLogic._get_name(p)
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_lbl.add_theme_font_size_override("font_size", 11)
+	name_lbl.add_theme_font_size_override("font_size", 14)
 	name_lbl.modulate = Color(1.0, 0.95, 0.8) if is_active_candidate else Color(0.6, 0.6, 0.6)
 	var icon := TextureRect.new()
 	icon.name = "ChoiceIcon"
@@ -154,7 +154,7 @@ func _create_participant_badge(p: Node2D, is_active_candidate: bool) -> PanelCon
 	status_lbl.name = "StatusLabel"
 	status_lbl.text = "Kandidato" if is_active_candidate else "Ligtas"
 	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_lbl.add_theme_font_size_override("font_size", 10)
+	status_lbl.add_theme_font_size_override("font_size", 14)
 	status_lbl.modulate = Color(1.0, 0.8, 0.4) if is_active_candidate else Color(0.5, 0.8, 0.5)
 	vbox.add_child(name_lbl)
 	vbox.add_child(icon)

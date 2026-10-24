@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://cxtoiy6kd6hmo" path="res://assets/ui/flashlight_button.png" id="3_flash"]
 [ext_resource type="Texture2D" uid="uid://d1lo3cuw6alo1" path="res://assets/ui/run_button.png" id="4_run"]
 [ext_resource type="Texture2D" uid="uid://c04wyjyiofwp" path="res://assets/ui/interact_button.png" id="5_inter"]
-[ext_resource type="FontFile" uid="uid://caeqawfpmliu2" path="res://assets/fonts/pixelated.ttf" id="6_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/PatrickHand-Regular.ttf" id="6_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint"]
 content_margin_left = 5.0
@@ -25,9 +25,9 @@ corner_radius_bottom_left = 3
 
 [sub_resource type="LabelSettings" id="LabelSettings_hint"]
 font = ExtResource("6_font")
-font_size = 11
+font_size = 14
 font_color = Color(0.98, 0.94, 0.86, 1)
-outline_size = 2
+outline_size = 1
 outline_color = Color(0.08, 0.05, 0.03, 0.95)
 
 [node name="ActionButtons" type="Control"]

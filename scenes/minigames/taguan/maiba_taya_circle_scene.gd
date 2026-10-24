@@ -139,7 +139,7 @@ func _create_hand_node(p: Node2D, is_candidate: bool, angle: float) -> Control:
 	var label := Label.new()
 	label.name = "NameTag"; label.text = MaibaLogic._get_name(p)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_font_size_override("font_size", 14)
 	label.modulate = Color(1.0, 0.95, 0.85) if is_candidate else Color(0.65, 0.65, 0.65)
 	label.custom_minimum_size = Vector2(110, 18); label.size = Vector2(110, 18)
 	# Position nametag outward along wrist radius to keep center chant uncrowded
