@@ -2,6 +2,49 @@
 
 A 2D Isometric / Top-Down game developed with **Godot 4.7**.
 
+The planned visual direction is a childhood drawing book: warm crayon coloring,
+uneven outlines, and simple animation. Character art will use four facing
+directions while movement remains free in eight directions. The current artwork
+and eight-direction animations are placeholders until that art pass.
+
+The barrio's collision perimeter follows the exposed edges of its painted
+`isometric_base` tiles. Shared tile edges remain open for player and NPC travel;
+the perimeter refreshes from the terrain when the scene starts. Boundary physics
+can be checked with `godot --headless -s test/test_map_boundaries.gd`.
+
+### Curfew outing prototype
+
+A blue-tinted placeholder **Tanod** patrols the east side of the barrio from
+6 PM until 5 AM. Avoid the visible sight cone, break sight behind solid props,
+or hide in bushes. The patrol pauses during the Maiba Taya selection overlay;
+night-time Taguan otherwise remains playable with the risk of being caught.
+
+Your home is **House4**, west of the starting area at `(-600, 240)`, marked
+**Bahay mo**. During curfew, approach the front doorway and press **E**, Space,
+the controller interact button, or the on-screen Interact button to rest.
+Returning voluntarily or being caught ends the outing, clears any active Taguan
+round, and resumes at home at 1 PM the following afternoon. The notification
+distinguishes safe return from a Tanod escort; persistent moral penalties are
+not implemented yet. Use **C** to approach curfew or **N** to switch to night
+for manual testing.
+
+Run `godot --headless --fixed-fps 60 -s test/test_curfew_outing.gd` for the
+patrol and homecoming integration test. Patrol artwork remains replaceable
+independently of the controller for the planned crayon/four-facing art pass.
+
+### Player-Taya vision
+
+When you are Taya in Taguan, hiders and their nametags disappear during counting.
+While seeking, you can see nearby hiders within 45 pixels, or sweep your powered,
+equipped flashlight over them within its 240-pixel, 85-degree cone. Solid props
+block both forms of sight. A hider inside a bush stays concealed until you enter
+the same bush. Revealed hiders fade in briefly; leaving sight hides them at once.
+Hider movement continues while concealed. Normal exploration and player-hider
+rounds keep their usual visibility.
+
+Run `godot --headless -s test/test_taya_player_vision.gd` to check concealment,
+flashlight reveals, real physics cover, bush searches, and visibility cleanup.
+
 ---
 
 ## 📁 Project Architecture & Directory Structure
