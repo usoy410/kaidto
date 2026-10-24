@@ -53,37 +53,41 @@ var has_target: bool = false
 
 ## Whether the playmate is currently sprinting.
 var is_sprinting: bool = false
-
+var _path := PackedVector2Array()
+var _needs_path := true
+var _repath_timer := 0.0
 
 func _init() -> void:
 	obstacle_avoider.stuck_detected.connect(_on_obstacle_stuck_detected)
 	obstacle_avoider.stuck_abandoned.connect(_on_obstacle_stuck_abandoned)
 
-
 func _on_obstacle_stuck_detected(pos: Vector2, norm: Vector2) -> void:
+	_needs_path = true
+	_repath_timer = 0.0
 	stuck_detected.emit(pos, norm)
-
 
 func _on_obstacle_stuck_abandoned() -> void:
 	has_target = false
 	stuck_abandoned.emit()
 
-
-
 ## Commands the playmate to move towards a target global position.
 func move_to(target: Vector2, sprint: bool = false) -> void:
+	is_sprinting = sprint
+	if has_target and target_position.distance_to(target) < 1.0: return
+	if not has_target or target_position.distance_to(target) > 96.0:
+		_repath_timer = 0.0
+		_path.clear()
+		obstacle_avoider.reset()
 	target_position = target
 	has_target = true
-	is_sprinting = sprint
-	obstacle_avoider.reset()
-
+	_needs_path = true
 
 ## Immediately halts autonomous movement and begins decelerating.
 func stop_movement() -> void:
 	has_target = false
 	is_sprinting = false
+	_path.clear()
 	obstacle_avoider.reset()
-
 
 ## Computes updated velocity and facing direction toward target_position with surround awareness.
 ## Returns a dictionary: {"velocity": Vector2, "reached": bool}
@@ -103,12 +107,28 @@ func process_navigation(
 		reached_target.emit(target_position)
 		return {"velocity": Vector2.ZERO, "reached": true}
 
-	# Update stuck watchdog monitoring
+	if not has_target: return {"velocity": Vector2.ZERO, "reached": false}
+	if space_state != null:
+		_repath_timer = maxf(0.0, _repath_timer - delta)
+		# Following a moving player must not rebuild a physics grid every frame.
+		if _needs_path and (_repath_timer <= 0.0 or _path.is_empty()):
+			_path = PlaymatePathPlanner.find_path(current_pos, target_position, space_state, exclude_rids)
+			_needs_path = false
+			_repath_timer = 0.25
+		if _path.is_empty():
+			has_target = false
+			stuck_abandoned.emit()
+			return {"velocity": Vector2.ZERO, "reached": false}
+		while _path.size() > 1 and current_pos.distance_to(_path[0]) < 6.0:
+			_path.remove_at(0)
+		to_target = _path[0] - current_pos
+	# Watchdogs remain a fallback for unexpected changes in world geometry.
 	obstacle_avoider.update_stuck_watchdog(current_pos, has_target, delta)
+	if not has_target: return {"velocity": Vector2.ZERO, "reached": false}
 
-	# Compute steer direction with whisker sensory awareness
+	# Follow cleared waypoints; retain the old slide fallback without world physics.
 	var raw_dir := to_target.normalized()
-	var move_dir := obstacle_avoider.compute_steering_direction(current_pos, raw_dir, space_state, exclude_rids)
+	var move_dir := raw_dir if space_state != null else obstacle_avoider.compute_steering_direction(current_pos, raw_dir, space_state, exclude_rids)
 
 	facing_direction = Direction8.from_vector(move_dir)
 
@@ -117,7 +137,6 @@ func process_navigation(
 	var new_velocity := current_velocity.move_toward(desired_velocity, acceleration * delta)
 
 	return {"velocity": new_velocity, "reached": false}
-
 
 ## Applies deceleration when the character is stopping or idle.
 func apply_friction(current_velocity: Vector2, delta: float) -> Vector2:

@@ -601,3 +601,23 @@ See [asset credits](assets/CREDITS.md) for attribution and the included license.
 
 Run `godot --headless -s test/test_readable_ui_font.gd` to check font inheritance,
 notification wrapping, and representative text fitting at 1080x720.
+
+## NPC navigation
+
+Playmates use body-clearance paths around solid world props. Direct routes are
+preferred; blocked routes use a local 24-pixel A* grid and collision-checked
+waypoints. Search is bounded to 12,000 cells with a 192-pixel detour margin;
+very large or enclosed routes can fail safely instead of running in place.
+Moving destinations refresh at most four times a second.
+
+Hiding assignments reject solid, unreachable, and crowded spots. Saved/caught
+sideline positions shift around nearby obstacles, while ambient wandering cannot
+replace an active Taguan recovery goal. Hiders become hidden only after actually
+reaching their assigned cover.
+
+Run these physics regressions from the project root:
+
+```bash
+godot --headless --fixed-fps 60 -s test/test_playmate_navigation.gd
+godot --headless --fixed-fps 60 -s test/test_taguan_navigation_rounds.gd
+```

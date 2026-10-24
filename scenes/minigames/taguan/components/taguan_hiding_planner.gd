@@ -58,19 +58,15 @@ func plan_hiding_spots(hiders: Array[Node2D], base_pos: Vector2, tree: SceneTree
 	candidate_positions.shuffle()
 
 	# 5. Assign one unique spot per hider and initiate sprint
-	var spot_idx := 0
 	for h in hiders:
-		if h == null:
-			continue
-		var spot: Vector2 = candidate_positions[spot_idx % candidate_positions.size()]
-		spot_idx += 1
+		if h == null: continue
+		var spot = TaguanSpotSelector.choose(h, candidate_positions, assigned_spots, base_pos, tree)
+		if spot == null:
+			if h.has_method("stop_movement"): h.stop_movement()
+			continue # No valid destination is better than pretending to hide inside a wall.
 		assigned_spots[h] = spot
-
-		if h is PlaymateScript:
-			h.taguan_state = PlaymateScript.TaguanState.HIDING
-			h.move_to(spot, true)
-		elif h.has_method("move_to"):
-			h.move_to(spot, true)
+		if h is PlaymateScript: h.taguan_state = PlaymateScript.TaguanState.HIDING
+		if h.has_method("move_to"): h.move_to(spot, true)
 
 
 ## Monitors active hiders moving toward their spots; transitions to HIDDEN once arrived.
@@ -81,7 +77,7 @@ func process_hiders_arrival(hiders: Array[Node2D], base_pos: Vector2) -> void:
 		if h is PlaymateScript and h.taguan_state == PlaymateScript.TaguanState.HIDING:
 			var target_pos: Vector2 = assigned_spots[h]
 			var dist := h.global_position.distance_to(target_pos)
-			if dist <= 26.0 or not h.has_target:
+			if dist <= 26.0:
 				h.taguan_state = PlaymateScript.TaguanState.HIDDEN
 				h.stop_movement()
 				# Face toward base or forward path to watch for Seeker
