@@ -70,7 +70,7 @@ func save_hider(hider: Node2D, base_pos: Vector2) -> Dictionary:
 	if hider is PlaymateScript:
 		hider.taguan_state = PlaymateScript.TaguanState.SAVED
 		var slot_idx: int = saved_hiders.size() - 1
-		hider.move_to(get_sideline_position(base_pos, false, slot_idx), false)
+		_move_to_sideline(hider, base_pos, false, slot_idx)
 		hider.facing_direction = Direction8.FacingDirection.EAST
 
 	var remaining := get_remaining_count()
@@ -86,7 +86,7 @@ func save_hider(hider: Node2D, base_pos: Vector2) -> Dictionary:
 		for i in range(saved_hiders.size()):
 			var sh = saved_hiders[i]
 			if sh is PlaymateScript:
-				sh.move_to(get_sideline_position(base_pos, false, i), false)
+				_move_to_sideline(sh, base_pos, false, i)
 				sh.facing_direction = Direction8.FacingDirection.EAST
 
 	hider_saved.emit(hider, is_save_all)
@@ -101,7 +101,7 @@ func catch_hider(hider: Node2D, base_pos: Vector2) -> void:
 	if hider is PlaymateScript:
 		hider.taguan_state = PlaymateScript.TaguanState.CAUGHT
 		var slot_idx: int = caught_hiders.size() - 1
-		hider.move_to(get_sideline_position(base_pos, true, slot_idx), false)
+		_move_to_sideline(hider, base_pos, true, slot_idx)
 		hider.facing_direction = Direction8.FacingDirection.WEST
 
 	hider_caught.emit(hider)
@@ -115,3 +115,20 @@ func get_remaining_count() -> int:
 ## Checks if all participants have finished (saved or caught).
 func is_all_resolved() -> bool:
 	return (saved_hiders.size() + caught_hiders.size()) >= hiders.size()
+
+
+## Keep east/west waiting slots, shifting along the sideline to avoid solid props.
+func _move_to_sideline(hider: Node2D, base: Vector2, is_caught: bool, index: int) -> void:
+	var desired := get_sideline_position(base, is_caught, index)
+	var space := hider.get_world_2d().direct_space_state if hider.is_inside_tree() else null
+	var exclude: Array[RID] = [hider.get_rid()]
+	for offset in [0, 32, -32, 64, -64, 96, -96, 128, -128, 192, -192, 256, -256]:
+		var point := desired + Vector2(0, offset)
+		var occupied := false
+		for peer in saved_hiders + caught_hiders:
+			if peer != hider and peer is PlaymateScript and point.distance_to(peer.target_position) < 28.0:
+				occupied = true
+		if not occupied and not PlaymatePathPlanner.find_path(hider.global_position, point, space, exclude).is_empty():
+			hider.move_to(point, false)
+			return
+	hider.stop_movement()

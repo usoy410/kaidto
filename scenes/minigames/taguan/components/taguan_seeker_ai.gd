@@ -1,9 +1,6 @@
 class_name TaguanSeekerAI
 extends RefCounted
-
-## Coordinates autonomous Seeker patrol sweeps, vision cone alignment, and hider sneak attempts.
-##
-## Offloads intelligent patrol point selection, sound detection, and look-around sweeps (<150 lines).
+## Coordinates Seeker patrol sweeps, sound detection, and hider sneak attempts.
 
 const PlaymateScript = preload("res://scenes/characters/npc/playmate.gd")
 
@@ -12,7 +9,6 @@ var seeker_is_scanning: bool = false
 var patrol_spots_visited: int = 0
 var sneak_attempt_timer: float = 3.0
 
-
 ## Resets AI state for the seeking phase.
 func reset() -> void:
 	seeker_scan_timer = 0.0
@@ -20,26 +16,14 @@ func reset() -> void:
 	patrol_spots_visited = 0
 	sneak_attempt_timer = 3.0
 
-
 ## Checks line-of-sight and sound/footstep triggers from the Seeker towards active hiders.
 ## Returns the first spotted hider or null (for backward compatibility).
-func check_sight_and_sound(
-	taya: Node2D,
-	hiders: Array[Node2D],
-	saved_hiders: Array[Node2D],
-	caught_hiders: Array[Node2D]
-) -> Node2D:
+func check_sight_and_sound(taya: Node2D, hiders: Array[Node2D], saved_hiders: Array[Node2D], caught_hiders: Array[Node2D]) -> Node2D:
 	var list := check_sight_and_sound_all(taya, hiders, saved_hiders, caught_hiders)
 	return list[0] if not list.is_empty() else null
 
-
 ## Checks line-of-sight and sound/footstep triggers, returning an Array[Node2D] of all spotted hiders.
-func check_sight_and_sound_all(
-	taya: Node2D,
-	hiders: Array[Node2D],
-	saved_hiders: Array[Node2D],
-	caught_hiders: Array[Node2D]
-) -> Array[Node2D]:
+func check_sight_and_sound_all(taya: Node2D, hiders: Array[Node2D], saved_hiders: Array[Node2D], caught_hiders: Array[Node2D]) -> Array[Node2D]:
 	var spotted_list: Array[Node2D] = []
 	if not (taya is PlaymateScript):
 		var p_spotted := check_player_seeker_sight(taya, hiders, saved_hiders, caught_hiders)
@@ -47,7 +31,6 @@ func check_sight_and_sound_all(
 			spotted_list.append(p_spotted)
 		return spotted_list
 
-	# 1. Line-of-sight check via SeekerVisionCone for all active hiders
 	for h in hiders:
 		if h == null or h == taya or saved_hiders.has(h) or caught_hiders.has(h):
 			continue
@@ -112,29 +95,12 @@ func check_sight_and_sound_all(
 
 	return spotted_list
 
-
 ## Line-of-sight detection when the Player is the Seeker.
 func check_player_seeker_sight(player: Node2D, hiders: Array[Node2D], saved: Array[Node2D], caught: Array[Node2D]) -> Node2D:
-	if player == null: return null
-	var fvec: Vector2 = Direction8.to_vector(player.facing_direction) if "facing_direction" in player else Vector2.DOWN
-	var with_fl: bool = bool(player.get("flashlight_on")) if "flashlight_on" in player else false
-	var max_dist: float = 240.0 if with_fl else 180.0
 	for h in hiders:
-		if h == null or h == player or saved.has(h) or caught.has(h): continue
-		var d: float = player.global_position.distance_to(h.global_position)
-		if d > max_dist: continue
-		if "is_hidden" in h and h.is_hidden and d > 45.0 and not with_fl: continue
-		var to_h := (h.global_position - player.global_position).normalized()
-		if fvec.dot(to_h) < 0.2: continue
-		if player.is_inside_tree():
-			var space := player.get_world_2d().direct_space_state
-			if space != null:
-				var q := PhysicsRayQueryParameters2D.create(player.global_position, h.global_position, 1)
-				q.exclude = [player.get_rid(), h.get_rid()] if (player is CollisionObject2D and h is CollisionObject2D) else []
-				if not space.intersect_ray(q).is_empty(): continue
-		return h
+		if h == player or saved.has(h) or caught.has(h): continue
+		if PlayerSeekerSight.can_see(player, h): return h
 	return null
-
 
 ## Updates Seeker look-around scan sweeps and advances patrol routes.
 func process_patrol_and_scan(taya: Node2D, base_pos: Vector2, bushes: Array, delta: float) -> void:

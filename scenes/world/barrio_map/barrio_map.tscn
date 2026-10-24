@@ -17,6 +17,9 @@
 [ext_resource type="PackedScene" uid="uid://dw04ay7bwgmir" path="res://scenes/characters/npc/playmate.tscn" id="11_playmate"]
 [ext_resource type="PackedScene" path="res://scenes/objects/taguan/taguan_base_spot.tscn" id="12_taguan_base"]
 [ext_resource type="PackedScene" path="res://scenes/minigames/taguan/taguan_match_coordinator.tscn" id="13_taguan_coordinator"]
+[ext_resource type="Script" path="res://scenes/world/barrio_map/map_boundaries.gd" id="14_map_boundaries"]
+[ext_resource type="PackedScene" path="res://scenes/characters/tanod/tanod.tscn" id="15_tanod"]
+[ext_resource type="Script" path="res://scenes/world/curfew/curfew_outing.gd" id="16_outing"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qwou4"]
 texture = ExtResource("1_dc5r8")
@@ -55,6 +58,10 @@ sources/5 = SubResource("TileSetAtlasSource_gl8s4")
 
 [node name="barrio_map" type="Node2D" unique_id=340355372]
 y_sort_enabled = true
+
+[node name="MapBoundaries" type="StaticBody2D" parent="."]
+collision_mask = 0
+script = ExtResource("14_map_boundaries")
 
 [node name="isometric_base" type="TileMapLayer" parent="." unique_id=1931547930]
 z_index = -1
@@ -208,3 +215,8 @@ archetype = 3
 [node name="DayNightCycle" parent="." unique_id=954092573 instance=ExtResource("9_dnc")]
 
 [node name="DayNightHUD" parent="." unique_id=1064187770 instance=ExtResource("10_dnhud")]
+
+[node name="Tanod" parent="." instance=ExtResource("15_tanod")]
+
+[node name="CurfewOuting" type="Node" parent="."]
+script = ExtResource("16_outing")

@@ -11,8 +11,8 @@ radius = 7.0
 height = 18.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_nametag"]
-font_size = 11
-outline_size = 3
+font_size = 14
+outline_size = 1
 outline_color = Color(0.12, 0.12, 0.14, 0.95)
 shadow_size = 2
 shadow_color = Color(0, 0, 0, 0.5)

@@ -27,16 +27,38 @@ var facing_direction: FacingDirection = FacingDirection.SOUTH:
 var target_position: Vector2 = Vector2.ZERO; var follow_target_node: Node2D = null
 var threat_node: Node2D = null; var threat_position: Vector2 = Vector2.ZERO
 var has_target: bool = false; var is_sprinting: bool = false
+var _path := PackedVector2Array()
+var _needs_path := true
+var _repath_timer := 0.0
 
 func _init() -> void:
-	obstacle_avoider.stuck_detected.connect(func(p: Vector2, n: Vector2) -> void: stuck_detected.emit(p, n))
-	obstacle_avoider.stuck_abandoned.connect(func() -> void: has_target = false; stuck_abandoned.emit())
+	obstacle_avoider.stuck_detected.connect(_on_obstacle_stuck_detected)
+	obstacle_avoider.stuck_abandoned.connect(_on_obstacle_stuck_abandoned)
+
+func _on_obstacle_stuck_detected(position: Vector2, normal: Vector2) -> void:
+	_needs_path = true
+	_repath_timer = 0.0
+	stuck_detected.emit(position, normal)
+
+func _on_obstacle_stuck_abandoned() -> void:
+	has_target = false
+	_path.clear()
+	stuck_abandoned.emit()
 
 ## Commands the playmate to move towards a target global position (Curiosity Wander mode).
 func move_to(target: Vector2, sprint: bool = false) -> void:
-	steering_mode = SteeringMode.WANDER; target_position = target
-	follow_target_node = null; threat_node = null; has_target = true; is_sprinting = sprint
-	obstacle_avoider.reset()
+	steering_mode = SteeringMode.WANDER
+	follow_target_node = null
+	threat_node = null
+	is_sprinting = sprint
+	if has_target and target_position.distance_to(target) < 1.0: return
+	if not has_target or target_position.distance_to(target) > 96.0:
+		_repath_timer = 0.0
+		_path.clear()
+		obstacle_avoider.reset()
+	target_position = target
+	has_target = true
+	_needs_path = true
 
 ## Commands the playmate to follow a target Node2D, maintaining a standoff distance.
 func follow_target(node: Node2D, standoff: float = 55.0, sprint: bool = false) -> void:
@@ -55,6 +77,7 @@ func flee_from(threat: Variant, sprint: bool = true) -> void:
 ## Immediately halts autonomous movement and begins decelerating.
 func stop_movement() -> void:
 	has_target = false; is_sprinting = false; follow_target_node = null; threat_node = null
+	_path.clear()
 	obstacle_avoider.reset()
 
 
@@ -94,6 +117,19 @@ func process_navigation(
 				reached_target.emit(target_position)
 				return {"velocity": Vector2.ZERO, "reached": true}
 			raw_dir = to_target.normalized()
+			if space_state != null:
+				_repath_timer = maxf(0.0, _repath_timer - delta)
+				if _needs_path and (_repath_timer <= 0.0 or _path.is_empty()):
+					_path = PlaymatePathPlanner.find_path(current_pos, target_position, space_state, exclude_rids)
+					_needs_path = false
+					_repath_timer = 0.25
+				if _path.is_empty():
+					has_target = false
+					stuck_abandoned.emit()
+					return {"velocity": Vector2.ZERO, "reached": false}
+				while _path.size() > 1 and current_pos.distance_to(_path[0]) < 6.0:
+					_path.remove_at(0)
+				raw_dir = (_path[0] - current_pos).normalized()
 
 	if should_stop or raw_dir.is_zero_approx():
 		var decel := apply_friction(current_velocity, delta)
@@ -101,7 +137,7 @@ func process_navigation(
 
 	obstacle_avoider.update_stuck_watchdog(current_pos, has_target, delta)
 	var cur_speed := current_velocity.length()
-	var move_dir := obstacle_avoider.compute_steering_direction(current_pos, raw_dir, space_state, exclude_rids, delta, cur_speed)
+	var move_dir := raw_dir if space_state != null and steering_mode == SteeringMode.WANDER else obstacle_avoider.compute_steering_direction(current_pos, raw_dir, space_state, exclude_rids, delta, cur_speed)
 	# Anticipatory facing: look ahead into the steering turn direction
 	if not move_dir.is_zero_approx() and (cur_speed > 8.0 or raw_dir.length_squared() > 0.05):
 		facing_direction = Direction8.from_vector(move_dir)

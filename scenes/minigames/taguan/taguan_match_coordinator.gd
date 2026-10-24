@@ -44,6 +44,7 @@ var chant_director: TaguanChantDirector = TaguanChantDirector.new()
 var roster: TaguanRosterManager = TaguanRosterManager.new()
 var seeker_ai: TaguanSeekerAI = TaguanSeekerAI.new()
 var hiding_planner: TaguanHidingPlanner = TaguanHidingPlanner.new()
+var hider_visibility := TaguanHiderVisibility.new()
 
 @export_group("Match Settings")
 @export var counting_duration: int:
@@ -93,6 +94,7 @@ var maiba_candidates: Array[Node2D] = []
 var maiba_all_participants: Array[Node2D] = []
 var maiba_round: int = 1
 var _maiba_pending_participants: Array[Node2D] = []
+var _selection_version: int = 0
 
 @onready var hud: Control = get_node_or_null("CanvasLayer/TaguanHUD") if has_node("CanvasLayer/TaguanHUD") else get_node_or_null("TaguanHUD")
 @onready var maiba_hud: Control = get_node_or_null("CanvasLayer/MaibaTayaCircleScene") if has_node("CanvasLayer/MaibaTayaCircleScene") else (get_node_or_null("CanvasLayer/MaibaTayaHUD") if has_node("CanvasLayer/MaibaTayaHUD") else get_node_or_null("MaibaTayaHUD"))
@@ -124,6 +126,18 @@ func _physics_process(delta: float) -> void:
 			_process_counting_boundary(delta)
 		MatchPhase.SEEKING:
 			_process_seeking_phase(delta)
+	_update_hider_visibility()
+
+
+## Restrict the player-Taya view only during counting and seeking.
+func _update_hider_visibility() -> void:
+	var player := _find_player()
+	var restricted := player != null and taya == player and phase in [MatchPhase.COUNTING, MatchPhase.SEEKING]
+	hider_visibility.update(player, hiders, restricted, phase == MatchPhase.COUNTING)
+
+
+func _exit_tree() -> void:
+	hider_visibility.restore_all()
 
 
 func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D]) -> void:
@@ -174,6 +188,7 @@ func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D])
 		hud.update_chant("Tagu-taguan, maliwanag ang buwan!")
 		_update_hud_status()
 
+	_update_hider_visibility()
 	match_started.emit(active_base, taya)
 
 
@@ -224,6 +239,7 @@ func _begin_seeking_phase() -> void:
 	else:
 		_set_vignette_active(false, 0.0)
 
+	_update_hider_visibility()
 	seeking_started.emit()
 
 
@@ -290,6 +306,8 @@ func _process_seeking_phase(delta: float) -> void:
 func _on_taya_spotted_target(target: Node2D) -> void:
 	if phase != MatchPhase.SEEKING or target == taya:
 		return
+	if taya == _find_player() and not PlayerSeekerSight.can_see(taya, target):
+		return
 
 	if hiders.has(target) and not saved_hiders.has(target) and not caught_hiders.has(target):
 		if not spotted_hiders.has(target):
@@ -320,6 +338,8 @@ func tag_hider_directly(hider: Node2D) -> void:
 	if phase != MatchPhase.SEEKING or hider == null:
 		return
 	if not hiders.has(hider) or saved_hiders.has(hider) or caught_hiders.has(hider):
+		return
+	if taya == _find_player() and not PlayerSeekerSight.can_see(taya, hider):
 		return
 
 	var base_pos: Vector2 = active_base.global_position if active_base != null else Vector2.ZERO
@@ -378,6 +398,7 @@ func _check_round_end_condition() -> void:
 
 
 func _conclude_round() -> void:
+	hider_visibility.restore_all()
 	phase = MatchPhase.ROUND_OVER
 	if active_base != null and "is_game_active" in active_base:
 		active_base.is_game_active = false
@@ -397,6 +418,39 @@ func _conclude_round() -> void:
 	match_concluded.emit(saved_hiders.size(), caught_hiders.size())
 
 
+## Cancels an outing without presenting an unfinished match as a win or loss.
+func cancel_match() -> void:
+	hider_visibility.restore_all()
+	_selection_version += 1
+	phase = MatchPhase.IDLE
+	for spot in get_tree().get_nodes_in_group("taguan_base_spots"):
+		spot.is_game_active = false
+		spot.is_active_base = false
+		spot.queue_redraw()
+	for friend in get_tree().get_nodes_in_group("playmates"):
+		friend.taguan_state = PlaymateScript.TaguanState.IDLE
+		friend.is_invited = false
+		friend.stop_movement()
+	roster.setup(null, [])
+	invited_playmates.clear()
+	maiba_candidates.clear()
+	maiba_all_participants.clear()
+	_maiba_pending_participants.clear()
+	active_base = null
+	if hud != null:
+		hud.set_closed_eyes_mode(false)
+		hud.set_hud_visible(false)
+		hud.visible = false
+	if maiba_hud != null:
+		maiba_hud.hide_hud()
+		maiba_hud.visible = false
+	_set_gameplay_ui_visible(true)
+	_set_vignette_active(false, 0.0)
+	var cycle := _get_day_night_cycle()
+	if cycle != null:
+		cycle.ambient_color_override = Color(0, 0, 0, 0)
+
+
 func _update_hud_status() -> void:
 	if hud != null:
 		var remaining := roster.get_remaining_count()
@@ -413,6 +467,7 @@ func start_maiba_taya_selection(base: Area2D, participants: Array[Node2D]) -> vo
 	if base == null or participants.is_empty():
 		return
 
+	_selection_version += 1
 	active_base = base
 	_connect_base_spot(active_base)
 	_ensure_hud()
@@ -451,6 +506,9 @@ func _position_participants_around_base(participants: Array[Node2D]) -> void:
 
 
 func _prompt_maiba_taya_round() -> void:
+	if phase != MatchPhase.MAIBA_TAYA:
+		return
+	var version := _selection_version
 	_ensure_hud()
 	var player_node := _find_player()
 	var is_player_candidate: bool = maiba_candidates.has(player_node)
@@ -463,7 +521,9 @@ func _prompt_maiba_taya_round() -> void:
 
 	if not is_player_candidate:
 		if is_inside_tree() and get_tree() != null:
-			get_tree().create_timer(1.2).timeout.connect(func() -> void: _resolve_maiba_round_with_choices(0))
+			get_tree().create_timer(1.2).timeout.connect(func() -> void:
+				if version == _selection_version: _resolve_maiba_round_with_choices(0)
+			)
 		else:
 			call_deferred("_resolve_maiba_round_with_choices", 0)
 
@@ -473,6 +533,9 @@ func _on_maiba_player_choice(choice: int) -> void:
 
 
 func _resolve_maiba_round_with_choices(player_choice: int) -> void:
+	if phase != MatchPhase.MAIBA_TAYA:
+		return
+	var version := _selection_version
 	var player_node := _find_player()
 	var choices: Dictionary = {}
 
@@ -497,6 +560,7 @@ func _resolve_maiba_round_with_choices(player_choice: int) -> void:
 
 		if is_inside_tree() and get_tree() != null:
 			get_tree().create_timer(2.2).timeout.connect(func() -> void:
+				if version != _selection_version: return
 				if maiba_hud != null: maiba_hud.hide_hud()
 				start_match(active_base, seeker, _maiba_pending_participants)
 			)
@@ -507,7 +571,9 @@ func _resolve_maiba_round_with_choices(player_choice: int) -> void:
 		maiba_candidates = round_result.remaining.duplicate()
 		maiba_round += 1
 		if is_inside_tree() and get_tree() != null:
-			get_tree().create_timer(1.8).timeout.connect(func() -> void: _prompt_maiba_taya_round())
+			get_tree().create_timer(1.8).timeout.connect(func() -> void:
+				if version == _selection_version: _prompt_maiba_taya_round()
+			)
 		else:
 			call_deferred("_prompt_maiba_taya_round")
 

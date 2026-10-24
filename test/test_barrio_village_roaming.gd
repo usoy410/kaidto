@@ -52,7 +52,21 @@ func _init() -> void:
 	assert(junjun.wander_controller.assigned_house.get("house_owner") == "Jun-jun", "Jun-jun's assigned house owner should match")
 	var junjun_door: Vector2 = junjun.wander_controller.assigned_house.get_front_door_position()
 	assert(junjun.global_position.distance_to(junjun_door) < 15.0, "Jun-jun should spawn at his house front door")
-	print("[PASS] Test 4: Resident home assignment and front door coordinates verified")
+
+	var carlo: Playmate = playmates_node.get_node_or_null("Carlo") as Playmate
+	assert(carlo != null, "Carlo playmate node missing in barrio map")
+	assert(carlo.wander_controller.assigned_house != null, "Carlo should have an assigned home house")
+	assert(carlo.wander_controller.assigned_house.get("house_owner") == "Carlo", "Carlo's assigned house owner should match")
+	var carlo_door: Vector2 = carlo.wander_controller.assigned_house.get_front_door_position()
+	assert(carlo.global_position.distance_to(carlo_door) < 15.0, "Carlo should spawn at his house front door")
+
+	var maya: Playmate = playmates_node.get_node_or_null("Maya") as Playmate
+	assert(maya != null, "Maya playmate node missing in barrio map")
+	assert(maya.wander_controller.assigned_house != null, "Maya should have an assigned home house")
+	assert(maya.wander_controller.assigned_house.get("house_owner") == "Maya", "Maya's assigned house owner should match")
+	var maya_door: Vector2 = maya.wander_controller.assigned_house.get_front_door_position()
+	assert(maya.global_position.distance_to(maya_door) < 15.0, "Maya should spawn at her house front door")
+	print("[PASS] Test 4: Resident home assignment and front door coordinates verified (Jun-jun, Carlo, Maya)")
 
 	# 6. Verify continuous exploration legs and house door visits
 	junjun.wander_controller.wander_radius = 140.0
@@ -60,6 +74,35 @@ func _init() -> void:
 	assert(junjun.wander_controller._wander_timer >= 10.0, "Exploration leg duration should be sustained (up to ~55s)")
 	assert(junjun.has_target == true, "NPC should actively have an exploration or house target")
 	print("[PASS] Test 5: Continuous exploration and sustained walk leg duration verified")
+
+	# 7. Verify deferred home house resolution on first process tick & unmatched owner returns null
+	var playmate_scene: PackedScene = load("res://scenes/characters/npc/playmate.tscn")
+	var deferred_guest: Playmate = playmate_scene.instantiate()
+	root.add_child(deferred_guest)
+	deferred_guest._ready()
+	deferred_guest.playmate_name = "Tikboy"
+	deferred_guest.wander_controller.assigned_house = null
+	deferred_guest.wander_controller._house_resolved = false
+
+	# Finding 3: unmatched name returns null (not houses[0] or houses[hash % size])
+	assert(deferred_guest.wander_controller.assigned_house == null, "Unmatched playmate should have null assigned_house")
+
+	# Finding 1 & Acceptance criterion 2: deferred resolution on first process tick
+	var deferred_junjun: Playmate = playmate_scene.instantiate()
+	root.add_child(deferred_junjun)
+	deferred_junjun._ready()
+	deferred_junjun.wander_controller.assigned_house = null
+	deferred_junjun.wander_controller._house_resolved = false
+
+	assert(deferred_junjun.wander_controller._assigned_house == null, "Initially null before process tick")
+	deferred_junjun.wander_controller._physics_process(0.016)
+	assert(deferred_junjun.wander_controller._house_resolved == true, "House resolution should be marked resolved after first tick")
+	assert(deferred_junjun.wander_controller.assigned_house != null, "Deferred resolution should bind house on process tick")
+	assert(deferred_junjun.wander_controller.assigned_house.get("house_owner") == "Jun-jun", "Resolved house owner should match Jun-jun")
+
+	deferred_guest.queue_free()
+	deferred_junjun.queue_free()
+	print("[PASS] Test 6: Deferred house resolution on first tick and null fallback for non-owners verified")
 
 	map.queue_free()
 	print("\n=========================================================")

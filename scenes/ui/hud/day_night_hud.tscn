@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c4ost53s6lcnl" path="res://scenes/ui/hud/day_night_hud.gd" id="1_dnhud"]
 [ext_resource type="Script" uid="uid://cj0lrpf5p5wpx" path="res://scenes/ui/hud/analog_clock.gd" id="2_aclock"]
-[ext_resource type="FontFile" uid="uid://caeqawfpmliu2" path="res://assets/fonts/pixelated.ttf" id="2_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/PatrickHand-Regular.ttf" id="2_font"]
 [ext_resource type="Texture2D" uid="uid://b0ie0atcq7duq" path="res://assets/ui/clock_frame.png" id="3_frame"]
 [ext_resource type="Texture2D" uid="uid://b8ckg4aq7us4f" path="res://assets/ui/clock_hand.png" id="4_hand"]
 [ext_resource type="PackedScene" path="res://scenes/ui/action_buttons/action_buttons.tscn" id="5_actbtn"]
@@ -27,7 +27,7 @@ shader_parameter/aspect_ratio = 1.5
 
 [sub_resource type="LabelSettings" id="LabelSettings_day"]
 font = ExtResource("2_font")
-font_size = 44
+font_size = 52
 font_color = Color(0.36, 0.24, 0.12, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_clock"]
@@ -37,17 +37,17 @@ font_color = Color(0.16, 0.09, 0.04, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_period"]
 font = ExtResource("2_font")
-font_size = 44
+font_size = 52
 font_color = Color(0.36, 0.24, 0.12, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_notif_title"]
 font = ExtResource("2_font")
-font_size = 72
+font_size = 64
 font_color = Color(0.16, 0.09, 0.04, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_notif_sub"]
 font = ExtResource("2_font")
-font_size = 38
+font_size = 48
 font_color = Color(0.36, 0.24, 0.12, 1)
 
 [node name="DayNightHUD" type="CanvasLayer" unique_id=880286366]
@@ -163,6 +163,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 label_settings = SubResource("LabelSettings_notif_sub")
+autowrap_mode = 3
 horizontal_alignment = 1
 vertical_alignment = 1
 

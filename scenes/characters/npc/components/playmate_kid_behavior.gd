@@ -134,16 +134,31 @@ static func find_active_base(context: Node) -> Node2D:
 		if s.get("is_active_base"): return s as Node2D
 	return null
 
-## Finds the assigned resident house for the given playmate name or hash.
+## Finds the assigned resident house for the given playmate name.
 static func find_assigned_house(context: Node, pname: String) -> Node2D:
 	if context == null: return null
+	var target := pname
+	if target.is_empty() and context.get_parent() != null:
+		target = str(context.get_parent().get("playmate_name"))
+	if target.is_empty(): return null
 	var houses: Array[Node] = []
-	if context.is_inside_tree() and context.get_tree() != null: houses = context.get_tree().get_nodes_in_group("houses")
-	if houses.is_empty() and context.get_parent() != null:
-		var curr := context.get_parent()
+	if context.is_inside_tree() and context.get_tree() != null:
+		for house in context.get_tree().get_nodes_in_group("houses"):
+			if not houses.has(house): houses.append(house)
+	if houses.is_empty():
+		var curr: Node = context
+		var top: Node = context
 		while curr != null:
+			top = curr
 			for ch in curr.get_children():
 				if (ch.is_in_group("houses") or ch.name.begins_with("House")) and not houses.has(ch): houses.append(ch)
 			curr = curr.get_parent()
-	for h in houses: if h is Node2D and h.get("house_owner") == pname: return h as Node2D
-	return (houses[abs(pname.hash()) % houses.size()] as Node2D) if not houses.is_empty() else null
+		if top != context:
+			for ch in top.find_children("*", "Node2D", true, false):
+				if (ch.is_in_group("houses") or ch.name.begins_with("House")) and not houses.has(ch): houses.append(ch)
+	for house in houses:
+		if house is Node2D:
+			var owner := str(house.get("house_owner"))
+			if owner == target or owner.replace("-", "").nocasecmp_to(target.replace("-", "")) == 0:
+				return house as Node2D
+	return null

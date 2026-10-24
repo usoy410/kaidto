@@ -1,43 +1,33 @@
 class_name PlaymateWanderController
-extends Node2D
+extends PlaymateWanderContext
 
 ## Purposive companion travel, village tour itinerary, anti-clustering, and child AI (<150 lines).
-const PlaymateKidBehavior = preload("res://scenes/characters/npc/components/playmate_kid_behavior.gd")
 const PlaymateItineraryPlanner = preload("res://scenes/characters/npc/components/playmate_itinerary_planner.gd")
 
-@onready var playmate: CharacterBody2D = get_parent() as CharacterBody2D
-var home_position: Vector2 = Vector2.ZERO; var assigned_house: Node2D = null; var is_visiting_home: bool = false
-@export var wander_radius: float = 140.0; @export var near_player_pause_distance: float = 45.0
-@export var follow_trigger_distance: float = 80.0; @export var follow_stop_distance: float = 50.0
-@export var min_walk_duration: float = 12.0; @export var max_walk_duration: float = 55.0; @export var min_dwell_duration: float = 3.0; @export var max_dwell_duration: float = 5.5
+@export var min_dwell_duration: float = 3.0
+@export var max_dwell_duration: float = 5.5
 @export var patrol_locations: Array[Vector2]:
 	get: return itinerary_planner.patrol_locations
 	set(v): itinerary_planner.set_custom_itinerary(v)
 
 var itinerary_planner: PlaymateItineraryPlanner = PlaymateItineraryPlanner.new()
-var _wander_timer: float = 2.0; var _peer_check_timer: float = 3.0; var _fidget_timer: float = 2.0; var _banter_timer: float = 12.0; var _dwell_timer: float = 0.0; var _is_dwelling: bool = false; var _is_inviting_peer: bool = false; var _is_inspecting_prop: bool = false; var _curiosity_pause_timer: float = 0.0; var _peer_target: Node2D = null; var is_paused_near_player: bool = false
+var _dwell_timer: float = 0.0
+var _is_dwelling: bool = false
+var _curiosity_pause_timer: float = 0.0
 
-func _ready() -> void:
-	_ensure_playmate(); _wander_timer = randf_range(1.0, 3.0); _assign_home_house()
-	if playmate != null and playmate.has_signal("stuck_abandoned") and not playmate.stuck_abandoned.is_connected(_on_playmate_stuck): playmate.stuck_abandoned.connect(_on_playmate_stuck)
-
-func _assign_home_house() -> void:
-	if playmate == null: return
-	assigned_house = PlaymateKidBehavior.find_assigned_house(self, playmate.get("playmate_name") if playmate.get("playmate_name") != null else "")
-	if assigned_house != null: home_position = assigned_house.get_front_door_position() if assigned_house.has_method("get_front_door_position") else _get_pos(assigned_house)
-
-func _on_playmate_stuck() -> void: if playmate != null: _wander_timer = 0.5; _is_dwelling = false; _pick_next_exploration_leg()
+func _on_playmate_stuck() -> void:
+	if playmate == null or not is_physics_processing() or playmate.get("taguan_state") != 0: return
+	_wander_timer = 0.5
+	_is_dwelling = false
+	_pick_next_exploration_leg()
 func _physics_process(delta: float) -> void:
 	if _ensure_playmate() == null or playmate.get("taguan_state") != 0: return
+	if not _house_resolved:
+		_assign_home_house()
+		_house_resolved = true
 	if _is_inviting_peer: _process_peer_invitation()
 	elif playmate.get("is_invited"): _process_invited_behavior(delta)
 	else: _process_uninvited_behavior(delta)
-func _ensure_playmate() -> CharacterBody2D:
-	if playmate == null: playmate = get_parent() as CharacterBody2D
-	if playmate != null and (assigned_house == null or home_position == Vector2.ZERO):
-		_assign_home_house(); if home_position == Vector2.ZERO: home_position = _get_pos(playmate)
-	return playmate
-
 func _process_uninvited_behavior(delta: float) -> void:
 	if _ensure_playmate() == null: return
 	var player := NodeUtils.find_player(self)
@@ -137,12 +127,6 @@ func _process_peer_invitation() -> void:
 		var inter: Area2D = _peer_target.get_node_or_null("PlaymateInteractor")
 		if inter != null and inter.has_method("interact"): inter.interact(playmate)
 		_is_inviting_peer = false; _wander_timer = 2.0
-
 func _shout_dialogue(text: String) -> void:
 	var inter: Area2D = playmate.get_node_or_null("PlaymateInteractor") if playmate != null else null
 	if inter != null and inter.has_method("show_dialogue"): inter.show_dialogue(text, 2.5)
-
-func _get_pos(n: Node2D) -> Vector2: return n.global_position if (n != null and (n.global_position != Vector2.ZERO or n.position == Vector2.ZERO)) else (n.position if n != null else Vector2.ZERO)
-func _get_peer_playmates() -> Array[Node2D]: return PlaymateKidBehavior.find_peer_playmates(playmate if playmate != null else self)
-func _find_uninvited_friends() -> Array[Node2D]: return _get_peer_playmates().filter(func(n: Node2D) -> bool: return not n.get("is_invited"))
-func _get_active_base() -> Node2D: return PlaymateKidBehavior.find_active_base(self)
