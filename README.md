@@ -621,3 +621,19 @@ Run these physics regressions from the project root:
 godot --headless --fixed-fps 60 -s test/test_playmate_navigation.gd
 godot --headless --fixed-fps 60 -s test/test_taguan_navigation_rounds.gd
 ```
+
+## Sprint stamina
+
+Players and playmates have 100 stamina. Moving while sprinting drains 25 per
+real second; walking or standing restores 15 per second. An empty budget forces
+a 70px/s slow walk until at least 25 stamina returns. Normal walking speed stays
+unchanged. Run can remain requested during recovery and resumes when available;
+toggle it off to cancel. Toggling run while standing does not consume stamina.
+
+The **Lakas** meter appears above the touch joystick when energy is below full,
+changes to **Pagod** during exhaustion, and fades away when recovered. It does
+not intercept touch input. Returning home restores player and playmate stamina.
+NPCs choose hiding routes that fit their current stamina and countdown budget.
+
+Run `godot --headless --fixed-fps 60 -s test/test_stamina_controller.gd` for the
+shared rules, speed limits, run-button synchronization, meter, and rest checks.
