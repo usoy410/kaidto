@@ -58,6 +58,10 @@ func _finish_outing(was_caught: bool) -> void:
 	if cycle.current_hour >= cycle.curfew_hour:
 		cycle.current_day += 1
 		cycle.day_tick.emit(cycle.current_day)
+	player.set_running_mode(false)
+	player.movement_ctrl.stamina.reset()
+	for kid in get_tree().get_nodes_in_group("playmates"):
+		kid.navigator.stamina.reset()
 	cycle.set_fast_forward(false)
 	cycle.set_time(13.0)
 	var camera := player.get_node_or_null("Camera2D") as Camera2D

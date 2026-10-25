@@ -26,12 +26,16 @@ var acceleration: float = 900.0
 ## Deceleration rate when releasing movement keys or stick.
 var friction: float = 1200.0
 
-## Whether running mode is currently toggled on.
-var is_running: bool = false:
+## Shared energy budget; keep requested sprint separate from exhaustion lockout.
+var stamina := StaminaController.new()
+var _run_requested := false
+## Effective running state used by animation, sound, and the run button.
+var is_running: bool:
+	get: return _run_requested and not stamina.exhausted
 	set(value):
-		if is_running != value:
-			is_running = value
-			running_mode_toggled.emit(is_running)
+		var was_running := is_running
+		_run_requested = value
+		if was_running != is_running: running_mode_toggled.emit(is_running)
 
 ## Direct analog movement vector supplied by mobile virtual joystick or touch controls.
 var touch_movement_vector: Vector2 = Vector2.ZERO
@@ -81,7 +85,11 @@ func get_movement_input() -> Vector2:
 
 ## Smoothly accelerates or decelerates current velocity toward the target velocity.
 func calculate_velocity(current_velocity: Vector2, input_vector: Vector2, delta: float) -> Vector2:
-	var target_speed := sprint_speed if is_running else speed
+	var was_running := is_running
+	stamina.update(delta, _run_requested, input_vector != Vector2.ZERO and current_velocity.length() > 1.0)
+	if was_running != is_running: running_mode_toggled.emit(is_running)
+	if stamina.exhausted: current_velocity = current_velocity.limit_length(stamina.exhausted_speed)
+	var target_speed := stamina.get_speed(speed, sprint_speed, _run_requested)
 	var target_velocity := input_vector * target_speed
 
 	if input_vector != Vector2.ZERO:
@@ -125,4 +133,4 @@ func on_movement_stopped(delta: float) -> void:
 
 ## Toggles running / sprinting state.
 func toggle_running() -> void:
-	is_running = not is_running
+	is_running = not _run_requested

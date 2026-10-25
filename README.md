@@ -569,3 +569,49 @@ godot --headless -s test/test_maiba_taya.gd
 godot --editor
 ```
 
+## UI typography
+
+The UI uses **Patrick Hand**, an OFL-licensed handwritten font, as its project
+font. HUD text, keyboard hints, dialogue, and minigame labels share it; scaled
+clock/signboard text uses MSDF rendering for smooth edges. Notifications wrap
+inside the wooden signboard, and NPC speech leaves room for prompts and names.
+See [asset credits](assets/CREDITS.md) for attribution and the included license.
+
+Run `godot --headless -s test/test_readable_ui_font.gd` to check font inheritance,
+notification wrapping, and representative text fitting at 1080x720.
+
+## NPC navigation
+
+Playmates use body-clearance paths around solid world props. Direct routes are
+preferred; blocked routes use a local 24-pixel A* grid and collision-checked
+waypoints. Search is bounded to 12,000 cells with a 192-pixel detour margin;
+very large or enclosed routes can fail safely instead of running in place.
+Moving destinations refresh at most four times a second.
+
+Hiding assignments reject solid, unreachable, and crowded spots. Saved/caught
+sideline positions shift around nearby obstacles, while ambient wandering cannot
+replace an active Taguan recovery goal. Hiders become hidden only after actually
+reaching their assigned cover.
+
+Run these physics regressions from the project root:
+
+```bash
+godot --headless --fixed-fps 60 -s test/test_playmate_navigation.gd
+godot --headless --fixed-fps 60 -s test/test_taguan_navigation_rounds.gd
+```
+
+## Sprint stamina
+
+Players and playmates have 100 stamina. Moving while sprinting drains 25 per
+real second; walking or standing restores 15 per second. An empty budget forces
+a 70px/s slow walk until at least 25 stamina returns. Normal walking speed stays
+unchanged. Run can remain requested during recovery and resumes when available;
+toggle it off to cancel. Toggling run while standing does not consume stamina.
+
+The **Lakas** meter appears above the touch joystick when energy is below full,
+changes to **Pagod** during exhaustion, and fades away when recovered. It does
+not intercept touch input. Returning home restores player and playmate stamina.
+NPCs choose hiding routes that fit their current stamina and countdown budget.
+
+Run `godot --headless --fixed-fps 60 -s test/test_stamina_controller.gd` for the
+shared rules, speed limits, run-button synchronization, meter, and rest checks.

@@ -24,9 +24,23 @@ var facing_direction: FacingDirection = FacingDirection.SOUTH:
 		if facing_direction != value:
 			facing_direction = value; facing_direction_changed.emit(facing_direction)
 
-var target_position: Vector2 = Vector2.ZERO; var follow_target_node: Node2D = null
-var threat_node: Node2D = null; var threat_position: Vector2 = Vector2.ZERO
-var has_target: bool = false; var is_sprinting: bool = false
+## Target world position the playmate is navigating towards.
+var target_position: Vector2 = Vector2.ZERO
+## Active follow target node and threat detection references for steering modes.
+var follow_target_node: Node2D = null
+var threat_node: Node2D = null
+var threat_position: Vector2 = Vector2.ZERO
+
+## Whether active autonomous movement towards target_position is enabled.
+var has_target: bool = false
+
+## Each playmate owns a separate budget, including while idle or visually masked.
+var stamina := StaminaController.new()
+var _sprint_requested := false
+## Effective sprint state drives animation and footsteps without losing intent.
+var is_sprinting: bool:
+	get: return _sprint_requested and not stamina.exhausted
+	set(value): _sprint_requested = value
 var _path := PackedVector2Array()
 var _needs_path := true
 var _repath_timer := 0.0
@@ -80,8 +94,8 @@ func stop_movement() -> void:
 	_path.clear()
 	obstacle_avoider.reset()
 
-
 ## Computes updated velocity and facing direction with multi-whisker radar awareness.
+## Returns a dictionary: {"velocity": Vector2, "reached": bool}
 func process_navigation(
 	current_pos: Vector2,
 	current_velocity: Vector2,
@@ -89,6 +103,7 @@ func process_navigation(
 	space_state: PhysicsDirectSpaceState2D = null,
 	exclude_rids: Array[RID] = []
 ) -> Dictionary:
+	stamina.update(delta, _sprint_requested, has_target and current_velocity.length() > 1.0)
 	var raw_dir := Vector2.ZERO
 	var should_stop := false
 
@@ -132,7 +147,7 @@ func process_navigation(
 				raw_dir = (_path[0] - current_pos).normalized()
 
 	if should_stop or raw_dir.is_zero_approx():
-		var decel := apply_friction(current_velocity, delta)
+		var decel := current_velocity.move_toward(Vector2.ZERO, friction * delta)
 		return {"velocity": decel, "reached": should_stop}
 
 	obstacle_avoider.update_stuck_watchdog(current_pos, has_target, delta)
@@ -142,7 +157,7 @@ func process_navigation(
 	if not move_dir.is_zero_approx() and (cur_speed > 8.0 or raw_dir.length_squared() > 0.05):
 		facing_direction = Direction8.from_vector(move_dir)
 
-	var target_speed := sprint_speed if is_sprinting else walk_speed
+	var target_speed := stamina.get_speed(walk_speed, sprint_speed, _sprint_requested)
 	# Smooth standoff deceleration curve when nearing follow distance
 	if steering_mode == SteeringMode.FOLLOW:
 		var target_pos := follow_target_node.global_position if is_instance_valid(follow_target_node) else target_position
@@ -154,9 +169,12 @@ func process_navigation(
 
 	var desired_velocity := move_dir * target_speed
 	var new_velocity := current_velocity.move_toward(desired_velocity, acceleration * delta)
+	if stamina.exhausted:
+		new_velocity = new_velocity.limit_length(stamina.exhausted_speed)
 	return {"velocity": new_velocity, "reached": false}
 
 
 ## Applies deceleration when the character is stopping or idle.
 func apply_friction(current_velocity: Vector2, delta: float) -> Vector2:
+	stamina.update(delta, false, false)
 	return current_velocity.move_toward(Vector2.ZERO, friction * delta)
