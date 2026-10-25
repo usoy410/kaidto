@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ce66wrcjj85ek" path="res://scenes/objects/trees/tree_large.gd" id="1_tree_script"]
 [ext_resource type="Texture2D" uid="uid://bejdw6thblw48" path="res://assets/sprites/environment/tilesets/props_tilesets.png" id="2_8o1cm"]
+[ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_trunk"]
 radius = 25.000006
@@ -10,6 +11,10 @@ height = 90.00001
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_trunk"]
 cull_mode = 0
 polygon = PackedVector2Array(-35, -25, -25, -42, 5, -48, 35, -42, 45, -25, 35, -8, 5, -2, -25, -8)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_canopy"]
+radius = 95.0
+height = 230.0
 
 [node name="TreeLarge" type="StaticBody2D" unique_id=928394703]
 y_sort_enabled = true
@@ -29,3 +34,10 @@ shape = SubResource("CapsuleShape2D_trunk")
 
 [node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=148192837]
 occluder = SubResource("OccluderPolygon2D_trunk")
+
+[node name="PropOcclusionArea2D" type="Area2D" parent="." unique_id=718294012]
+position = Vector2(9, -170)
+script = ExtResource("3_occlusion_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PropOcclusionArea2D" unique_id=718294013]
+shape = SubResource("CapsuleShape2D_canopy")

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://musg2dsi6ns4" path="res://scenes/objects/house/house.gd" id="1_house_script"]
 [ext_resource type="Texture2D" uid="uid://b3h80k5oaoid8" path="res://assets/sprites/objects/buildings/house1.png" id="1_texture"]
+[ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_w1d0y"]
 radius = 114.21289
@@ -10,6 +11,9 @@ height = 287.2261
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_house1"]
 cull_mode = 0
 polygon = PackedVector2Array(-81.2, -259.4, -133.0, -329.8, -120.0, -416.2, -49.6, -468.0, 36.8, -455.0, 87.2, -424.6, 139.0, -354.2, 126.0, -267.8, 55.6, -216.0, -30.8, -229.0)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_house_occlusion"]
+size = Vector2(320, 240)
 
 [node name="House" type="StaticBody2D" unique_id=1836429152 groups=["houses", "props"]]
 y_sort_enabled = true
@@ -29,3 +33,10 @@ shape = SubResource("CapsuleShape2D_w1d0y")
 
 [node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=981273641]
 occluder = SubResource("OccluderPolygon2D_house1")
+
+[node name="PropOcclusionArea2D" type="Area2D" parent="." unique_id=192847101]
+position = Vector2(0, -485)
+script = ExtResource("3_occlusion_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PropOcclusionArea2D" unique_id=192847102]
+shape = SubResource("RectangleShape2D_house_occlusion")
