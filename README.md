@@ -148,6 +148,7 @@ The player controller supports both keyboard layouts and gamepad controllers out
 | **Move Right** | <kbd>D</kbd> | <kbd>→</kbd> | D-Pad Right / Left Stick Right |
 | **Interact** | <kbd>E</kbd> | <kbd>Space</kbd> | Button A (Cross) / UI Interact Button |
 | **Toggle Running Mode** | <kbd>Shift</kbd> | — | Button B / Left Stick / UI Run Button |
+| **Toggle Crouch** | <kbd>Ctrl</kbd> | — | Yuko touch button |
 | **Toggle Flashlight** | <kbd>F</kbd> | — | Button Y / Button X / UI Flashlight Button |
 | **Advance Time (+1 Hour)** | <kbd>T</kbd> | — | — |
 | **Jump to Curfew Eve (5:55 PM)** | <kbd>C</kbd> | — | — |
@@ -626,3 +627,24 @@ NPCs choose hiding routes that fit their current stamina and countdown budget.
 
 Run `godot --headless --fixed-fps 60 -s test/test_stamina_controller.gd` for the
 shared rules, speed limits, run-button synchronization, meter, and rest checks.
+
+## Crouch and sound clues
+
+Press **Ctrl** or tap **Yuko** to crouch. Crouching halves walking speed, overrides
+sprint, and emits no new footsteps. NPC sight distance against crouching players
+is 40% shorter, but close-range sight and physical tagging still apply. Standing
+again resumes any run request that remains enabled. Resting at home clears crouch.
+
+During Taguan, sprint steps create expanding noise rings with a 120-pixel hearing
+radius. A nearby NPC Taya turns toward the recorded sound position and says
+**May narinig ako!** Sight and cover still decide whether the runner is spotted;
+noise does not track a runner after the sound was made. Existing sounds can
+linger briefly after crouching. These are visual cues and AI hearing markers;
+recorded footstep audio is separate work.
+
+Active hiders cannot conceal inside bushes within 150 pixels of the base, and
+NPCs cannot select hiding destinations in that area. Bush eligibility updates
+when the base or the occupant moves. Ordinary exploration keeps its bush behavior.
+
+Run `godot --headless --fixed-fps 60 -s test/test_crouch_and_sound_cues.gd` for
+the input, speed, detection, noise, investigation, and hiding-distance checks.

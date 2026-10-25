@@ -59,6 +59,7 @@ func _finish_outing(was_caught: bool) -> void:
 		cycle.current_day += 1
 		cycle.day_tick.emit(cycle.current_day)
 	player.set_running_mode(false)
+	player.movement_ctrl.is_crouching = false
 	player.movement_ctrl.stamina.reset()
 	for kid in get_tree().get_nodes_in_group("playmates"):
 		kid.navigator.stamina.reset()

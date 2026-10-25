@@ -109,6 +109,8 @@ func _init() -> void:
 	world.add_child(rock_prop)
 
 	playmate.position = Vector2(100, 200)
+	# Exercise the 65% curiosity branch deterministically instead of failing randomly.
+	seed(1)
 	var curiosity_triggered := KidBehaviorScript.trigger_curiosity_wander(playmate, playmate.position, [])
 	assert(curiosity_triggered == true, "Curiosity wander should be triggered on nearby curious prop")
 	assert(playmate.has_target == true, "Playmate should have target destination")

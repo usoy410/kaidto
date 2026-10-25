@@ -29,9 +29,15 @@ var friction: float = 1200.0
 ## Shared energy budget; keep requested sprint separate from exhaustion lockout.
 var stamina := StaminaController.new()
 var _run_requested := false
+## Crouch overrides sprint intent and notifies the existing run-button binding.
+var is_crouching: bool = false:
+	set(value):
+		var was_running := is_running
+		is_crouching = value
+		if was_running != is_running: running_mode_toggled.emit(is_running)
 ## Effective running state used by animation, sound, and the run button.
 var is_running: bool:
-	get: return _run_requested and not stamina.exhausted
+	get: return _run_requested and not stamina.exhausted and not is_crouching
 	set(value):
 		var was_running := is_running
 		_run_requested = value
@@ -86,10 +92,12 @@ func get_movement_input() -> Vector2:
 ## Smoothly accelerates or decelerates current velocity toward the target velocity.
 func calculate_velocity(current_velocity: Vector2, input_vector: Vector2, delta: float) -> Vector2:
 	var was_running := is_running
-	stamina.update(delta, _run_requested, input_vector != Vector2.ZERO and current_velocity.length() > 1.0)
+	stamina.update(delta, _run_requested and not is_crouching, input_vector != Vector2.ZERO and current_velocity.length() > 1.0)
 	if was_running != is_running: running_mode_toggled.emit(is_running)
 	if stamina.exhausted: current_velocity = current_velocity.limit_length(stamina.exhausted_speed)
 	var target_speed := stamina.get_speed(speed, sprint_speed, _run_requested)
+	if is_crouching: target_speed = stamina.get_speed(speed, sprint_speed, false) * 0.5
+	if is_crouching: current_velocity = current_velocity.limit_length(target_speed)
 	var target_velocity := input_vector * target_speed
 
 	if input_vector != Vector2.ZERO:
