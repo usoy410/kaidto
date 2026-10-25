@@ -1,12 +1,7 @@
 class_name FootstepSpawner
 extends RefCounted
 
-## Spawns dynamic footstep sound markers and triggers Call of Duty style screen directional cues.
-##
-## Rules:
-## 1. Strictly active ONLY when Tagu-taguan match is currently on (COUNTING or SEEKING).
-## 2. Emits directional screen sound cues via FootstepIndicatorOverlay pointing to footstep sound origin.
-## 3. Registers FootstepCue markers for NPC Seeker AI hearing without leaving ground footprint decals.
+## Emits Taguan sound markers and screen cues; crouch is completely silent.
 
 const FootstepCueScene = preload("res://scenes/effects/footstep_cue.gd")
 
@@ -16,7 +11,6 @@ var sprint_step_distance_threshold: float = 26.0
 var _last_position: Vector2 = Vector2.ZERO
 var _accumulated_distance: float = 0.0
 var _is_initialized: bool = false
-
 
 ## Evaluates movement distance and triggers sound cues if Tagu-taguan is active.
 func process_steps(character: Node2D, is_sprinting: bool, facing_vector: Vector2) -> void:
@@ -31,6 +25,9 @@ func process_steps(character: Node2D, is_sprinting: bool, facing_vector: Vector2
 
 	var dist := current_pos.distance_to(_last_position)
 	_last_position = current_pos
+	if StealthRules.is_crouching(character):
+		_accumulated_distance = 0.0
+		return
 
 	if dist <= 0.2 or dist > 150.0:
 		return
@@ -45,13 +42,11 @@ func process_steps(character: Node2D, is_sprinting: bool, facing_vector: Vector2
 
 	if _accumulated_distance >= threshold:
 		_accumulated_distance = 0.0
-		_spawn_cue(character, current_pos, facing_vector)
+		_spawn_cue(character, current_pos, facing_vector, is_sprinting)
 		_notify_screen_overlay(character, current_pos)
 
-
-func _spawn_cue(character: Node2D, pos: Vector2, facing_dir: Vector2) -> void:
+func _spawn_cue(character: Node2D, pos: Vector2, facing_dir: Vector2, sprinting: bool) -> void:
 	var cue := FootstepCueScene.new()
-	cue.global_position = pos + Vector2(0, -4.0)
 
 	var target_parent: Node = null
 	if character.is_inside_tree() and character.get_tree() != null and character.get_tree().current_scene != null:
@@ -62,8 +57,14 @@ func _spawn_cue(character: Node2D, pos: Vector2, facing_dir: Vector2) -> void:
 		target_parent = character
 
 	target_parent.add_child(cue)
+	cue.global_position = pos
 	cue.setup(character, facing_dir)
-
+	cue.hearing_radius = 120.0 if sprinting else 60.0
+	if sprinting:
+		var pulse := SprintNoisePulse.new()
+		pulse.source = character
+		target_parent.add_child(pulse)
+		pulse.global_position = pos
 
 func _notify_screen_overlay(character: Node2D, pos: Vector2) -> void:
 	var overlays: Array[Node] = []
@@ -86,7 +87,6 @@ func _notify_screen_overlay(character: Node2D, pos: Vector2) -> void:
 		if overlay != null and overlay.has_method("trigger_footstep_cue"):
 			overlay.trigger_footstep_cue(pos, character)
 
-
 ## Checks if a Tagu-taguan match is actively in progress.
 static func is_taguan_match_active(node: Node) -> bool:
 	if node == null:
@@ -106,7 +106,6 @@ static func is_taguan_match_active(node: Node) -> bool:
 		if p != null and (int(p) == 2 or int(p) == 3):
 			return true
 	return false
-
 
 ## Line of sight check between player and target character.
 static func can_player_see_target(player: Node2D, target: Node2D) -> bool:

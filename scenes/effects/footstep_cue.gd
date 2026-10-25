@@ -16,6 +16,8 @@ const FootstepTexture: Texture2D = preload("res://assets/sprites/effects/footste
 @export var source_character: Node2D = null
 @export var show_ground_footprints: bool = false
 
+var hearing_radius := 120.0
+
 var _time_alive: float = 0.0
 var _sprite: Sprite2D = null
 

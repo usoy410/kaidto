@@ -23,7 +23,7 @@ static func choose(hider: Node2D, candidates: Array[Vector2], assigned: Dictiona
 		positions.append(base + Vector2.from_angle(angle + index * TAU / 24.0) * (160.0 + (index % 3) * 40.0))
 	for point: Vector2 in positions:
 		if hider.global_position.distance_to(point) > max_distance: continue
-		if point.distance_to(base) < 100.0 or not PlaymatePathPlanner.is_walkable(point, space, exclude): continue
+		if point.distance_to(base) < StealthRules.MIN_HIDING_DISTANCE or not PlaymatePathPlanner.is_walkable(point, space, exclude): continue
 		var occupied := false
 		for other in assigned:
 			if other != hider and point.distance_to(assigned[other]) < SPACING: occupied = true

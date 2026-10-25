@@ -18,7 +18,7 @@ static func can_see(player: Node2D, target: Node2D) -> bool:
 		var powered := bool(player.get("flashlight_on")) if "flashlight_on" in player else false
 		if "flashlight_equipped" in player:
 			powered = powered and player.flashlight_equipped
-		if not powered or offset.length() > BEAM_DISTANCE:
+		if not powered or offset.length() > StealthRules.detection_distance(target, BEAM_DISTANCE):
 			return false
 		var beam := player.get_node_or_null("flashlight") as PointLight2D
 		var angle := beam.global_rotation if beam != null else Direction8.to_angle(player.facing_direction)

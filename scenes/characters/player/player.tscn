@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://bc8quxjw1w2vu" path="res://assets/sprites/characters/player/light_circle.png" id="4_hss88"]
 [ext_resource type="Texture2D" uid="uid://dq03m1aakwaxg" path="res://assets/sprites/characters/player/flashlight.png" id="5_qd3e3"]
 
+[ext_resource type="Script" path="res://scenes/characters/player/components/player_stealth.gd" id="6_stealth"]
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_686vu"]
 atlas = ExtResource("2_t61fv")
 region = Rect2(0, 0, 128, 128)
@@ -478,3 +480,6 @@ shape = SubResource("CapsuleShape2D_l2vrj")
 position = Vector2(0, -35)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
+
+[node name="PlayerStealth" type="Node" parent="."]
+script = ExtResource("6_stealth")

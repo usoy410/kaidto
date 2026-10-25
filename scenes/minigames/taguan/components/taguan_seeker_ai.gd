@@ -4,6 +4,8 @@ extends RefCounted
 
 const PlaymateScript = preload("res://scenes/characters/npc/playmate.gd")
 
+var hearing := TaguanHearing.new()
+
 var seeker_scan_timer: float = 0.0
 var seeker_is_scanning: bool = false
 var patrol_spots_visited: int = 0
@@ -11,6 +13,7 @@ var sneak_attempt_timer: float = 3.0
 
 ## Resets AI state for the seeking phase.
 func reset() -> void:
+	hearing.reset()
 	seeker_scan_timer = 0.0
 	seeker_is_scanning = false
 	patrol_spots_visited = 0
@@ -40,58 +43,9 @@ func check_sight_and_sound_all(taya: Node2D, hiders: Array[Node2D], saved_hiders
 	if not spotted_list.is_empty():
 		return spotted_list
 
-	# 2. Sound / Rustling footsteps check: if a hider is moving nearby, turn towards them and investigate
-	for h in hiders:
-		if h == null or h == taya or saved_hiders.has(h) or caught_hiders.has(h):
-			continue
-		if ("is_hidden" not in h or not h.is_hidden):
-			var is_moving_fast: bool = false
-			if "velocity" in h and h.velocity is Vector2:
-				is_moving_fast = (h.velocity as Vector2).length_squared() > 1000.0
-			elif "is_sprinting" in h:
-				is_moving_fast = bool(h.is_sprinting)
-
-			var dist: float = taya.global_position.distance_to(h.global_position)
-			if (is_moving_fast and dist < 140.0) or (dist < 85.0 and "velocity" in h and (h.velocity as Vector2).length_squared() > 80.0):
-				var dir_to_h := (h.global_position - taya.global_position).normalized()
-				taya.facing_direction = Direction8.from_vector(dir_to_h)
-				if taya.vision_cone != null:
-					taya.vision_cone.align_to_direction(taya.facing_direction)
-					if taya.vision_cone.can_see_target(h):
-						spotted_list.append(h)
-						return spotted_list
-				# Heard footsteps: guess location and walk over to investigate
-				if not taya.has_target:
-					seeker_is_scanning = false
-					taya.move_to(h.global_position, false)
-				break
-
-	# 3. Check for nearby FootstepCue markers to investigate sound origin
-	var cues: Array = []
-	if taya.is_inside_tree() and taya.get_tree() != null:
-		cues = taya.get_tree().get_nodes_in_group("footstep_cues")
-	elif taya.get_parent() != null:
-		for child in taya.get_parent().get_children():
-			if child.is_in_group("footstep_cues"):
-				cues.append(child)
-
-	for cue in cues:
-		if cue is Node2D and is_instance_valid(cue):
-			var src: Node2D = cue.get("source_character")
-			if src != null and src != taya and not saved_hiders.has(src) and not caught_hiders.has(src):
-				if taya.global_position.distance_to(cue.global_position) < 120.0:
-					var to_cue: Vector2 = (cue.global_position - taya.global_position).normalized()
-					taya.facing_direction = Direction8.from_vector(to_cue)
-					if taya.vision_cone != null:
-						taya.vision_cone.align_to_direction(taya.facing_direction)
-						if taya.vision_cone.can_see_target(src):
-							spotted_list.append(src)
-							return spotted_list
-					# Move to the footstep cue to check it out
-					if not taya.has_target:
-						seeker_is_scanning = false
-						taya.move_to(cue.global_position, false)
-					break
+	var heard := hearing.investigate(taya, hiders, saved_hiders, caught_hiders)
+	if heard != null: spotted_list.append(heard)
+	if taya.has_target: seeker_is_scanning = false
 
 	return spotted_list
 
