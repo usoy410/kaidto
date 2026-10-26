@@ -1,41 +1,38 @@
 [gd_scene format=3 uid="uid://1hwprusqp3r6"]
 
 [ext_resource type="Script" uid="uid://musg2dsi6ns4" path="res://scenes/objects/house/house.gd" id="1_house_script"]
-[ext_resource type="Texture2D" uid="uid://c3khta73gplxc" path="res://assets/sprites/objects/buildings/house2.png" id="2_sqw6m"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/buildings/crayon/nipa_house_v001.png" id="2_sqw6m"]
 [ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_w1d0y"]
-radius = 114.21289
-height = 324.11273
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_foundation"]
+points = PackedVector2Array(-154, -75, 0, 0, 164, -75, 10, -150)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_house_nipa"]
 cull_mode = 0
-polygon = PackedVector2Array(-107.0, -267.9, -158.8, -338.3, -145.8, -424.7, -75.4, -476.6, 11.0, -463.5, 93.0, -414.1, 144.8, -343.7, 131.8, -257.3, 61.4, -205.4, -25.0, -218.5)
+polygon = PackedVector2Array(-154, -75, 0, 0, 164, -75, 10, -150)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nipa_occlusion"]
-size = Vector2(320, 240)
+size = Vector2(400, 360)
 
 [node name="House" type="StaticBody2D" unique_id=1836429152 groups=["houses", "props"]]
 y_sort_enabled = true
 script = ExtResource("1_house_script")
+door_offset = Vector2(-104, 0)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1972101460]
-position = Vector2(1, -306)
+texture_filter = 2
 texture = ExtResource("2_sqw6m")
-offset = Vector2(0, -111)
+offset = Vector2(-14, -209)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=518042811]
 z_index = 1
-position = Vector2(-6.999995, -341)
-rotation = -1.0279989
-scale = Vector2(0.9999998, 0.9999998)
-shape = SubResource("CapsuleShape2D_w1d0y")
+shape = SubResource("ConvexPolygonShape2D_foundation")
 
 [node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=981273642]
 occluder = SubResource("OccluderPolygon2D_house_nipa")
 
 [node name="PropOcclusionArea2D" type="Area2D" parent="." unique_id=292847101]
-position = Vector2(0, -485)
+position = Vector2(0, -210)
 script = ExtResource("3_occlusion_script")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PropOcclusionArea2D" unique_id=292847102]
