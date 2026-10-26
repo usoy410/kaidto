@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c0eq7powq5mpa"]
 
 [ext_resource type="Script" uid="uid://ce66wrcjj85ek" path="res://scenes/objects/trees/tree_large.gd" id="1_tree_script"]
-[ext_resource type="Texture2D" uid="uid://bejdw6thblw48" path="res://assets/sprites/environment/tilesets/props_tilesets.png" id="2_8o1cm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/base_tree_v001.png" id="2_8o1cm"]
 [ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_trunk"]
@@ -21,11 +21,10 @@ y_sort_enabled = true
 script = ExtResource("1_tree_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1202487641]
-position = Vector2(9, -31)
+texture_filter = 2
+position = Vector2(5, 0)
 texture = ExtResource("2_8o1cm")
-offset = Vector2(0, -125)
-region_enabled = true
-region_rect = Rect2(35.573486, 53.46338, 272, 384)
+offset = Vector2(0, -162)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=605921087]
 position = Vector2(5, -25)
