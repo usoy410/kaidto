@@ -45,11 +45,26 @@ scale, perspective and Y sorting; sample props do not have gameplay collisions.
 | Base tree | 272 × 384 | `environment/crayon/props/base_tree_v001.png` |
 | Nipa house | 512 × 512 | `objects/buildings/crayon/nipa_house_v001.png` |
 
-The environment samples are not yet replacements for the barrio's props or
-terrain. Its existing terrain uses 920×460 cells; production adoption needs
-terrain transitions, placement, collision and occlusion review. NPCs still use
-their existing art. No NPC variations, extra houses, UI art, or audio were part
-of this first sample set.
+The crayon base tree and hiding bush now replace the corresponding props across
+the barrio. Their existing collision shapes, concealment areas, shadow polygons
+and fade triggers are preserved. Sprite offsets align the visible roots and bush
+base with their ground positions. Coconut trees still use their existing art.
+
+![Base tree in the barrio](barrio_tree_front.png)
+
+Walking behind the canopy fades the tree; leaving restores its opacity.
+
+![Canopy fades behind the player](barrio_tree_fade.png)
+
+Entering a hiding bush conceals the player and fades the bush. The 150px active
+base exclusion rule still applies during Taguan.
+
+![Player concealed in a bush](barrio_bush_hiding.png)
+
+Grass, dirt and nipa house remain samples. The existing terrain uses 920×460
+cells; production adoption needs terrain transitions, placement, collision and
+occlusion review. NPCs retain their existing art. No NPC variations, extra
+houses, UI art, or audio were part of this first sample set.
 
 ## Sources and reproduction
 
