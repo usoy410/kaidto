@@ -1,23 +1,39 @@
-# Crayon asset review
+# Crayon source artwork
 
-Create and review one asset at a time. Version filenames instead of replacing
-approved drawings. Raw sources live here; exported review sprites live under
-`assets/sprites/characters/player/crayon/review/`. Review sprites are not yet
-wired into gameplay.
+The owner approved `characters/kaidto/idle_down/kaidto_idle_down_v001.png`
+as the style reference, then authorized completing the planned set sequentially.
+Every subsequent source was generated individually and inspected before export.
+The remaining assets are a first implementation for visual review, not individual
+user approvals. Original PNGs are retained without modification.
 
-## 001 — Kaidto, idle, down
+## Organization
 
-- Status: awaiting visual review.
-- Source: `characters/kaidto/idle_down/kaidto_idle_down_v001.png` (1254 × 1254).
-- Runtime review: `assets/sprites/characters/player/crayon/review/kaidto_idle_down_v001.png` (128 × 128, transparent PNG).
-- Source generated with OpenAI image generation from the user's supplied Kaidto
-  visual style guide; runtime copy exported with Lanczos downsampling.
-- Warm crayon texture, cream shirt, red neckerchief, brown shorts and sandals.
-- Frame matches the existing player's 128 × 128 frame dimensions. Visible body
-  scale and ground alignment must be checked when integrating the approved art.
-- Intended foot anchor: approximately (64, 116) in the review texture. For a
-  centered Sprite2D, offset approximately (0, -52) places feet at the node origin;
-  do not inherit the old sprite's position and offset blindly.
-- Future character artwork uses four facing directions; movement retains free
-  diagonals. Only the down idle pose exists in this review.
-- Next asset is selected after feedback; do not generate the remaining set yet.
+- `characters/kaidto/idle_{direction}/`: four standalone idle views.
+- `characters/kaidto/walk_{direction}/`: four-frame 2×2 source sheets, reading order.
+- `characters/kaidto/crouch_{direction}/`: four standalone crouch views.
+- `environment/terrain/`: grass and dirt ground samples.
+- `environment/props/`: hiding bush and base tree.
+- `environment/buildings/`: nipa house.
+
+Directions are `down`, `up`, `left`, and `right`; filenames use version `v001`.
+New revisions should use a new version rather than overwrite approved sources.
+`.gdignore` keeps full-resolution sources out of Godot imports and exports.
+
+## Export
+
+Run `bash tools/art/export_crayon.sh` from the repository (requires ImageMagick 7).
+It crops transparent margins, sizes game exports, and generates GitHub previews.
+Character crop bounds use a 5% alpha silhouette so faint stray source pixels do
+not shift the body. Source colors and alpha within the crop are retained.
+
+Player frames are 128×128, with standing art about 84px tall and crouching art
+about 68px tall. All share foot anchor (64,116). The centered AnimatedSprite2D
+has offset (0,-52), with no additional position offset, placing feet at its
+parent origin for Y sorting. Linear texture filtering preserves the crayon edges.
+
+The original `assets/sprites/characters/player/crayon/review/` export remains the
+first review copy. Runtime animations use the separate `idle/`, `walk/`, and
+`crouch/` folders. Do not substitute the original review copy into the animation
+set: its scale differs from the normalized game exports.
+
+See [the gallery](../../../docs/art/crayon/README.md) for previews and limitations.

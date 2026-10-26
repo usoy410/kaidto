@@ -205,7 +205,7 @@ func _physics_process(delta: float) -> void:
 
 	_was_moving = is_moving
 	velocity = movement_ctrl.calculate_velocity(velocity, input_vector, delta)
-	animator_ctrl.update_animation(facing_direction, is_moving, is_running, speed, sprint_speed)
+	animator_ctrl.update_animation(facing_direction, is_moving, is_running, speed, sprint_speed, movement_ctrl.is_crouching)
 	flashlight_ctrl.update_transform(delta, facing_direction)
 	move_and_slide()
 	footstep_spawner.process_steps(self, is_running, Direction8.to_vector(facing_direction))
@@ -260,6 +260,6 @@ func is_player_glow_on() -> bool: return player_glow_enabled
 ## Animation & Direction API
 func _get_direction_angle(direction: FacingDirection) -> float: return Direction8.to_angle(direction)
 func _update_animation(is_moving: bool) -> void:
-	animator_ctrl.update_animation(facing_direction, is_moving, is_running, speed, sprint_speed)
+	animator_ctrl.update_animation(facing_direction, is_moving, is_running, speed, sprint_speed, movement_ctrl.is_crouching)
 func _resolve_animation_name(direction: FacingDirection, is_moving: bool) -> String:
 	return animator_ctrl.resolve_animation_name(direction, is_moving)
