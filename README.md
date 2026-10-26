@@ -2,6 +2,11 @@
 
 A 2D Isometric / Top-Down game developed with **Godot 4.7**.
 
+View the [crayon asset gallery](docs/art/crayon/README.md) for Kaidto's four-facing
+idle, walk and crouch artwork, an animated preview, and environment samples.
+Free diagonal movement remains supported. Open
+`scenes/art_preview/crayon_preview.tscn` and press F6 for the art preview.
+
 ---
 
 ## 📁 Project Architecture & Directory Structure
