@@ -79,7 +79,7 @@ house_owner = "Carlo"
 
 [node name="House" parent="." unique_id=332444125 instance=ExtResource("7_44m1p")]
 z_index = 1
-position = Vector2(504, 275)
+position = Vector2(492, 9)
 house_owner = "Jun-jun"
 
 [node name="House3" parent="." unique_id=1836429153 instance=ExtResource("5_qwou4")]
@@ -89,7 +89,7 @@ house_owner = "Maya"
 
 [node name="House4" parent="." unique_id=332444126 instance=ExtResource("7_44m1p")]
 z_index = 1
-position = Vector2(-600, 240)
+position = Vector2(-612, -26)
 
 [node name="House5" parent="." unique_id=1836429154 instance=ExtResource("5_qwou4")]
 z_index = 1
@@ -199,7 +199,7 @@ z_index = 1
 y_sort_enabled = true
 
 [node name="Junjun" parent="Playmates" unique_id=2331127 instance=ExtResource("11_playmate")]
-position = Vector2(504, 311)
+position = Vector2(388, 9)
 archetype = 1
 
 [node name="Carlo" parent="Playmates" unique_id=1069503796 instance=ExtResource("11_playmate")]

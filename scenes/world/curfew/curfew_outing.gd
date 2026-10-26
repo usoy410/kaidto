@@ -20,7 +20,7 @@ func _ready() -> void:
 	tanod.player_caught.connect(_on_caught)
 	player.interacted.connect(_on_interacted)
 	_sign = Label.new()
-	_sign.position = Vector2(-100, 8)
+	_sign.position = home.door_offset + Vector2(-100, 12)
 	_sign.size.x = 200
 	_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sign.text = "Bahay mo"

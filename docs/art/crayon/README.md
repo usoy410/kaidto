@@ -61,10 +61,21 @@ base exclusion rule still applies during Taguan.
 
 ![Player concealed in a bush](barrio_bush_hiding.png)
 
-Grass, dirt and nipa house remain samples. The existing terrain uses 920×460
-cells; production adoption needs terrain transitions, placement, collision and
-occlusion review. NPCs retain their existing art. No NPC variations, extra
-houses, UI art, or audio were part of this first sample set.
+The nipa house now appears as Jun-jun's home and the player's home. Its ground
+origin is the front foundation post (texture coordinate 270,465). A diamond
+foundation blocks the raised floor, and the entry point sits at the foot of the
+visible steps. The home label, curfew return point and Jun-jun's spawn follow
+that entry. The two map instances were repositioned to preserve their former
+foundation centers while correcting the old offset origin.
+
+![Player at the home entrance](barrio_nipa_entrance.png)
+
+![House fades when the player walks behind its roof](barrio_nipa_roof_fade.png)
+
+Grass and dirt remain samples. The existing terrain uses 920×460 cells;
+production adoption needs terrain transitions and placement review. Other house
+types, coconut trees and NPCs retain their existing art. No NPC variations,
+extra houses, UI art, or audio were part of this first sample set.
 
 ## Sources and reproduction
 
