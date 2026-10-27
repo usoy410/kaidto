@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/objects/trees/tree_large.gd" id="1_tree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/old_narra_v001.png" id="2_art"]
+[ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_fade"]
+
+[sub_resource type="ConvexPolygonShape2D" id="Trunk"]
+points = PackedVector2Array(-50, -22, -30, -42, 30, -42, 55, -20, 30, -2, -28, -2)
+
+[sub_resource type="OccluderPolygon2D" id="TrunkShadow"]
+cull_mode = 0
+polygon = PackedVector2Array(-50, -22, -30, -42, 30, -42, 55, -20, 30, -2, -28, -2)
+
+[sub_resource type="ConvexPolygonShape2D" id="Canopy"]
+points = PackedVector2Array(-245, -180, -180, -285, -65, -350, 75, -330, 220, -230, 225, -125, 50, -65, -100, -105)
+
+[node name="OldNarra" type="StaticBody2D"]
+y_sort_enabled = false
+script = ExtResource("1_tree")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 2
+texture = ExtResource("2_art")
+offset = Vector2(-14, -200)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Trunk")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
+occluder = SubResource("TrunkShadow")
+
+[node name="PropOcclusionArea2D" type="Area2D" parent="."]
+script = ExtResource("3_fade")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PropOcclusionArea2D"]
+shape = SubResource("Canopy")

@@ -20,7 +20,7 @@ Carlo and Carla use complementary blue/cream outfits as twins.
 - `characters/kaidto/walk_{direction}/`: four-frame 2×2 source sheets, reading order.
 - `characters/kaidto/crouch_{direction}/`: four standalone crouch views.
 - `environment/terrain/`: grass and dirt ground samples.
-- `environment/props/`: hiding bush, base tree, mossy boulder, angular stone and river-stone cluster.
+- `environment/props/`: hiding bush, base tree, old narra, coconut palm, mossy boulder, angular stone and river-stone cluster.
 - `environment/buildings/`: nipa, teal timber, concrete bungalow and woven amakan houses.
 
 Directions are `down`, `up`, `left`, and `right`; filenames use version `v001`.
