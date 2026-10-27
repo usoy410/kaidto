@@ -1,16 +1,39 @@
 # Kaidto crayon asset gallery
 
-The first crayon art set: a four-facing player with idle, walk and crouch poses,
-plus five environment samples. All sprites have transparent backgrounds. Sources
+The crayon art set: a four-facing player with idle, walk and crouch poses,
+plus grass, dirt, houses, trees and hiding bushes in the compact barrio. Sources
 and game exports are stored separately, with versioned names.
 
 ## In the game
+
+The board now uses 121 native 256×128 tiles instead of 27 large 920×460 tiles.
+Its ground bounds are 2816×1408 world pixels (previously 4140×2300), with about
+65% less painted ground area. Actor and prop artwork keeps its intended scale;
+houses, paths, patrol points, bushes and all eight base trees were repositioned.
+
+![Compact crayon village overview](compact_village_overview.png)
 
 Kaidto uses the new artwork in the barrio map. Movement and flashlight aim still
 use all eight directions; analog diagonal movement is not restricted. At diagonal
 ties, the artwork keeps an adjacent facing to avoid unnecessary pose changes.
 
 ![Kaidto in the existing barrio](barrio_player_preview.png)
+
+## Front and back placement
+
+Characters and props sort as complete objects at their ground origins. Only
+the map and grouping containers enable Y sorting; upward sprite offsets no
+longer put a character's head behind the steps when their feet are in front.
+NPC and Tanod sprites, rocks and coconut trees also have corrected foot offsets.
+
+![NPC correctly in front of the steps](depth_npc_front.png)
+
+![NPC correctly behind the house](depth_npc_back.png)
+
+The second image holds the roof opaque to verify draw order. During normal
+play the roof can fade to keep a character behind it visible. Its overlap shape
+follows the roof silhouette to avoid fading for neighbors at other doorways.
+An off-duty invisible Tanod no longer triggers prop fading.
 
 ## Walking
 
@@ -61,21 +84,20 @@ base exclusion rule still applies during Taguan.
 
 ![Player concealed in a bush](barrio_bush_hiding.png)
 
-The nipa house now appears as Jun-jun's home and the player's home. Its ground
+All five houses now reuse the approved nipa-house artwork. Its ground
 origin is the front foundation post (texture coordinate 270,465). A diamond
 foundation blocks the raised floor, and the entry point sits at the foot of the
-visible steps. The home label, curfew return point and Jun-jun's spawn follow
-that entry. The two map instances were repositioned to preserve their former
-foundation centers while correcting the old offset origin.
+visible steps. Home labels, curfew returns and all three resident spawns follow
+their entries. The compact layout preserves access to each doorway.
 
 ![Player at the home entrance](barrio_nipa_entrance.png)
 
 ![House fades when the player walks behind its roof](barrio_nipa_roof_fade.png)
 
-Grass and dirt remain samples. The existing terrain uses 920×460 cells;
-production adoption needs terrain transitions and placement review. Other house
-types, coconut trees and NPCs retain their existing art. No NPC variations,
-extra houses, UI art, or audio were part of this first sample set.
+Grass and dirt are installed as an editable native TileMapLayer. A matching flat
+underlay closes tiny transparent gaps along the hand-drawn tile edges. Coconut
+trees, rocks and NPCs retain their old artwork. House variants, dedicated
+crouch-walk animation and terrain transition variants remain later polish.
 
 ## Sources and reproduction
 
@@ -83,8 +105,18 @@ extra houses, UI art, or audio were part of this first sample set.
 - [All walk frames](walk_frames.png)
 - [Export script](../../../tools/art/export_crayon.sh)
 - [Credits](../../../assets/CREDITS.md)
+- [Ground builder](../../../tools/art/build_barrio_ground.gd)
+- [Native depth verification and screenshots](../../../tools/art/verify_world_depth.gd)
 
 The source PNGs and gallery are excluded from Godot imports with `.gdignore`.
 Only normalized game textures are imported. Run the export script with
 ImageMagick 7 to reproduce textures, pose sheets and the animated GIF. Scene
 screenshots are captured from Godot at 1080×720.
+
+Rebuild the starting ground with `godot --headless --path . -s
+tools/art/build_barrio_ground.gd`. This regenerates the tile scene; save manual
+tile edits separately before rebuilding. Verify rendered depth with
+`godot --path . --windowed --resolution 1080x720 --rendering-method gl_compatibility
+-s tools/art/verify_world_depth.gd` using a graphical display. It compares opaque
+character pixels with and without the house, checking both player and NPC in
+front and behind, then refreshes the overview and depth screenshots.

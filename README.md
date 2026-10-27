@@ -6,6 +6,8 @@ View the [crayon asset gallery](docs/art/crayon/README.md) for Kaidto's four-fac
 idle, walk and crouch artwork, an animated preview, and environment samples.
 Free diagonal movement remains supported. Open
 `scenes/art_preview/crayon_preview.tscn` and press F6 for the art preview.
+The main barrio now uses a compact 256×128-tile crayon ground layout with
+ground-based depth sorting for characters, houses and props.
 
 ---
 

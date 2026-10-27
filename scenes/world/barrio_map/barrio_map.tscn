@@ -1,11 +1,6 @@
 [gd_scene format=4 uid="uid://c62lo2s2i4nr8"]
 
-[ext_resource type="Texture2D" uid="uid://chx5yja7kh1fd" path="res://assets/sprites/environment/terrain/grass.png" id="1_dc5r8"]
 [ext_resource type="PackedScene" uid="uid://b0r768q74ssb5" path="res://scenes/characters/player/player.tscn" id="2_ed1op"]
-[ext_resource type="Texture2D" uid="uid://dbqg7hnyc4qob" path="res://assets/sprites/environment/terrain/dirt_grass.png" id="2_tftxe"]
-[ext_resource type="Texture2D" uid="uid://b4xsyk53wp21h" path="res://assets/sprites/environment/terrain/ground_dirt.png" id="3_2btqf"]
-[ext_resource type="Texture2D" uid="uid://4dvrkv508t8n" path="res://assets/sprites/environment/terrain/ground_flat1.png" id="4_nagxw"]
-[ext_resource type="Texture2D" uid="uid://bfbilu4oih4hk" path="res://assets/sprites/environment/terrain/ground_flat2.png" id="5_51kvs"]
 [ext_resource type="PackedScene" uid="uid://ch8jepu7hi4ws" path="res://scenes/objects/house/house.tscn" id="5_qwou4"]
 [ext_resource type="PackedScene" uid="uid://c0eq7powq5mpa" path="res://scenes/objects/trees/tree_large.tscn" id="6_tree_large"]
 [ext_resource type="PackedScene" uid="uid://1hwprusqp3r6" path="res://scenes/objects/house/house_nipa.tscn" id="7_44m1p"]
@@ -21,40 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/tanod/tanod.tscn" id="15_tanod"]
 [ext_resource type="Script" path="res://scenes/world/curfew/curfew_outing.gd" id="16_outing"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qwou4"]
-texture = ExtResource("1_dc5r8")
-texture_region_size = Vector2i(1080, 720)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_44m1p"]
-texture = ExtResource("2_tftxe")
-texture_region_size = Vector2i(1080, 720)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tsdjr"]
-texture = ExtResource("3_2btqf")
-texture_region_size = Vector2i(1080, 720)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6oulh"]
-texture = ExtResource("4_nagxw")
-texture_region_size = Vector2i(1080, 720)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gl8s4"]
-texture = ExtResource("5_51kvs")
-texture_region_size = Vector2i(1080, 720)
-0:0/0 = 0
-
-[sub_resource type="TileSet" id="TileSet_l2vrj"]
-tile_shape = 1
-tile_layout = 1
-tile_size = Vector2i(920, 460)
-sources/0 = SubResource("TileSetAtlasSource_qwou4")
-sources/1 = SubResource("TileSetAtlasSource_44m1p")
-sources/3 = SubResource("TileSetAtlasSource_tsdjr")
-sources/4 = SubResource("TileSetAtlasSource_6oulh")
-sources/5 = SubResource("TileSetAtlasSource_gl8s4")
+[ext_resource type="PackedScene" path="res://scenes/world/barrio_map/crayon_ground.tscn" id="17_ground"]
 
 [node name="barrio_map" type="Node2D" unique_id=340355372]
 y_sort_enabled = true
@@ -63,135 +25,128 @@ y_sort_enabled = true
 collision_mask = 0
 script = ExtResource("14_map_boundaries")
 
-[node name="isometric_base" type="TileMapLayer" parent="." unique_id=1931547930]
-z_index = -1
-tile_map_data = PackedByteArray("AAAAAAEAAAAAAAAAAAD//wIABAAAAAAAAAAAAAIAAAAAAAAAAAABAAEAAAAAAAAAAAABAAAAAAAAAAAAAAABAP//AAAAAAAAAAABAP7/AAAAAAAAAAAAAP7/AAAAAAAAAAAAAP//AAAAAAAAAAD//wEABAAAAAAAAAD//wMAAAAAAAAAAAD+/wIAAAAAAAAAAAD//wQAAAAAAAAAAAABAP3/AAAAAAAAAAAAAPz/AAAAAAAAAAAAAP3/AAAAAAAAAAD///z/AAAAAAAAAAD///3/BAAAAAAAAAD+//7/AAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAD+/wEAAAAAAAAAAAD+/wAAAAAAAAAAAAD+////AAAAAAAAAAD///7/AAAAAAAAAAD//wAABAAAAAAAAAD/////AAAAAAAAAAA=")
-tile_set = SubResource("TileSet_l2vrj")
-
-[node name="flat_layer_ground" type="TileMapLayer" parent="." unique_id=334824118]
-tile_map_data = PackedByteArray("AAD///7/BAAAAAAAAAD/////BQAAAAAAAAAAAPz/BAAAAAAAAAAAAP3/BAAAAAAAAAAAAP7/BAAAAAAAAAAAAP//BAAAAAAAAAABAP3/BAAAAAAAAAABAP//BAAAAAAAAAAAAAAABQAAAAAAAAAAAAEABAAAAAAAAAAAAAIABAAAAAAAAAAAAAMABAAAAAAAAAABAAEABAAAAAAAAAD//wEABQAAAAAAAAD//wAABQAAAAAAAAD//wIABAAAAAAAAAD//wQABAAAAAAAAAD//wMABAAAAAAAAAD+/wIABAAAAAAAAAD+/wEABAAAAAAAAAD+/wAABAAAAAAAAAD+////BAAAAAAAAAD+//7/BAAAAAAAAAD///3/BAAAAAAAAAD///z/BAAAAAAAAAABAP7/BAAAAAAAAAABAAAABAAAAAAAAAA=")
-tile_set = SubResource("TileSet_l2vrj")
+[node name="isometric_base" parent="." instance=ExtResource("17_ground")]
 
 [node name="House2" parent="." unique_id=1836429152 instance=ExtResource("5_qwou4")]
 z_index = 1
-position = Vector2(-170, 85)
+position = Vector2(-120, -160)
 house_owner = "Carlo"
 
 [node name="House" parent="." unique_id=332444125 instance=ExtResource("7_44m1p")]
 z_index = 1
-position = Vector2(492, 9)
+position = Vector2(480, 180)
 house_owner = "Jun-jun"
 
 [node name="House3" parent="." unique_id=1836429153 instance=ExtResource("5_qwou4")]
 z_index = 1
-position = Vector2(160, -280)
+position = Vector2(380, -180)
 house_owner = "Maya"
 
 [node name="House4" parent="." unique_id=332444126 instance=ExtResource("7_44m1p")]
 z_index = 1
-position = Vector2(-612, -26)
+position = Vector2(-600, 150)
 
 [node name="House5" parent="." unique_id=1836429154 instance=ExtResource("5_qwou4")]
 z_index = 1
-position = Vector2(-420, -180)
+position = Vector2(-420, -130)
 
 [node name="Player" parent="." unique_id=306307605 instance=ExtResource("2_ed1op")]
 z_index = 1
-position = Vector2(603, 138)
+position = Vector2(160, 180)
 
 [node name="Props" type="Node2D" parent="." unique_id=504114529]
 z_index = 1
 y_sort_enabled = true
 
 [node name="CoconutTree" parent="Props" unique_id=928394703 instance=ExtResource("8_qwou4")]
-position = Vector2(1173, 0)
+position = Vector2(1000, 30)
 
 [node name="CoconutTree3" parent="Props" unique_id=1795105506 instance=ExtResource("8_qwou4")]
-position = Vector2(486, -154)
+position = Vector2(710, -210)
 
 [node name="CoconutTree2" parent="Props" unique_id=164197555 instance=ExtResource("8_qwou4")]
-position = Vector2(192, -3)
+position = Vector2(-100, -420)
 
 [node name="TreeLarge1" parent="Props" unique_id=1011042507 instance=ExtResource("6_tree_large")]
-position = Vector2(80, -192)
+position = Vector2(-100, 160)
 
 [node name="TreeLarge2" parent="Props" unique_id=1218013798 instance=ExtResource("6_tree_large")]
-position = Vector2(-896, -288)
+position = Vector2(-850, 80)
 
 [node name="TreeLarge4" parent="Props" unique_id=1496138483 instance=ExtResource("6_tree_large")]
-position = Vector2(784, -224)
+position = Vector2(780, 80)
 
 [node name="TreeLarge5" parent="Props" unique_id=392482415 instance=ExtResource("6_tree_large")]
-position = Vector2(-32, 480)
+position = Vector2(-300, 440)
 
 [node name="TreeLarge6" parent="Props" unique_id=228011019 instance=ExtResource("6_tree_large")]
-position = Vector2(-432, 608)
+position = Vector2(-520, 350)
 
 [node name="TreeLarge7" parent="Props" unique_id=1333046134 instance=ExtResource("6_tree_large")]
-position = Vector2(-1024, 432)
+position = Vector2(-870, -60)
 
 [node name="TreeLarge8" parent="Props" unique_id=580584590 instance=ExtResource("6_tree_large")]
-position = Vector2(224, 800)
+position = Vector2(150, 530)
 
 [node name="TreeLarge9" parent="Props" unique_id=2090707519 instance=ExtResource("6_tree_large")]
-position = Vector2(304, 448)
+position = Vector2(450, 530)
 
 [node name="HidingBush1" parent="Props" unique_id=1892984816 instance=ExtResource("7_hiding_bush")]
-position = Vector2(762, -68)
+position = Vector2(720, 240)
 
 [node name="HidingBush3" parent="Props" unique_id=806337962 instance=ExtResource("7_hiding_bush")]
-position = Vector2(-192, 720)
+position = Vector2(-140, 540)
 
 [node name="HidingBush4" parent="Props" unique_id=442703884 instance=ExtResource("7_hiding_bush")]
-position = Vector2(-784, 736)
+position = Vector2(-420, 340)
 
 [node name="HidingBush5" parent="Props" unique_id=1109883738 instance=ExtResource("7_hiding_bush")]
-position = Vector2(-400, 896)
+position = Vector2(250, 450)
 
 [node name="HidingBush6" parent="Props" unique_id=1540010529 instance=ExtResource("7_hiding_bush")]
-position = Vector2(-1504, 432)
+position = Vector2(-1040, 20)
 
 [node name="HidingBush7" parent="Props" unique_id=1069982451 instance=ExtResource("7_hiding_bush")]
-position = Vector2(-672, -400)
+position = Vector2(-340, -330)
 
 [node name="HidingBush8" parent="Props" unique_id=1604052550 instance=ExtResource("7_hiding_bush")]
-position = Vector2(-1280, -80)
+position = Vector2(-850, 220)
 
 [node name="Rock1" parent="Props" unique_id=2117967579 instance=ExtResource("8_rock_prop")]
-position = Vector2(350, 100)
+position = Vector2(-350, 40)
 
 [node name="Rock2" parent="Props" unique_id=1248814532 instance=ExtResource("8_rock_prop")]
-position = Vector2(997, -64)
+position = Vector2(850, 220)
 
 [node name="TaguanBaseSpot1" parent="Props" unique_id=1382385518 instance=ExtResource("12_taguan_base")]
-position = Vector2(80, -192)
+position = Vector2(-100, 160)
 
 [node name="TaguanBaseSpot2" parent="Props" unique_id=1018519535 instance=ExtResource("12_taguan_base")]
-position = Vector2(784, -224)
+position = Vector2(780, 80)
 tree_name = "Acacia sa Silangan"
 
 [node name="TaguanBaseSpot3" parent="Props" unique_id=1399905215 instance=ExtResource("12_taguan_base")]
-position = Vector2(-896, -288)
+position = Vector2(-850, 80)
 tree_name = "Malaking Puno sa Kanluran"
 
 [node name="TaguanBaseSpot5" parent="Props" unique_id=1780555696 instance=ExtResource("12_taguan_base")]
-position = Vector2(-32, 480)
+position = Vector2(-300, 440)
 tree_name = "Mangga sa Timog"
 
 [node name="TaguanBaseSpot6" parent="Props" unique_id=1107349157 instance=ExtResource("12_taguan_base")]
-position = Vector2(-432, 608)
+position = Vector2(-520, 350)
 tree_name = "Acacia sa Dulo"
 
 [node name="TaguanBaseSpot7" parent="Props" unique_id=32842000 instance=ExtResource("12_taguan_base")]
-position = Vector2(-1024, 432)
+position = Vector2(-870, -60)
 tree_name = "Lumang Puno sa Bukid"
 
 [node name="TaguanBaseSpot8" parent="Props" unique_id=1947317911 instance=ExtResource("12_taguan_base")]
-position = Vector2(224, 800)
+position = Vector2(150, 530)
 tree_name = "Puno sa Looban"
 
 [node name="TaguanBaseSpot9" parent="Props" unique_id=2029806276 instance=ExtResource("12_taguan_base")]
-position = Vector2(304, 448)
+position = Vector2(450, 530)
 tree_name = "Acacia sa Gitna"
 
 [node name="Playmates" type="Node2D" parent="." unique_id=604114530]
@@ -199,15 +154,15 @@ z_index = 1
 y_sort_enabled = true
 
 [node name="Junjun" parent="Playmates" unique_id=2331127 instance=ExtResource("11_playmate")]
-position = Vector2(388, 9)
+position = Vector2(376, 180)
 archetype = 1
 
 [node name="Carlo" parent="Playmates" unique_id=1069503796 instance=ExtResource("11_playmate")]
-position = Vector2(-170, 121)
+position = Vector2(-224, -160)
 archetype = 2
 
 [node name="Maya" parent="Playmates" unique_id=2095656729 instance=ExtResource("11_playmate")]
-position = Vector2(160, -244)
+position = Vector2(276, -180)
 archetype = 3
 
 [node name="TaguanMatchCoordinator" parent="." unique_id=1627394554 instance=ExtResource("13_taguan_coordinator")]
@@ -217,6 +172,7 @@ archetype = 3
 [node name="DayNightHUD" parent="." unique_id=1064187770 instance=ExtResource("10_dnhud")]
 
 [node name="Tanod" parent="." instance=ExtResource("15_tanod")]
+route = PackedVector2Array(700, -40, 920, -40, 920, 300, 700, 300)
 
 [node name="CurfewOuting" type="Node" parent="."]
 script = ExtResource("16_outing")

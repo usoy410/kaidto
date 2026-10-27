@@ -12,7 +12,7 @@ cull_mode = 0
 polygon = PackedVector2Array(40, -66, 58.8, -59.9, 70.4, -43.9, 70.4, -24.1, 58.8, -8.1, 40, -2, -32, -2, -50.8, -8.1, -62.4, -24.1, -62.4, -43.9, -50.8, -59.9, -32, -66)
 
 [node name="HidingBush" type="Area2D" unique_id=501675742]
-y_sort_enabled = true
+y_sort_enabled = false
 collision_layer = 0
 collision_mask = 3
 script = ExtResource("1_bush_script")

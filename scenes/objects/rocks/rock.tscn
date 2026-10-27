@@ -12,11 +12,11 @@ cull_mode = 0
 polygon = PackedVector2Array(-22, -21, -14, -36, 10, -40, 32, -32, 40, -18, 30, -5, 10, -3, -14, -7)
 
 [node name="Rock" type="StaticBody2D" unique_id=37682850]
-y_sort_enabled = true
+y_sort_enabled = false
 script = ExtResource("1_rock_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=20271193]
-position = Vector2(10.5, -32)
+position = Vector2(10.5, -44)
 texture = ExtResource("2_tileset")
 region_enabled = true
 region_rect = Rect2(672, 496, 96, 96)
