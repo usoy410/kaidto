@@ -178,6 +178,11 @@ archetype = 2
 position = Vector2(460.64, -176)
 archetype = 3
 
+[node name="Carla" parent="Playmates" instance=ExtResource("11_playmate")]
+position = Vector2(-245, -140)
+archetype = 4
+home_owner = "Carlo"
+
 [node name="TaguanMatchCoordinator" parent="." unique_id=1627394554 instance=ExtResource("13_taguan_coordinator")]
 
 [node name="DayNightCycle" parent="." unique_id=954092573 instance=ExtResource("9_dnc")]

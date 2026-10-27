@@ -328,7 +328,7 @@ func _on_taya_spotted_target(target: Node2D) -> void:
 			var intercept := seeker_ai.calculate_lead_interception_point(taya.global_position, target.global_position, runner_vel, base_pos)
 			taya.move_to(intercept, true)
 		if target is PlaymateScript:
-			target.move_to(active_base.global_position, true)
+			target.move_to(active_base.global_position + Vector2(0, 28), true)
 		elif target == _find_player():
 			_notify_hud("Nakita ka ng Taya!", "Takbo sa Base bago ka maunahan!")
 

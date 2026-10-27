@@ -6,6 +6,14 @@ Every subsequent source was generated individually and inspected before export.
 The remaining assets are a first implementation for visual review, not individual
 user approvals. Original PNGs are retained without modification.
 
+## Playmate sources
+
+`characters/playmates/{junjun,carlo,maya,carla}_v001.png` are individually generated
+3-column × 4-row sheets. Rows: front, left, right, back. Columns: idle, step A,
+step B. Run `python3 tools/art/export_playmates.py` for normalized 84px bodies in
+128px frames, native SpriteFrames resources, lineup and looping previews.
+Carlo and Carla use complementary blue/cream outfits as twins.
+
 ## Organization
 
 - `characters/kaidto/idle_{direction}/`: four standalone idle views.

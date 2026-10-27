@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dw04ay7bwgmir"]
 
 [ext_resource type="Script" uid="uid://dxso7h471b2fj" path="res://scenes/characters/npc/playmate.gd" id="1_playmate_script"]
-[ext_resource type="SpriteFrames" uid="uid://dfeqdy2xmhb0v" path="res://scenes/characters/common/character_1_sprite_frames.tres" id="2_sprite_frames"]
+[ext_resource type="SpriteFrames" path="res://scenes/characters/common/junjun_crayon_sprite_frames.tres" id="2_sprite_frames"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npc/components/seeker_vision_cone.tscn" id="3_vision_cone"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npc/components/playmate_interactor.tscn" id="4_interactor"]
 [ext_resource type="Script" uid="uid://bxb7hjncnch4i" path="res://scenes/characters/npc/components/playmate_wander_controller.gd" id="5_wander_controller"]
@@ -24,11 +24,12 @@ collision_mask = 1
 script = ExtResource("1_playmate_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=309182741]
+texture_filter = 2
 light_mask = 2
 position = Vector2(0, 0)
 sprite_frames = ExtResource("2_sprite_frames")
 animation = &"south_idle"
-offset = Vector2(0, -39)
+offset = Vector2(0, -52)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=409182742]
 position = Vector2(-1, -9)
@@ -36,9 +37,9 @@ shape = SubResource("CapsuleShape2D_playmate")
 
 [node name="Nametag" type="Label" parent="." unique_id=509182743]
 offset_left = -40.0
-offset_top = -62.0
+offset_top = -112.0
 offset_right = 40.0
-offset_bottom = -46.0
+offset_bottom = -96.0
 grow_horizontal = 2
 grow_vertical = 0
 text = "Jun-jun"
