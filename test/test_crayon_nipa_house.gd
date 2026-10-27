@@ -34,7 +34,7 @@ func _run() -> void:
 	var ray := PhysicsRayQueryParameters2D.create(Vector2(-220, -75), Vector2(220, -75), 1)
 	_check(not state.intersect_ray(ray).is_empty(), "Foundation must block seeker line of sight")
 	print("PASS: door clearance, foundation collision and line-of-sight blocking")
-	player.position = Vector2(0, -260)
+	player.position = Vector2(0, -180)
 	await _settle()
 	_check(house.occlusion_area.is_occluded, "Real roof overlap must trigger fading")
 	_check(is_equal_approx(house.sprite.modulate.a, 0.45), "Roof fades behind player")
