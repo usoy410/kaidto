@@ -19,6 +19,29 @@ ties, the artwork keeps an adjacent facing to avoid unnecessary pose changes.
 
 ![Kaidto in the existing barrio](barrio_player_preview.png)
 
+## 1990s barrio house variations
+
+Four crayon designs share the isometric view and warm palette. Each new source
+was created separately. The entrance stays visible on a near-facing wall.
+
+![Nipa, timber, concrete bungalow and amakan houses](house_variants.png)
+
+| House | Visible entrance | Map role | Runtime frame |
+| --- | --- | --- | --- |
+| Nipa, thatch roof | Left wall | Jun-jun and spare home | 512×512 |
+| Teal timber, weathered metal roof | Left wall | Carlo | 512×512 |
+| Cream concrete bungalow, red hip roof | Right wall | Maya | 512×512 |
+| Woven amakan, green metal roof | Right wall | Player home | 512×512 |
+
+New silhouettes fit within 464×464 pixels inside transparent 512×512 frames.
+Each native house scene defines its own sprite offset, foundation/shadow polygon
+and doorway. Dirt landings and resident starting points follow those entrances.
+The base tree near the player home moved with its Taguan interaction point to
+leave the right-facing door visible. Palm and rock revisions are deferred.
+
+[Timber doorway](house2_entrance.png) · [Bungalow doorway](house3_entrance.png) ·
+[Amakan doorway](house4_entrance.png)
+
 ## Front and back placement
 
 Characters and props sort as complete objects at their ground origins. Only
@@ -118,5 +141,5 @@ tools/art/build_barrio_ground.gd`. This regenerates the tile scene; save manual
 tile edits separately before rebuilding. Verify rendered depth with
 `godot --path . --windowed --resolution 1080x720 --rendering-method gl_compatibility
 -s tools/art/verify_world_depth.gd` using a graphical display. It compares opaque
-character pixels with and without the house, checking both player and NPC in
+character pixels with and without each of the four house designs, checking both player and NPC in
 front and behind, then refreshes the overview and depth screenshots.

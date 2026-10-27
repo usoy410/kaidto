@@ -24,7 +24,7 @@ func _init() -> void:
 			var dirt := absi(column) <= 1 or row == 1
 			ground.set_cell(Vector2i(column, row), 1 if dirt else 0, Vector2i.ZERO)
 	# Give every house a dirt landing without moving its physical entry point.
-	for entry in [Vector2(-704, 150), Vector2(376, 180), Vector2(-224, -160), Vector2(276, -180), Vector2(-524, -130)]:
+	for entry in [Vector2(-488, 154), Vector2(376, 180), Vector2(-228, -156), Vector2(492, -176), Vector2(-524, -130)]:
 		ground.set_cell(ground.local_to_map(entry), 1, Vector2i.ZERO)
 	# A flat matching underlay prevents tiny crayon-edge alpha gaps exposing sky.
 	var corners := PackedVector2Array()

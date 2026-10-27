@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/objects/house/house.gd" id="1_house_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/buildings/crayon/amakan_house_v001.png" id="2_sqw6m"]
+[ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_foundation"]
+points = PackedVector2Array(-160, -75, 0, 0, 174, -75, 14, -150)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_house_nipa"]
+cull_mode = 0
+polygon = PackedVector2Array(-160, -75, 0, 0, 174, -75, 14, -150)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_roof_occlusion"]
+points = PackedVector2Array(-230, -140, 80, -370, 220, -150, 160, -30, -155, -30)
+
+[node name="House" type="StaticBody2D" groups=["houses", "props"]]
+y_sort_enabled = false
+script = ExtResource("1_house_script")
+door_offset = Vector2(112, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 2
+texture = ExtResource("2_sqw6m")
+offset = Vector2(-4, -194)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+z_index = 1
+shape = SubResource("ConvexPolygonShape2D_foundation")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
+occluder = SubResource("OccluderPolygon2D_house_nipa")
+
+[node name="PropOcclusionArea2D" type="Area2D" parent="."]
+script = ExtResource("3_occlusion_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PropOcclusionArea2D"]
+shape = SubResource("ConvexPolygonShape2D_roof_occlusion")
