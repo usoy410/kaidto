@@ -18,6 +18,12 @@
 
 [ext_resource type="PackedScene" path="res://scenes/world/barrio_map/crayon_ground.tscn" id="17_ground"]
 
+[ext_resource type="PackedScene" path="res://scenes/objects/house/house_timber.tscn" id="house_timber"]
+
+[ext_resource type="PackedScene" path="res://scenes/objects/house/house_bungalow.tscn" id="house_bungalow"]
+
+[ext_resource type="PackedScene" path="res://scenes/objects/house/house_amakan.tscn" id="house_amakan"]
+
 [node name="barrio_map" type="Node2D" unique_id=340355372]
 y_sort_enabled = true
 
@@ -27,7 +33,7 @@ script = ExtResource("14_map_boundaries")
 
 [node name="isometric_base" parent="." instance=ExtResource("17_ground")]
 
-[node name="House2" parent="." unique_id=1836429152 instance=ExtResource("5_qwou4")]
+[node name="House2" parent="." unique_id=1836429152 instance=ExtResource("house_timber")]
 z_index = 1
 position = Vector2(-120, -160)
 house_owner = "Carlo"
@@ -37,12 +43,12 @@ z_index = 1
 position = Vector2(480, 180)
 house_owner = "Jun-jun"
 
-[node name="House3" parent="." unique_id=1836429153 instance=ExtResource("5_qwou4")]
+[node name="House3" parent="." unique_id=1836429153 instance=ExtResource("house_bungalow")]
 z_index = 1
 position = Vector2(380, -180)
 house_owner = "Maya"
 
-[node name="House4" parent="." unique_id=332444126 instance=ExtResource("7_44m1p")]
+[node name="House4" parent="." unique_id=332444126 instance=ExtResource("house_amakan")]
 z_index = 1
 position = Vector2(-600, 150)
 
@@ -80,7 +86,7 @@ position = Vector2(780, 80)
 position = Vector2(-300, 440)
 
 [node name="TreeLarge6" parent="Props" unique_id=228011019 instance=ExtResource("6_tree_large")]
-position = Vector2(-520, 350)
+position = Vector2(-700, 270)
 
 [node name="TreeLarge7" parent="Props" unique_id=1333046134 instance=ExtResource("6_tree_large")]
 position = Vector2(-870, -60)
@@ -134,7 +140,7 @@ position = Vector2(-300, 440)
 tree_name = "Mangga sa Timog"
 
 [node name="TaguanBaseSpot6" parent="Props" unique_id=1107349157 instance=ExtResource("12_taguan_base")]
-position = Vector2(-520, 350)
+position = Vector2(-700, 270)
 tree_name = "Acacia sa Dulo"
 
 [node name="TaguanBaseSpot7" parent="Props" unique_id=32842000 instance=ExtResource("12_taguan_base")]
@@ -158,11 +164,11 @@ position = Vector2(376, 180)
 archetype = 1
 
 [node name="Carlo" parent="Playmates" unique_id=1069503796 instance=ExtResource("11_playmate")]
-position = Vector2(-224, -160)
+position = Vector2(-228, -156)
 archetype = 2
 
 [node name="Maya" parent="Playmates" unique_id=2095656729 instance=ExtResource("11_playmate")]
-position = Vector2(276, -180)
+position = Vector2(492, -176)
 archetype = 3
 
 [node name="TaguanMatchCoordinator" parent="." unique_id=1627394554 instance=ExtResource("13_taguan_coordinator")]

@@ -13,7 +13,7 @@ user approvals. Original PNGs are retained without modification.
 - `characters/kaidto/crouch_{direction}/`: four standalone crouch views.
 - `environment/terrain/`: grass and dirt ground samples.
 - `environment/props/`: hiding bush and base tree.
-- `environment/buildings/`: nipa house.
+- `environment/buildings/`: nipa, teal timber, concrete bungalow and woven amakan houses.
 
 Directions are `down`, `up`, `left`, and `right`; filenames use version `v001`.
 New revisions should use a new version rather than overwrite approved sources.

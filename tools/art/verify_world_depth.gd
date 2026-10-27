@@ -37,53 +37,61 @@ func capture():
 	await settle()
 	shot("res://docs/art/crayon/compact_village_overview.png")
 	camera.zoom = Vector2.ONE
-	var house = map.get_node("House")
-	camera.position = house.global_position + Vector2(0, -160)
-	var kid = map.get_node("Playmates/Junjun")
-	house.occlusion_area.monitoring = false
-	await settle()
-	house.sprite.modulate.a = 1.0
-	for actor in [kid, player]:
-		var sprite: AnimatedSprite2D = actor.get_node("AnimatedSprite2D")
-		sprite.animation = "south_idle"
-		sprite.frame = 0
-		sprite.pause()
-		for behind in [false, true]:
-			actor.global_position = house.global_position + (Vector2(0, -220) if behind else Vector2(-104, 4))
-			house.sprite.visible = false
+	for house_name in ["House", "House2", "House3", "House4"]:
+		var house = map.get_node(house_name)
+		camera.position = house.global_position + Vector2(0, -160)
+		var kid = map.get_node("Playmates/Junjun")
+		house.occlusion_area.monitoring = false
+		await settle()
+		house.sprite.modulate.a = 1.0
+		for actor in [kid, player]:
+			var sprite: AnimatedSprite2D = actor.get_node("AnimatedSprite2D")
+			sprite.animation = "south_idle"
+			sprite.frame = 0
+			sprite.pause()
+			for behind in [false, true]:
+				actor.global_position = house.global_position + (Vector2(0, -220) if behind else house.door_offset + Vector2(0, 4))
+				house.sprite.visible = false
+				await settle()
+				var reference = root.get_texture().get_image()
+				house.sprite.visible = true
+				await settle()
+				var rendered = root.get_texture().get_image()
+				var source = sprite.sprite_frames.get_frame_texture(sprite.animation, 0).get_image()
+				var total := 0
+				var same := 0
+				for y in source.get_height():
+					for x in source.get_width():
+						if source.get_pixel(x, y).a < 0.95: continue
+						var pixel: Vector2 = sprite.get_global_transform_with_canvas() * (Vector2(x, y) - Vector2(source.get_size()) * 0.5 + sprite.offset)
+						var a = reference.get_pixelv(Vector2i(pixel))
+						var b = rendered.get_pixelv(Vector2i(pixel))
+						total += 1
+						if absf(a.r-b.r) + absf(a.g-b.g) + absf(a.b-b.b) < 0.06: same += 1
+				if total == 0:
+					push_error("Character has no opaque pixels to verify")
+					quit(1)
+					return
+				var ratio := float(same) / total
+				print(house_name, "/", actor.name, " behind=", behind, " unchanged character pixels=", ratio)
+				if (behind and ratio >= 0.3) or (not behind and ratio <= 0.97):
+					push_error("Incorrect front/back draw ordering")
+					quit(1)
+					return
+				if actor == kid and house_name == "House":
+					shot("res://docs/art/crayon/depth_npc_back.png" if behind else "res://docs/art/crayon/depth_npc_front.png")
+			actor.global_position = house.get_front_door_position() if actor == kid else Vector2(160, 180)
+		house.occlusion_area.monitoring = true
+		if house_name != "House":
+			kid.visible = false
+			player.global_position = house.get_front_door_position()
 			await settle()
-			var reference = root.get_texture().get_image()
-			house.sprite.visible = true
-			await settle()
-			var rendered = root.get_texture().get_image()
-			var source = sprite.sprite_frames.get_frame_texture(sprite.animation, 0).get_image()
-			var total := 0
-			var same := 0
-			for y in source.get_height():
-				for x in source.get_width():
-					if source.get_pixel(x, y).a < 0.95: continue
-					var pixel: Vector2 = sprite.get_global_transform_with_canvas() * (Vector2(x, y) - Vector2(source.get_size()) * 0.5 + sprite.offset)
-					var a = reference.get_pixelv(Vector2i(pixel))
-					var b = rendered.get_pixelv(Vector2i(pixel))
-					total += 1
-					if absf(a.r-b.r) + absf(a.g-b.g) + absf(a.b-b.b) < 0.06: same += 1
-			if total == 0:
-				push_error("Character has no opaque pixels to verify")
-				quit(1)
-				return
-			var ratio := float(same) / total
-			print(actor.name, " behind=", behind, " unchanged character pixels=", ratio)
-			if (behind and ratio >= 0.3) or (not behind and ratio <= 0.97):
-				push_error("Incorrect front/back draw ordering")
-				quit(1)
-				return
-			if actor == kid:
-				shot("res://docs/art/crayon/depth_npc_back.png" if behind else "res://docs/art/crayon/depth_npc_front.png")
-		actor.global_position = house.get_front_door_position() if actor == kid else Vector2(160, 180)
+			shot("res://docs/art/crayon/" + house_name.to_lower() + "_entrance.png")
+			kid.visible = true
 	map.get_node("DayNightHUD").visible = true
 	player.global_position = Vector2(160, 180)
 	camera.position = player.global_position + Vector2(0, -35)
-	house.occlusion_area.monitoring = true
+	map.get_node("Playmates/Junjun").global_position = map.get_node("House").get_front_door_position()
 	await settle()
 	shot("res://docs/art/crayon/barrio_player_preview.png")
 	print("PASS: native pixel comparisons verify both player and NPC front/back sorting")

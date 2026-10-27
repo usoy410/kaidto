@@ -59,6 +59,15 @@ magick "$art_source/environment/buildings/nipa_house_v001.png" -trim +repage \
     -filter Lanczos -resize 496x496 -background none -gravity center -extent 512x512 \
     "$house_output/nipa_house_v001.png"
 
+# House variants retain their own silhouette, with a shared 512px frame.
+for house in timber bungalow amakan; do
+    source="$art_source/environment/buildings/${house}_house_v001.png"
+    bounds=$(magick "$source" -alpha extract -threshold 5% -trim -format '%wx%h%O' info:)
+    magick "$source" -crop "$bounds" +repage -filter Lanczos -resize 464x464 \
+        -background none -gravity center -extent 512x512 \
+        "$house_output/${house}_house_v001.png"
+done
+
 # GitHub-readable contact sheets and a looping preview at 7 frames per second.
 review_output=docs/art/crayon
 mkdir -p "$review_output"
@@ -75,3 +84,7 @@ for frame in 0 1 2 3; do
         -resize 200% "$export_tmp/preview_$frame.png"
 done
 magick -delay 14 "$export_tmp"/preview_*.png -loop 0 "$review_output/walking_preview.gif"
+
+magick montage "$house_output"/{nipa,timber,bungalow,amakan}_house_v001.png \
+    -background '#f4ead6' -geometry 384x384+8+8 -tile 2x2 \
+    "$review_output/house_variants.png"
