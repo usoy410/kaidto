@@ -18,17 +18,17 @@ shadow_size = 2
 shadow_color = Color(0, 0, 0, 0.5)
 
 [node name="Playmate" type="CharacterBody2D" unique_id=208182910 groups=["hiders", "playmates"]]
-y_sort_enabled = true
+y_sort_enabled = false
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("1_playmate_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=309182741]
 light_mask = 2
-position = Vector2(0, -9)
+position = Vector2(0, 0)
 sprite_frames = ExtResource("2_sprite_frames")
 animation = &"south_idle"
-offset = Vector2(0, -27)
+offset = Vector2(0, -39)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=409182742]
 position = Vector2(-1, -9)

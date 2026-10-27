@@ -27,6 +27,7 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	_check(tanod.state == TanodPatrol.State.OFF_DUTY and not tanod.visible, "No patrol during daytime")
+	_check(tanod.collision_layer == 0, "Invisible off-duty patrol cannot trigger prop fading")
 	cycle.set_time(18.0)
 	player.is_hidden = true
 	var visited: Dictionary = {}
@@ -40,6 +41,7 @@ func _run() -> void:
 	_check(visited.size() == tanod.route.size(), "Patrol must reach every configured leg")
 	_check(returned_to_start, "Patrol must complete a full circuit")
 	_check(tanod.state == TanodPatrol.State.PATROL, "Concealed player must not trigger pursuit")
+	_check(tanod.collision_layer == 2, "On-duty patrol participates in character detection")
 	print("[PASS] Curfew starts a moving patrol; all route legs traversed")
 	# Freeze autonomous updates to make sight/capture scenarios deterministic.
 	tanod.set_physics_process(false)
@@ -87,6 +89,7 @@ func _run() -> void:
 	_check(cycle.current_day == day + 1 and is_equal_approx(cycle.current_hour, 13.0), "Evening homecoming advances to next afternoon")
 	_check(match_node.phase == TaguanMatchCoordinator.MatchPhase.IDLE, "Homecoming cancels selection")
 	await create_timer(3.0).timeout
+	_check(tanod.collision_layer == 0, "Homecoming removes the hidden patrol from overlap detection")
 	_check(match_node.phase == TaguanMatchCoordinator.MatchPhase.IDLE, "Cancelled selection cannot restart from a timer")
 	print("[PASS] Home interaction ends outing and clears selection")
 	# Contact capture during a player-seeker countdown restores screen and controls.

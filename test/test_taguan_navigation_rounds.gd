@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Three real-map rounds: all three playmates hide and return to base physically.
+## Every map base: all three playmates hide and return through real collisions.
 var failures := 0
 var abandoned := 0
 var stuck := 0
@@ -36,7 +36,7 @@ func _run() -> void:
 	roster.append_array(kids)
 	await physics_frame
 	await physics_frame
-	for spot_name in ["TaguanBaseSpot1", "TaguanBaseSpot2", "TaguanBaseSpot5"]:
+	for spot_name in ["TaguanBaseSpot1", "TaguanBaseSpot2", "TaguanBaseSpot3", "TaguanBaseSpot5", "TaguanBaseSpot6", "TaguanBaseSpot7", "TaguanBaseSpot8", "TaguanBaseSpot9"]:
 		var base := map.get_node("Props/" + spot_name) as Area2D
 		coord.counting_duration = 15
 		coord.start_match(base, player, roster)

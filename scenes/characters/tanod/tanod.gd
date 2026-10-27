@@ -23,6 +23,7 @@ var _animator := PlayerAnimator.new()
 
 
 func _ready() -> void:
+	collision_layer = 0
 	_animator.setup(sprite)
 	# Scan only our player target, never the Taguan hider group.
 	vision.set_physics_process(false)
@@ -35,6 +36,9 @@ func set_on_duty(enabled: bool) -> void:
 		visible = enabled
 		return
 	state = State.PATROL if enabled else State.OFF_DUTY
+	# Queue every transition so rapid off/on calls retain the final requested layer.
+	# An invisible off-duty body must not trigger canopy or house fading.
+	set_deferred("collision_layer", 2 if enabled else 0)
 	visible = enabled
 	velocity = Vector2.ZERO
 	_lost_time = 0.0
