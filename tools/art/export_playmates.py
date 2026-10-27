@@ -45,3 +45,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+    if (ROOT/'assets/raw/crayon/characters/crouch/kaidto_v001.png').exists():
+        from export_crouch import main as export_crouch
+        export_crouch()

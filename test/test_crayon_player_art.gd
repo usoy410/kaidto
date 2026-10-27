@@ -11,10 +11,10 @@ func _run() -> void:
 	player.set_physics_process(false)
 	var frames := player.animated_sprite.sprite_frames
 	for prefix in ["north", "south", "east", "west"]:
-		for pose in ["idle", "walk", "crouch"]:
+		for pose in ["idle", "walk", "crouch", "crouch_walk"]:
 			var animation: String = prefix + "_" + pose
 			assert(frames.has_animation(animation), "Missing " + animation)
-			assert(frames.get_frame_count(animation) == (4 if pose == "walk" else 1))
+			assert(frames.get_frame_count(animation) == (4 if pose in ["walk", "crouch_walk"] else 1))
 			for index in frames.get_frame_count(animation):
 				var image := frames.get_frame_texture(animation, index).get_image()
 				assert(image.get_size() == Vector2i(128, 128))
@@ -27,7 +27,7 @@ func _run() -> void:
 		for moving in [false, true]:
 			var name := animator.resolve_animation_name(direction, moving)
 			assert(frames.has_animation(name), "Every movement octant needs artwork")
-		assert(animator.resolve_animation_name(direction, true, true).ends_with("_crouch"))
+		assert(animator.resolve_animation_name(direction, true, true).ends_with("_crouch_walk"))
 	assert(animator.resolve_animation_name(Direction8.FacingDirection.EAST, true) == "east_walk")
 	for repeat in 20:
 		assert(animator.resolve_animation_name(Direction8.FacingDirection.SOUTH_EAST, true) == "east_walk")
@@ -37,7 +37,7 @@ func _run() -> void:
 	player.facing_direction = Direction8.FacingDirection.EAST
 	player.movement_ctrl.is_crouching = true
 	player._update_animation(true)
-	assert(player.animated_sprite.animation == "east_crouch")
+	assert(player.animated_sprite.animation == "east_crouch_walk")
 	player.movement_ctrl.is_crouching = false
 	player.is_running = true
 	player._update_animation(true)

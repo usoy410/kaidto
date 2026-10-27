@@ -14,6 +14,14 @@ step B. Run `python3 tools/art/export_playmates.py` for normalized 84px bodies i
 128px frames, native SpriteFrames resources, lineup and looping previews.
 Carlo and Carla use complementary blue/cream outfits as twins.
 
+## Crouch source sheets
+
+`characters/crouch/{kaidto,junjun,carlo,maya,carla}_v001.png` each contain a 3×4
+sheet: rows front/left/right/back; columns crouch idle/step A/step B. Export with
+`python3 tools/art/export_crouch.py`. Crouched bodies are 68px tall with the same
+foot anchor as the 84px standing bodies. Earlier player crouch originals remain
+archived in the existing Kaidto directories.
+
 ## Organization
 
 - `characters/kaidto/idle_{direction}/`: four standalone idle views.

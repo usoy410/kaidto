@@ -37,9 +37,10 @@ var has_target: bool = false
 ## Each playmate owns a separate budget, including while idle or visually masked.
 var stamina := StaminaController.new()
 var _sprint_requested := false
+var is_crouching := false
 ## Effective sprint state drives animation and footsteps without losing intent.
 var is_sprinting: bool:
-	get: return _sprint_requested and not stamina.exhausted
+	get: return _sprint_requested and not stamina.exhausted and not is_crouching
 	set(value): _sprint_requested = value
 var _path := PackedVector2Array()
 var _needs_path := true
@@ -103,7 +104,7 @@ func process_navigation(
 	space_state: PhysicsDirectSpaceState2D = null,
 	exclude_rids: Array[RID] = []
 ) -> Dictionary:
-	stamina.update(delta, _sprint_requested, has_target and current_velocity.length() > 1.0)
+	stamina.update(delta, _sprint_requested and not is_crouching, has_target and current_velocity.length() > 1.0)
 	var raw_dir := Vector2.ZERO
 	var should_stop := false
 
@@ -157,7 +158,8 @@ func process_navigation(
 	if not move_dir.is_zero_approx() and (cur_speed > 8.0 or raw_dir.length_squared() > 0.05):
 		facing_direction = Direction8.from_vector(move_dir)
 
-	var target_speed := stamina.get_speed(walk_speed, sprint_speed, _sprint_requested)
+	var target_speed := stamina.get_speed(walk_speed, sprint_speed, _sprint_requested and not is_crouching)
+	if is_crouching: target_speed *= 0.5
 	# Smooth standoff deceleration curve when nearing follow distance
 	if steering_mode == SteeringMode.FOLLOW:
 		var target_pos := follow_target_node.global_position if is_instance_valid(follow_target_node) else target_position
@@ -169,6 +171,7 @@ func process_navigation(
 
 	var desired_velocity := move_dir * target_speed
 	var new_velocity := current_velocity.move_toward(desired_velocity, acceleration * delta)
+	if is_crouching: new_velocity = new_velocity.limit_length(target_speed)
 	if stamina.exhausted:
 		new_velocity = new_velocity.limit_length(stamina.exhausted_speed)
 	return {"velocity": new_velocity, "reached": false}

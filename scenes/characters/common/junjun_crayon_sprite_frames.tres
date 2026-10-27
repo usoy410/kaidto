@@ -13,6 +13,19 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/north_1_v001.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/north_2_v001.png" id="12"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/south_0_v001.png" id="crouch_0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/south_1_v001.png" id="crouch_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/south_2_v001.png" id="crouch_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/west_0_v001.png" id="crouch_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/west_1_v001.png" id="crouch_4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/west_2_v001.png" id="crouch_5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/east_0_v001.png" id="crouch_6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/east_1_v001.png" id="crouch_7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/east_2_v001.png" id="crouch_8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/north_0_v001.png" id="crouch_9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/north_1_v001.png" id="crouch_10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/junjun/crouch/north_2_v001.png" id="crouch_11"]
+
 [resource]
 animations = [
 {"frames": [{"duration": 1.0, "texture": ExtResource("1")}], "loop": true, "name": &"south_idle", "speed": 1.0},
@@ -22,5 +35,13 @@ animations = [
 {"frames": [{"duration": 1.0, "texture": ExtResource("7")}], "loop": true, "name": &"east_idle", "speed": 1.0},
 {"frames": [{"duration": 1.0, "texture": ExtResource("7")}, {"duration": 1.0, "texture": ExtResource("8")}, {"duration": 1.0, "texture": ExtResource("7")}, {"duration": 1.0, "texture": ExtResource("9")}], "loop": true, "name": &"east_walk", "speed": 7.0},
 {"frames": [{"duration": 1.0, "texture": ExtResource("10")}], "loop": true, "name": &"north_idle", "speed": 1.0},
-{"frames": [{"duration": 1.0, "texture": ExtResource("10")}, {"duration": 1.0, "texture": ExtResource("11")}, {"duration": 1.0, "texture": ExtResource("10")}, {"duration": 1.0, "texture": ExtResource("12")}], "loop": true, "name": &"north_walk", "speed": 7.0}
+{"frames": [{"duration": 1.0, "texture": ExtResource("10")}, {"duration": 1.0, "texture": ExtResource("11")}, {"duration": 1.0, "texture": ExtResource("10")}, {"duration": 1.0, "texture": ExtResource("12")}], "loop": true, "name": &"north_walk", "speed": 7.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("crouch_0")}], "loop": true, "name": &"south_crouch", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("crouch_0")}, {"duration": 1.0, "texture": ExtResource("crouch_1")}, {"duration": 1.0, "texture": ExtResource("crouch_0")}, {"duration": 1.0, "texture": ExtResource("crouch_2")}], "loop": true, "name": &"south_crouch_walk", "speed": 5.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("crouch_3")}], "loop": true, "name": &"west_crouch", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("crouch_3")}, {"duration": 1.0, "texture": ExtResource("crouch_4")}, {"duration": 1.0, "texture": ExtResource("crouch_3")}, {"duration": 1.0, "texture": ExtResource("crouch_5")}], "loop": true, "name": &"west_crouch_walk", "speed": 5.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("crouch_6")}], "loop": true, "name": &"east_crouch", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("crouch_6")}, {"duration": 1.0, "texture": ExtResource("crouch_7")}, {"duration": 1.0, "texture": ExtResource("crouch_6")}, {"duration": 1.0, "texture": ExtResource("crouch_8")}], "loop": true, "name": &"east_crouch_walk", "speed": 5.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("crouch_9")}], "loop": true, "name": &"north_crouch", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("crouch_9")}, {"duration": 1.0, "texture": ExtResource("crouch_10")}, {"duration": 1.0, "texture": ExtResource("crouch_9")}, {"duration": 1.0, "texture": ExtResource("crouch_11")}], "loop": true, "name": &"north_crouch_walk", "speed": 5.0}
 ]
