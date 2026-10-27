@@ -46,7 +46,7 @@ func resolve_animation_name(direction: FacingDirection, is_moving: bool, is_crou
 		return ""
 	if _four_facing:
 		var prefix := _four_facing_prefix(direction)
-		var pose := "crouch" if is_crouching else ("walk" if is_moving else "idle")
+		var pose := ("crouch_walk" if is_moving else "crouch") if is_crouching else ("walk" if is_moving else "idle")
 		var candidate := prefix + "_" + pose
 		return candidate if _has_valid_animation(frames, candidate) else prefix + "_idle"
 

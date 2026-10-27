@@ -121,6 +121,12 @@ var is_sprinting: bool:
 	get: return navigator.is_sprinting
 	set(value): navigator.is_sprinting = value
 
+## Crouch while settled in cover or approaching the last 80px of a hiding route.
+## A crouched reposition keeps HIDDEN; a sprint transitions to RUNNING_TO_BASE.
+var is_crouching: bool:
+	get:
+		return taguan_state == TaguanState.HIDDEN or (taguan_state == TaguanState.HIDING and has_target and global_position.distance_to(target_position) <= 80.0)
+
 var is_hidden: bool = false
 
 ## Whether to render the whisker radar beams and obstacle hits for debugging (matching prototype).
@@ -191,6 +197,7 @@ func _ensure_node_references() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	navigator.is_crouching = is_crouching
 	if has_target:
 		_process_navigation(delta)
 	else:
@@ -207,6 +214,9 @@ func _physics_process(delta: float) -> void:
 
 
 func move_to(target: Vector2, sprint: bool = false) -> void:
+	if sprint and taguan_state == TaguanState.HIDDEN:
+		taguan_state = TaguanState.RUNNING_TO_BASE
+	navigator.is_crouching = is_crouching
 	navigator.move_to(target, sprint)
 
 
@@ -318,7 +328,7 @@ func _update_animation() -> void:
 
 	var is_moving := velocity.length_squared() > 10.0
 	var primary_prefix := Direction8.get_direction_prefix(facing_direction)
-	var suffix := "_walk" if is_moving else "_idle"
+	var suffix := ("_crouch_walk" if is_moving else "_crouch") if is_crouching else ("_walk" if is_moving else "_idle")
 	var anim_name := primary_prefix + suffix
 
 	if animated_sprite.sprite_frames.has_animation(anim_name):

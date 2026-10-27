@@ -76,6 +76,32 @@ Original sheets: `assets/raw/crayon/characters/playmates/`. Runtime frames:
 resources and previews with `python3 tools/art/export_playmates.py` (ImageMagick 7).
 Capture the staged lineup with graphical Godot and `-s tools/art/preview_playmates.gd`.
 
+## Crouching and sneaking
+
+Kaidto and all four playmates now have crouch-idle and crouch-walk art in all
+four facings. Each separate source sheet provides 12 frames, normalized to a
+68px crouched body in a transparent 128×128 frame, with the same (64,116) foot
+anchor as standing. Crouch walks alternate idle/step A/idle/step B at 5 fps.
+
+![All five child characters crouching in-game](crouch_in_game.png)
+
+Animated previews: [front](crouch_walk_south.gif) · [left](crouch_walk_west.gif) ·
+[right](crouch_walk_east.gif) · [back](crouch_walk_north.gif).
+
+Kaidto keeps free diagonal movement at half walking speed while crouched.
+Playmates crouch over the final 80px of their hiding approach and while settled
+in cover; a non-sprinting reposition remains crouched. Sprinting from cover
+switches to running toward base, restoring standing art. Crouching suppresses
+sprint stamina drain and footsteps and uses the shared shorter detection range.
+Their foot collision shape stays the same, preserving obstacle clearance.
+
+Sources: `assets/raw/crayon/characters/crouch/`. Runtime frames are in the player's
+`crayon/crouch_motion/` and each playmate's `crayon/{name}/crouch/` directory.
+Run `python3 tools/art/export_crouch.py` to rebuild crouching frames, animations
+and GIFs. The playmate exporter also reapplies these animations after rebuilding
+standing art. The earlier individual Kaidto crouch sources remain preserved.
+Use graphical Godot with `-s tools/art/preview_crouch.gd` for the staged screenshot.
+
 ## Old narra and coconut palms
 
 ![Matching crayon tree family](tree_family.png)
