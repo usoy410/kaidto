@@ -41,10 +41,29 @@ roof fade triggers, doorways and resident spawns match the reduced display size.
 Each native house scene defines its own sprite offset, foundation/shadow polygon
 and doorway. Dirt landings and resident starting points follow those entrances.
 The base tree near the player home moved with its Taguan interaction point to
-leave the right-facing door visible. Palm and rock revisions are deferred.
+leave the right-facing door visible. Palm revisions remain deferred.
 
 [Timber doorway](house2_entrance.png) · [Bungalow doorway](house3_entrance.png) ·
 [Amakan doorway](house4_entrance.png)
+
+## Rock variations
+
+![Mossy boulder, angular slate stone, rounded river-stone cluster](rock_variants.png)
+
+Three individually generated rocks replace the old atlas art. All use warm
+brown crayon outlines and grainy colored-pencil fills. Their transparent game
+frames are 96×64; visible bounds fit 88×56 (mossy), 62×60 (angular), and 72×40
+(cluster), preserving aspect ratio. They stay below the 84px standing character.
+Each scene has its own ground collision and matching flashlight shadow polygon.
+
+The existing western rock uses the mossy boulder; the eastern rock uses the
+angular stone. One small cluster sits along the northern clearing. Source PNGs
+are preserved in `assets/raw/crayon/environment/props/`; runtime exports are in
+`assets/sprites/environment/crayon/props/`.
+
+In-game scale previews: [mossy boulder](rock1_preview.png) ·
+[angular stone](rock2_preview.png) · [river-stone cluster](rockcluster_preview.png).
+Capture again with the graphical Godot renderer and `-s tools/art/preview_rocks.gd`.
 
 ## Front and back placement
 

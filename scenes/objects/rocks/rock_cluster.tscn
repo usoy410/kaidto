@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/objects/rocks/rock.gd" id="1_rock_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/rock_cluster_v001.png" id="2_tileset"]
+
+[sub_resource type="ConvexPolygonShape2D" id="RockFootprint"]
+points = PackedVector2Array(-33, -10, -21, -22, 20, -22, 33, -10, 23, -2, -23, -2)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_rock"]
+cull_mode = 0
+polygon = PackedVector2Array(-33, -10, -21, -22, 20, -22, 33, -10, 23, -2, -23, -2)
+
+[node name="Rock" type="StaticBody2D"]
+y_sort_enabled = false
+script = ExtResource("1_rock_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 2
+offset = Vector2(0, -28)
+texture = ExtResource("2_tileset")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RockFootprint")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
+occluder = SubResource("OccluderPolygon2D_rock")

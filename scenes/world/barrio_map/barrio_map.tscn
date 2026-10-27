@@ -24,6 +24,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/objects/house/house_amakan.tscn" id="house_amakan"]
 
+[ext_resource type="PackedScene" path="res://scenes/objects/rocks/rock_angular.tscn" id="rock_angular"]
+
+[ext_resource type="PackedScene" path="res://scenes/objects/rocks/rock_cluster.tscn" id="rock_cluster"]
+
 [node name="barrio_map" type="Node2D" unique_id=340355372]
 y_sort_enabled = true
 
@@ -118,10 +122,13 @@ position = Vector2(-340, -330)
 [node name="HidingBush8" parent="Props" unique_id=1604052550 instance=ExtResource("7_hiding_bush")]
 position = Vector2(-850, 220)
 
+[node name="RockCluster" parent="Props" instance=ExtResource("rock_cluster")]
+position = Vector2(120, -340)
+
 [node name="Rock1" parent="Props" unique_id=2117967579 instance=ExtResource("8_rock_prop")]
 position = Vector2(-350, 40)
 
-[node name="Rock2" parent="Props" unique_id=1248814532 instance=ExtResource("8_rock_prop")]
+[node name="Rock2" parent="Props" unique_id=1248814532 instance=ExtResource("rock_angular")]
 position = Vector2(850, 220)
 
 [node name="TaguanBaseSpot1" parent="Props" unique_id=1382385518 instance=ExtResource("12_taguan_base")]

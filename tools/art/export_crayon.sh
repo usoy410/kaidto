@@ -88,3 +88,16 @@ magick -delay 14 "$export_tmp"/preview_*.png -loop 0 "$review_output/walking_pre
 magick montage "$house_output"/{nipa,timber,bungalow,amakan}_house_v001.png \
     -background '#f4ead6' -geometry 384x384+8+8 -tile 2x2 \
     "$review_output/house_variants.png"
+
+# Rock variants share a (48,60) ground anchor; keep original aspect ratios.
+for spec in mossy:88x56 angular:62x60 cluster:72x40; do
+    kind=${spec%%:*}
+    size=${spec#*:}
+    source="$art_source/environment/props/rock_${kind}_v001.png"
+    bounds=$(magick "$source" -alpha extract -threshold 5% -trim -format '%wx%h%O' info:)
+    magick "$source" -crop "$bounds" +repage -filter Lanczos -resize "$size" \
+        -background none -gravity south -extent 96x60 -gravity north -extent 96x64 \
+        "$props_output/rock_${kind}_v001.png"
+done
+magick montage "$props_output"/rock_{mossy,angular,cluster}_v001.png \
+    -background '#f4ead6' -geometry 288x192+16+16 -tile 3x1 "$review_output/rock_variants.png"
