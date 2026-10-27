@@ -50,7 +50,7 @@ func capture():
 			sprite.frame = 0
 			sprite.pause()
 			for behind in [false, true]:
-				actor.global_position = house.global_position + (Vector2(0, -220) if behind else house.door_offset + Vector2(0, 4))
+				actor.global_position = house.global_position + (Vector2(0, -150) if behind else house.door_offset + Vector2(0, 4))
 				house.sprite.visible = false
 				await settle()
 				var reference = root.get_texture().get_image()

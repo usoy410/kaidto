@@ -34,6 +34,10 @@ was created separately. The entrance stays visible on a near-facing wall.
 | Woven amakan, green metal roof | Right wall | Player home | 512×512 |
 
 New silhouettes fit within 464×464 pixels inside transparent 512×512 frames.
+All four house scenes render at 72% of the original size: roughly 334px tall
+for the new designs beside the 84px standing character, rather than 464px.
+The texture sources retain their resolution; foundation and shadow polygons,
+roof fade triggers, doorways and resident spawns match the reduced display size.
 Each native house scene defines its own sprite offset, foundation/shadow polygon
 and doorway. Dirt landings and resident starting points follow those entrances.
 The base tree near the player home moved with its Taguan interaction point to

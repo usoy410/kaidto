@@ -160,15 +160,15 @@ z_index = 1
 y_sort_enabled = true
 
 [node name="Junjun" parent="Playmates" unique_id=2331127 instance=ExtResource("11_playmate")]
-position = Vector2(376, 180)
+position = Vector2(405.12, 184)
 archetype = 1
 
 [node name="Carlo" parent="Playmates" unique_id=1069503796 instance=ExtResource("11_playmate")]
-position = Vector2(-228, -156)
+position = Vector2(-197.76, -156)
 archetype = 2
 
 [node name="Maya" parent="Playmates" unique_id=2095656729 instance=ExtResource("11_playmate")]
-position = Vector2(492, -176)
+position = Vector2(460.64, -176)
 archetype = 3
 
 [node name="TaguanMatchCoordinator" parent="." unique_id=1627394554 instance=ExtResource("13_taguan_coordinator")]
