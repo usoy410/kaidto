@@ -41,7 +41,7 @@ roof fade triggers, doorways and resident spawns match the reduced display size.
 Each native house scene defines its own sprite offset, foundation/shadow polygon
 and doorway. Dirt landings and resident starting points follow those entrances.
 The base tree near the player home moved with its Taguan interaction point to
-leave the right-facing door visible. Palm revisions remain deferred.
+leave the right-facing door visible. The coconut palms now use matching crayon artwork.
 
 [Timber doorway](house2_entrance.png) · [Bungalow doorway](house3_entrance.png) ·
 [Amakan doorway](house4_entrance.png)
@@ -75,6 +75,28 @@ Original sheets: `assets/raw/crayon/characters/playmates/`. Runtime frames:
 `assets/sprites/characters/playmates/crayon/{name}/`. Rebuild frames, SpriteFrames
 resources and previews with `python3 tools/art/export_playmates.py` (ImageMagick 7).
 Capture the staged lineup with graphical Godot and `-s tools/art/preview_playmates.gd`.
+
+## Old narra and coconut palms
+
+![Matching crayon tree family](tree_family.png)
+
+The old narra is the central landmark and Taguan base, named **Matandang Narra**.
+Its wide crown, weathered branching trunk, surface roots and small yellow blooms
+use the same warm brown outlines, olive greens and dry crayon grain as the other
+assets. The reference's old-tree silhouette inspired it; the narra has no banyan
+hanging roots. It replaces the former central tree rather than adding clutter.
+
+The narra and its Taguan interaction point share (80,100). Its art fits within
+480×400 pixels in a 512×448 transparent frame; the three palms use art within
+216×320 pixels in 224×352 frames. Sources retain their original resolution.
+
+Only the trunks block movement and cast ground shadows. Canopies fade to 45%
+when a character walks behind them, then restore in front. All eight Taguan
+bases remain usable by the four playmates.
+
+In-game previews: [narra in front](narra_front.png) · [behind the narra](narra_behind.png) ·
+[palm in front](palm_front.png) · [behind the palm](palm_behind.png).
+Run graphical Godot with `-s tools/art/preview_trees.gd` to refresh them.
 
 ## Rock variations
 

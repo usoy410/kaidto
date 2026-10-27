@@ -101,3 +101,15 @@ for spec in mossy:88x56 angular:62x60 cluster:72x40; do
 done
 magick montage "$props_output"/rock_{mossy,angular,cluster}_v001.png \
     -background '#f4ead6' -geometry 288x192+16+16 -tile 3x1 "$review_output/rock_variants.png"
+
+# Landmark narra and coconut palm retain separate ground anchors and scales.
+for spec in old_narra:480x400:512x432:512x448 coconut_palm:216x320:224x336:224x352; do
+    IFS=: read -r kind size ground_frame final_frame <<< "$spec"
+    source="$art_source/environment/props/${kind}_v001.png"
+    bounds=$(magick "$source" -alpha extract -threshold 5% -trim -format '%wx%h%O' info:)
+    magick "$source" -crop "$bounds" +repage -filter Lanczos -resize "$size" \
+        -background none -gravity south -extent "$ground_frame" -gravity north -extent "$final_frame" \
+        "$props_output/${kind}_v001.png"
+done
+magick montage "$props_output"/{base_tree,old_narra,coconut_palm}_v001.png \
+    -background '#f4ead6' -geometry 512x448+12+12 -tile 3x1 "$review_output/tree_family.png"

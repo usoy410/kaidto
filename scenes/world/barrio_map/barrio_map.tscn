@@ -28,6 +28,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/objects/rocks/rock_cluster.tscn" id="rock_cluster"]
 
+[ext_resource type="PackedScene" path="res://scenes/objects/trees/old_narra.tscn" id="old_narra"]
+
 [node name="barrio_map" type="Node2D" unique_id=340355372]
 y_sort_enabled = true
 
@@ -77,8 +79,8 @@ position = Vector2(710, -210)
 [node name="CoconutTree2" parent="Props" unique_id=164197555 instance=ExtResource("8_qwou4")]
 position = Vector2(-100, -420)
 
-[node name="TreeLarge1" parent="Props" unique_id=1011042507 instance=ExtResource("6_tree_large")]
-position = Vector2(-100, 160)
+[node name="TreeLarge1" parent="Props" unique_id=1011042507 instance=ExtResource("old_narra")]
+position = Vector2(80, 100)
 
 [node name="TreeLarge2" parent="Props" unique_id=1218013798 instance=ExtResource("6_tree_large")]
 position = Vector2(-850, 80)
@@ -132,7 +134,8 @@ position = Vector2(-350, 40)
 position = Vector2(850, 220)
 
 [node name="TaguanBaseSpot1" parent="Props" unique_id=1382385518 instance=ExtResource("12_taguan_base")]
-position = Vector2(-100, 160)
+position = Vector2(80, 100)
+tree_name = "Matandang Narra"
 
 [node name="TaguanBaseSpot2" parent="Props" unique_id=1018519535 instance=ExtResource("12_taguan_base")]
 position = Vector2(780, 80)
@@ -160,7 +163,7 @@ tree_name = "Puno sa Looban"
 
 [node name="TaguanBaseSpot9" parent="Props" unique_id=2029806276 instance=ExtResource("12_taguan_base")]
 position = Vector2(450, 530)
-tree_name = "Acacia sa Gitna"
+tree_name = "Matandang Narra"
 
 [node name="Playmates" type="Node2D" parent="." unique_id=604114530]
 z_index = 1
