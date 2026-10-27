@@ -47,6 +47,9 @@ var navigator: PlaymateSteeringNavigator = PlaymateSteeringNavigator.new()
 var archetype_director: PlaymateArchetypeDirector = PlaymateArchetypeDirector.new()
 var footstep_spawner: FootstepSpawner = FootstepSpawner.new()
 
+## Optional household owner for siblings sharing a home. Empty uses this playmate name.
+@export var home_owner: String = ""
+
 @export var archetype: Archetype:
 	get: return archetype_director.archetype
 	set(value):

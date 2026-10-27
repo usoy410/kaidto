@@ -11,6 +11,7 @@ static func get_archetype_offset(playmate: Node2D, to_player: Vector2) -> Vector
 	match arch:
 		1: angle_offset = 0.65; distance = 55.0 # Jun-jun: Eager scout, flanks slightly right-front
 		2: angle_offset = 2.40; distance = 75.0 # Carlo: Relaxed trail, lags behind-left
+		4: angle_offset = -2.0; distance = 85.0 # Carla: curious twin, follows at the right rear
 		3: angle_offset = -0.75; distance = 62.0 # Maya: Cautious nature observer, flanks left
 		_: angle_offset = float(playmate.get_instance_id() % 7) - 3.0; distance = 65.0
 	return base_dir.rotated(angle_offset) * distance
@@ -94,6 +95,7 @@ static func get_ambient_banter(pname: String) -> String:
 	match pname:
 		"Jun-jun": return ["Bilisan mo naman!", "Tagal naman, tara na!", "May nahuli akong tutubi kanina!", "San tayo pupunta?"][randi() % 4]
 		"Carlo": return ["Ang init naman...", "Gutom na yata ako ah.", "May kalaro kaya sa kabila?", "Pahinga muna tayo."][randi() % 4]
+		"Carla": return ["Carlo, tara na!", "Doon tayo maglaro!", "Sabay tayo!", "Ako naman ang susunod!"][randi() % 4]
 		"Maya": return ["Ang ganda ng mga halaman!", "Huwag kayong maingay!", "Dito muna tayo saglit!", "May narinig ako kanina!"][randi() % 4]
 	return "Ano nang gagawin natin?"
 
@@ -102,6 +104,7 @@ static func get_catchup_banter(pname: String) -> String:
 	match pname:
 		"Jun-jun": return "Hoy hintayin mo 'ko!"
 		"Carlo": return "Sandali lang, ang bilis mo naman!"
+		"Carla": return "Carlo, hintayin mo ako!"
 		"Maya": return "Teka, huwag n'yo 'kong iwan!"
 	return "Hintay!"
 
@@ -110,6 +113,7 @@ static func get_inspection_banter(pname: String) -> String:
 	match pname:
 		"Jun-jun": return ["Uy, ano kayang meron dito?", "Baka may gagamba!", "Silipin ko lang 'to!"][randi() % 3]
 		"Carlo": return ["Titingnan ko 'tong bato...", "May butiki yata rito.", "Sandali lang, may tinitingnan ako."][randi() % 3]
+		"Carla": return ["Uy, tingnan mo ito!", "Carlo, may nakita ako!", "Dito kaya ako magtago?"][randi() % 3]
 		"Maya": return ["Ang ganda ng halaman na 'to!", "Pwedeng taguan 'to mamaya!", "Uy, may paruparo!"][randi() % 3]
 	return "Ano kaya 'to?"
 

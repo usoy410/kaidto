@@ -1,0 +1,26 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/south_0_v001.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/south_1_v001.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/south_2_v001.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/west_0_v001.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/west_1_v001.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/west_2_v001.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/east_0_v001.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/east_1_v001.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/east_2_v001.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/north_0_v001.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/north_1_v001.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/carlo/north_2_v001.png" id="12"]
+
+[resource]
+animations = [
+{"frames": [{"duration": 1.0, "texture": ExtResource("1")}], "loop": true, "name": &"south_idle", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("1")}, {"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("1")}, {"duration": 1.0, "texture": ExtResource("3")}], "loop": true, "name": &"south_walk", "speed": 7.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("4")}], "loop": true, "name": &"west_idle", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("4")}, {"duration": 1.0, "texture": ExtResource("5")}, {"duration": 1.0, "texture": ExtResource("4")}, {"duration": 1.0, "texture": ExtResource("6")}], "loop": true, "name": &"west_walk", "speed": 7.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("7")}], "loop": true, "name": &"east_idle", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("7")}, {"duration": 1.0, "texture": ExtResource("8")}, {"duration": 1.0, "texture": ExtResource("7")}, {"duration": 1.0, "texture": ExtResource("9")}], "loop": true, "name": &"east_walk", "speed": 7.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("10")}], "loop": true, "name": &"north_idle", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("10")}, {"duration": 1.0, "texture": ExtResource("11")}, {"duration": 1.0, "texture": ExtResource("10")}, {"duration": 1.0, "texture": ExtResource("12")}], "loop": true, "name": &"north_walk", "speed": 7.0}
+]

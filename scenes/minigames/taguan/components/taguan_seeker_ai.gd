@@ -86,7 +86,7 @@ func process_hider_sneaking(hiders: Array[Node2D], saved: Array[Node2D], caught:
 		if taya_pos.distance_to(base_pos) > 130.0:
 			for h in hiders:
 				if h is PlaymateScript and not saved.has(h) and not caught.has(h) and h != chase_target and not h.has_target:
-					if randf() < 0.45: h.move_to(base_pos, true); break
+					if randf() < 0.45: h.move_to(base_pos + Vector2(0, 28), true); break
 
 ## Intelligently selects a patrol point: guards base periodically, checks bushes, or sectors.
 func find_intelligent_patrol_point(base_pos: Vector2, bushes: Array) -> Vector2:

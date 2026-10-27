@@ -74,6 +74,9 @@ func _assign_home_house() -> void:
 	if playmate == null:
 		return
 	var pname: String = str(playmate.get("playmate_name")) if playmate.get("playmate_name") != null else ""
+	var owner = playmate.get("home_owner")
+	if owner is String and not owner.is_empty():
+		pname = owner
 	var house: Node2D = PlaymateKidBehavior.find_assigned_house(self, pname)
 	if house != null:
 		_assigned_house = house

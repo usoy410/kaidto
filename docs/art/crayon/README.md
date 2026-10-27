@@ -46,6 +46,36 @@ leave the right-facing door visible. Palm revisions remain deferred.
 [Timber doorway](house2_entrance.png) · [Bungalow doorway](house3_entrance.png) ·
 [Amakan doorway](house4_entrance.png)
 
+## Playmates and the twins
+
+![Kaidto, Jun-jun, Carlo, Maya and Carla](playmates_lineup.png)
+
+Left to right: Kaidto, bald Jun-jun in mustard/blue, Carlo in cream/blue, Maya
+with pigtails in mint/rust, and Carla with a bob and hair clip in blue/cream.
+Carlo and Carla are twins; both remain separate companions and Taguan participants.
+They share Carlo's home and spawn separately. Carla has her own companion
+following position, movement speeds and Tagalog banter.
+
+![Staged in-game lineup with names](playmates_in_game.png)
+
+This review screenshot stages the actual actors together and hides props for
+clarity; the normal map keeps its scenery and their home starting positions.
+
+Each NPC has one source sheet (3 columns × 4 rows), 12 normalized transparent
+128×128 textures, and eight native idle/walk animations. Bodies are 84px tall,
+with foot anchor (64,116) and sprite offset (0,-52), matching Kaidto. The simple
+walk loop alternates standing and two stepping poses at 7 fps. Four art facings
+use the existing cardinal fallback while navigation stays fully diagonal.
+Drawn clothing colors replace the old full-body tints; custom tinting still works.
+
+Walking previews: [front](playmates_walk_south.gif) · [left](playmates_walk_west.gif) ·
+[right](playmates_walk_east.gif) · [back](playmates_walk_north.gif).
+
+Original sheets: `assets/raw/crayon/characters/playmates/`. Runtime frames:
+`assets/sprites/characters/playmates/crayon/{name}/`. Rebuild frames, SpriteFrames
+resources and previews with `python3 tools/art/export_playmates.py` (ImageMagick 7).
+Capture the staged lineup with graphical Godot and `-s tools/art/preview_playmates.gd`.
+
 ## Rock variations
 
 ![Mossy boulder, angular slate stone, rounded river-stone cluster](rock_variants.png)

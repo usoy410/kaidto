@@ -32,21 +32,21 @@ func _init() -> void:
 	playmate.archetype = PlaymateScript.Archetype.JUN_JUN
 	assert(playmate.playmate_name == "Jun-jun", "Jun-jun name mismatch")
 	assert(playmate.nametag_label.text == "Jun-jun", "Nametag label text mismatch")
-	assert(playmate.animated_sprite.modulate == Color(1.2, 0.65, 0.45, 1.0), "Jun-jun modulate color mismatch")
+	assert(playmate.animated_sprite.modulate == Color.WHITE, "Jun-jun modulate color mismatch")
 	assert(playmate.sprint_speed == 210.0, "Jun-jun sprint speed mismatch")
 
 	# Test Carlo
 	playmate.archetype = PlaymateScript.Archetype.CARLO
 	assert(playmate.playmate_name == "Carlo", "Carlo name mismatch")
 	assert(playmate.nametag_label.text == "Carlo", "Carlo nametag label text mismatch")
-	assert(playmate.animated_sprite.modulate == Color(0.55, 0.85, 1.15, 1.0), "Carlo modulate color mismatch")
+	assert(playmate.animated_sprite.modulate == Color.WHITE, "Carlo modulate color mismatch")
 	assert(playmate.sprint_speed == 195.0, "Carlo sprint speed mismatch")
 
 	# Test Maya
 	playmate.archetype = PlaymateScript.Archetype.MAYA
 	assert(playmate.playmate_name == "Maya", "Maya name mismatch")
 	assert(playmate.nametag_label.text == "Maya", "Maya nametag label text mismatch")
-	assert(playmate.animated_sprite.modulate == Color(0.75, 1.1, 0.75, 1.0), "Maya modulate color mismatch")
+	assert(playmate.animated_sprite.modulate == Color.WHITE, "Maya modulate color mismatch")
 	assert(playmate.sprint_speed == 175.0, "Maya sprint speed mismatch")
 
 	# Test Custom Modulate
