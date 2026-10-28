@@ -11,13 +11,16 @@ points = PackedVector2Array(-135.36, -59.04, 0, 0, 126.72, -59.76, -8.64, -118.8
 cull_mode = 0
 polygon = PackedVector2Array(-135.36, -59.04, 0, 0, 126.72, -59.76, -8.64, -118.8)
 
+[sub_resource type="ConvexPolygonShape2D" id="StepsFootprint"]
+points = PackedVector2Array(48, -37, 85, -15, 127, -33, 91, -57)
+
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_roof_occlusion"]
 points = PackedVector2Array(-165.6, -100.8, 57.6, -266.4, 158.4, -108, 115.2, -21.6, -111.6, -21.6)
 
 [node name="House" type="StaticBody2D" groups=["houses", "props"]]
 y_sort_enabled = false
 script = ExtResource("1_house_script")
-door_offset = Vector2(80.64, 4)
+door_offset = Vector2(80.64, 20)
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 scale = Vector2(0.72, 0.72)
@@ -37,3 +40,6 @@ script = ExtResource("3_occlusion_script")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PropOcclusionArea2D"]
 shape = SubResource("ConvexPolygonShape2D_roof_occlusion")
+
+[node name="StepsCollision" type="CollisionShape2D" parent="."]
+shape = SubResource("StepsFootprint")

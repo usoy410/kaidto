@@ -41,7 +41,7 @@ script = ExtResource("14_map_boundaries")
 
 [node name="House2" parent="." unique_id=1836429152 instance=ExtResource("house_timber")]
 z_index = 1
-position = Vector2(-120, -160)
+position = Vector2(-120, -142)
 house_owner = "Carlo"
 
 [node name="House" parent="." unique_id=332444125 instance=ExtResource("7_44m1p")]
@@ -56,7 +56,7 @@ house_owner = "Maya"
 
 [node name="House4" parent="." unique_id=332444126 instance=ExtResource("house_amakan")]
 z_index = 1
-position = Vector2(-600, 150)
+position = Vector2(-600, 173.76)
 
 [node name="House5" parent="." unique_id=1836429154 instance=ExtResource("5_qwou4")]
 z_index = 1
@@ -170,19 +170,19 @@ z_index = 1
 y_sort_enabled = true
 
 [node name="Junjun" parent="Playmates" unique_id=2331127 instance=ExtResource("11_playmate")]
-position = Vector2(405.12, 184)
+position = Vector2(405.12, 200)
 archetype = 1
 
 [node name="Carlo" parent="Playmates" unique_id=1069503796 instance=ExtResource("11_playmate")]
-position = Vector2(-197.76, -156)
+position = Vector2(-197.76, -122)
 archetype = 2
 
 [node name="Maya" parent="Playmates" unique_id=2095656729 instance=ExtResource("11_playmate")]
-position = Vector2(460.64, -176)
+position = Vector2(460.64, -160)
 archetype = 3
 
 [node name="Carla" parent="Playmates" instance=ExtResource("11_playmate")]
-position = Vector2(-245, -140)
+position = Vector2(-245, -118)
 archetype = 4
 home_owner = "Carlo"
 

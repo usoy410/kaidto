@@ -21,7 +21,7 @@ script = ExtResource("1_tree")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 2
 texture = ExtResource("2_art")
-offset = Vector2(-14, -200)
+offset = Vector2(-14, -208)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("Trunk")

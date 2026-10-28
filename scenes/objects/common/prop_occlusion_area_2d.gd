@@ -110,9 +110,18 @@ func _clean_invalid_characters() -> void:
 	_occluded_characters = valid
 
 
+## A body can cross the sorting origin without leaving the canopy trigger.
+func _physics_process(_delta: float) -> void:
+	if not _occluded_characters.is_empty():
+		_clean_invalid_characters()
+		_update_occlusion_state()
+
+
 ## Re-evaluates occlusion status and triggers smooth opacity tweening when state changes.
 func _update_occlusion_state() -> void:
-	var should_be_occluded: bool = not _occluded_characters.is_empty()
+	var prop := get_parent() as Node2D
+	var should_be_occluded := _occluded_characters.any(func(character):
+		return prop == null or character.global_position.y < prop.global_position.y)
 	if should_be_occluded != is_occluded:
 		is_occluded = should_be_occluded
 		occlusion_changed.emit(is_occluded)
