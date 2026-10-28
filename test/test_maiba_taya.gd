@@ -82,31 +82,43 @@ func _init() -> void:
 	print("[PASS] Test 3: All-same and equal 2v2 split correctly repeat the round")
 
 	# =========================================================================
-	# TEST 3: Multi-Round Narrowing (e.g. 5 candidates -> 2 candidates -> 1 seeker)
+	# TEST 3: A 3–2 split retries with all five; a subsequent 4–1 selects the seeker.
 	# =========================================================================
 	var p5 := Node2D.new(); p5.name = "Tonyo"
 	var five_cand: Array[Node2D] = [p1, p2, p3, p4, p5]
-	# 3 Up, 2 Down -> 2 Down remain (p4, p5)
 	var choices_5: Dictionary = {
-		p1: LogicScript.PALM_UP,
-		p2: LogicScript.PALM_UP,
-		p3: LogicScript.PALM_UP,
-		p4: LogicScript.PALM_DOWN,
-		p5: LogicScript.PALM_DOWN,
+		p1: LogicScript.PALM_UP, p2: LogicScript.PALM_UP,
+		p3: LogicScript.PALM_UP, p4: LogicScript.PALM_DOWN, p5: LogicScript.PALM_DOWN,
 	}
 	var res_narrow := LogicScript.resolve_round(five_cand, choices_5)
-	assert(res_narrow.is_resolved == true, "Should resolve 5-player round")
-	assert(res_narrow.seeker == null, "Seeker not yet decided (2 remain)")
-	# Round 2 with 3 candidates: p3 (up), p4 (down), p5 (down) -> p3 is unique minority!
-	var choices_final3: Dictionary = {
-		p3: LogicScript.PALM_UP,
-		p4: LogicScript.PALM_DOWN,
-		p5: LogicScript.PALM_DOWN,
-	}
-	var res_final := LogicScript.resolve_round([p3, p4, p5], choices_final3)
-	assert(res_final.is_resolved == true, "3-candidate round should resolve")
-	assert(res_final.seeker == p3, "p3 should be the unique minority Seeker")
-	print("[PASS] Test 4: Multi-round progressive candidate elimination verified")
+	assert(not res_narrow.is_resolved and res_narrow.is_tie)
+	assert(res_narrow.seeker == null and res_narrow.safe.is_empty(), "Nobody is eliminated on a two-finalist retry")
+	assert(res_narrow.remaining == five_cand, "All five retry")
+	for candidate in five_cand:
+		choices_5[candidate] = 1 - choices_5[candidate]
+	var reversed := LogicScript.resolve_round(five_cand, choices_5)
+	assert(reversed.is_tie and reversed.remaining == five_cand and reversed.safe.is_empty(), "Both 3–2 orientations retry")
+	choices_5[p4] = LogicScript.PALM_DOWN
+	var res_final := LogicScript.resolve_round(res_narrow.remaining, choices_5)
+	assert(res_final.seeker == p5 and res_final.remaining == [p5])
+	assert(res_final.safe == [p1, p2, p3, p4], "Unique choice keeps only the seeker")
+	# A reduced pool must retry without reviving players eliminated earlier.
+	var p6 := Node2D.new(); var p7 := Node2D.new()
+	var p8 := Node2D.new()
+	var reduced: Array[Node2D] = [p4, p5, p6, p7, p8]
+	var reduced_retry := LogicScript.resolve_round(reduced, {
+		p4: 0, p5: 0, p6: 0, p7: 1, p8: 1,
+	})
+	assert(reduced_retry.is_tie and reduced_retry.remaining == reduced)
+	assert(not reduced_retry.remaining.has(p1), "Previously eliminated players must stay out")
+	# A larger minority can still progress, keeping the majority out of the circle.
+	var seven: Array[Node2D] = [p1, p2, p3, p4, p5, p6, p7]
+	var reduction := LogicScript.resolve_round(seven, {p1: 0, p2: 0, p3: 0, p4: 0, p5: 1, p6: 1, p7: 1})
+	assert(reduction.remaining == [p5, p6, p7] and reduction.safe == [p1, p2, p3, p4])
+	var last := LogicScript.resolve_round(reduction.remaining, {p5: 0, p6: 1, p7: 1})
+	assert(last.seeker == p5)
+	p6.free(); p7.free(); p8.free()
+	print("[PASS] Test 4: Two-finalist retry preserves all candidates; next unique choice selects seeker")
 
 	# =========================================================================
 	# TEST 4: UI Scene & Participant Circular Hand Layout
@@ -140,6 +152,15 @@ func _init() -> void:
 	maiba_circle.display_round_result(res_1, candidates)
 	assert(maiba_circle.subtitle_label.text.contains("Naiba si Maya"), "Subtitle should announce unique candidate")
 	print("[PASS] Test 5: MaibaTayaCircleScene displays inward pointing radial hands, palm buttons, and flip outcomes")
+	maiba_circle.setup_participants(res_narrow.remaining, five_cand)
+	assert(maiba_circle.hands_pivot.get_child_count() == 5, "Everyone returns on the retry")
+	maiba_circle.setup_participants(res_final.remaining, five_cand)
+	assert(maiba_circle.hands_pivot.get_child_count() == 1, "Only unique finalist remains after a decisive throw")
+	for slot in maiba_circle.hands_pivot.get_children():
+		assert(res_final.remaining.has(slot.get_meta("participant_node")), "Safe majority must not reappear")
+	maiba_circle.show_selection_prompt(false, 2)
+	assert(not maiba_circle.choices_bar.visible, "Eliminated player spectates")
+
 
 	# =========================================================================
 	# TEST 5: Match Coordinator Integration

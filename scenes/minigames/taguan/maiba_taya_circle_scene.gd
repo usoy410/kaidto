@@ -62,14 +62,17 @@ func show_selection_prompt(is_player_candidate: bool, round_num: int) -> void:
 	if choices_bar: choices_bar.visible = is_player_candidate
 	set_buttons_enabled(is_player_candidate)
 
-func setup_participants(candidates: Array[Node2D], all_participants: Array[Node2D]) -> void:
+## Only remaining candidates take part in the next throw; safe players leave the circle.
+func setup_participants(candidates: Array[Node2D], _all_participants: Array[Node2D]) -> void:
 	_ensure_references()
 	if hands_pivot == null: return
-	for child in hands_pivot.get_children(): child.queue_free()
+	for child in hands_pivot.get_children():
+		hands_pivot.remove_child(child)
+		child.queue_free()
 
-	var total := all_participants.size()
+	var total := candidates.size()
 	for i in range(total):
-		var p: Node2D = all_participants[i]
+		var p: Node2D = candidates[i]
 		if p == null: continue
 		var is_candidate: bool = candidates.has(p)
 		var angle: float = (float(i) / float(total)) * TAU - (PI * 0.5)

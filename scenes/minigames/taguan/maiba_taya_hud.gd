@@ -65,13 +65,15 @@ func show_selection_prompt(is_player_candidate: bool, round_num: int) -> void:
 		choices_container.visible = is_player_candidate
 	set_buttons_enabled(is_player_candidate)
 
-func setup_participants(candidates: Array[Node2D], all_participants: Array[Node2D]) -> void:
+## Safe players leave the selection; retain only the minority for the next throw.
+func setup_participants(candidates: Array[Node2D], _all_participants: Array[Node2D]) -> void:
 	_ensure_references()
 	if participants_container == null:
 		return
 	for child in participants_container.get_children():
+		participants_container.remove_child(child)
 		child.queue_free()
-	for p in all_participants:
+	for p in candidates:
 		if p == null:
 			continue
 		var slot := _create_participant_badge(p, candidates.has(p))
