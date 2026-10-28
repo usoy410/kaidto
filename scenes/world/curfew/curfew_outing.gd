@@ -28,8 +28,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	# During the palm-selection overlay the player cannot move: pause patrol fairly.
-	var choosing := coordinator.phase == TaguanMatchCoordinator.MatchPhase.MAIBA_TAYA
+	# Match menus lock movement; pause patrol fairly until play resumes.
+	var choosing := coordinator.phase in [TaguanMatchCoordinator.MatchPhase.MAIBA_TAYA, TaguanMatchCoordinator.MatchPhase.SETUP, TaguanMatchCoordinator.MatchPhase.ROUND_OVER]
 	tanod.set_on_duty(cycle.is_curfew_active and not _resolving and not choosing)
 	var near_home := player.global_position.distance_to(home.get_front_door_position()) <= home_radius
 	_sign.text = "[E] Umuwi / Magpahinga" if near_home and cycle.is_curfew_active else "Bahay mo"

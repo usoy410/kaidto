@@ -142,6 +142,8 @@ func _init() -> void:
 	# Player interacts with active base tree to assemble all friends and start match
 	coordinator._on_base_tagged(player)
 
+	assert(coordinator.phase == CoordinatorScript.MatchPhase.SETUP)
+	coordinator.confirm_series_setup(3)
 	assert(coordinator.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA or coordinator.phase == CoordinatorScript.MatchPhase.COUNTING,
 		"Match should enter MAIBA_TAYA or COUNTING phase")
 
