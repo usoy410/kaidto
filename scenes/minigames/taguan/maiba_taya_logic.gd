@@ -11,6 +11,7 @@ extends RefCounted
 ##   The participants whose choice matches the minority (the unique one / ones)
 ##   remain in contention, while the majority are declared safe.
 ##   If there is an even tie (all same or equal split), the round is repeated.
+##   If eliminating the majority would leave two finalists, the current candidates retry.
 ##   Contention continues until exactly 1 candidate remains — who becomes the Seeker (Taya).
 
 const PALM_DOWN: int = 0
@@ -86,6 +87,14 @@ static func resolve_round(candidates: Array[Node2D], choices: Dictionary) -> Dic
 	else:
 		minority = downs
 		majority = ups
+
+	# Two palm choices cannot produce a minority between two finalists.
+	# Repeat with the current candidates; previously safe players stay out.
+	if minority.size() == 2:
+		result.is_tie = true
+		result.remaining = candidates.duplicate()
+		result.status_message = "Dalawa ang matitira! Ulit ang natitirang kalaro!"
+		return result
 
 	result.is_resolved = true
 	result.remaining = minority
