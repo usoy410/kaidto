@@ -65,11 +65,14 @@ func _run_tests() -> void:
 
 	var tree: TreeLarge = tree_scene.instantiate()
 	world.add_child(tree)
+	# Manual signal suite; real overlaps are covered by integration tests.
+	tree.occlusion_area.monitoring = false
 
 	var player_scene: PackedScene = load("res://scenes/characters/player/player.tscn")
 	assert(player_scene != null, "Failed to load player.tscn")
 	var player: Player = player_scene.instantiate()
 	world.add_child(player)
+	player.set_physics_process(false)
 	await process_frame
 
 	assert(tree.occlusion_area != null, "TreeLarge must have an occlusion_area reference")
@@ -78,6 +81,7 @@ func _run_tests() -> void:
 	assert(is_equal_approx(tree.sprite.modulate.a, 1.0), "Tree sprite must initially have alpha 1.0")
 
 	# Simulate player entering canopy zone
+	player.global_position = tree.global_position + Vector2(0, -100)
 	tree.occlusion_area._on_body_entered(player)
 	assert(tree.occlusion_area.is_occluded == true, "Tree should be marked occluded upon player entry")
 	assert(tree.occlusion_area.get_fade_tween() != null, "Active fade tween must be running on entry")
@@ -106,6 +110,8 @@ func _run_tests() -> void:
 
 	var house: House = house_scene.instantiate()
 	world.add_child(house)
+	# Manual signal suite; real overlaps are covered by integration tests.
+	house.occlusion_area.monitoring = false
 	await process_frame
 
 	assert(house.occlusion_area != null, "House must have an occlusion_area reference")
@@ -114,6 +120,7 @@ func _run_tests() -> void:
 	assert(is_equal_approx(house.sprite.modulate.a, 1.0), "House sprite must initially have alpha 1.0")
 
 	# Character entry
+	player.global_position = house.global_position + Vector2(0, -100)
 	house.occlusion_area._on_body_entered(player)
 	assert(house.occlusion_area.is_occluded == true, "House should be marked occluded upon player entry")
 	await house.occlusion_area.get_fade_tween().finished
@@ -138,6 +145,8 @@ func _run_tests() -> void:
 
 	var nipa: House = nipa_scene.instantiate()
 	world.add_child(nipa)
+	# Manual signal suite; real overlaps are covered by integration tests.
+	nipa.occlusion_area.monitoring = false
 	await process_frame
 
 	assert(nipa.occlusion_area != null, "HouseNipa must have an occlusion_area reference")
@@ -146,6 +155,7 @@ func _run_tests() -> void:
 	assert(is_equal_approx(nipa.sprite.modulate.a, 1.0), "HouseNipa sprite must initially have alpha 1.0")
 
 	# Character entry
+	player.global_position = nipa.global_position + Vector2(0, -100)
 	nipa.occlusion_area._on_body_entered(player)
 	assert(nipa.occlusion_area.is_occluded == true, "HouseNipa should be marked occluded upon player entry")
 	await nipa.occlusion_area.get_fade_tween().finished
@@ -167,19 +177,25 @@ func _run_tests() -> void:
 	print("\n[TEST 5] Multi-Character Tracking & Exit Behavior")
 	var test_tree: TreeLarge = tree_scene.instantiate()
 	world.add_child(test_tree)
+	# Manual signal suite; real overlaps are covered by integration tests.
+	test_tree.occlusion_area.monitoring = false
 
 	var playmate_scene: PackedScene = load("res://scenes/characters/npc/playmate.tscn")
 	assert(playmate_scene != null, "Failed to load playmate.tscn")
 	var playmate: Playmate = playmate_scene.instantiate()
 	world.add_child(playmate)
+	playmate.set_physics_process(false)
+	playmate.get_node("PlaymateWanderController").set_physics_process(false)
 	await process_frame
 
 	# 1. Player enters -> fades to 0.45
+	player.global_position = test_tree.global_position + Vector2(0, -100)
 	test_tree.occlusion_area._on_body_entered(player)
 	await test_tree.occlusion_area.get_fade_tween().finished
 	assert(is_equal_approx(test_tree.sprite.modulate.a, 0.45), "First character entry should fade prop")
 
 	# 2. Playmate enters -> stays at 0.45
+	playmate.global_position = test_tree.global_position + Vector2(0, -100)
 	test_tree.occlusion_area._on_body_entered(playmate)
 	assert(test_tree.occlusion_area.get_occluded_characters().size() == 2, "Both characters should be tracked")
 	assert(is_equal_approx(test_tree.sprite.modulate.a, 0.45), "Second character entry keeps prop faded")
@@ -205,11 +221,14 @@ func _run_tests() -> void:
 	print("\n[TEST 6] Character Despawn Resilience")
 	var despawn_tree: TreeLarge = tree_scene.instantiate()
 	world.add_child(despawn_tree)
+	# Manual signal suite; real overlaps are covered by integration tests.
+	despawn_tree.occlusion_area.monitoring = false
 
 	var temp_char := CharacterBody2D.new()
 	world.add_child(temp_char)
 	await process_frame
 
+	temp_char.global_position = despawn_tree.global_position + Vector2(0, -100)
 	despawn_tree.occlusion_area._on_body_entered(temp_char)
 	await despawn_tree.occlusion_area.get_fade_tween().finished
 	assert(is_equal_approx(despawn_tree.sprite.modulate.a, 0.45), "Temp character should trigger fade")
@@ -235,6 +254,8 @@ func _run_tests() -> void:
 	print("\n[TEST 7] Non-Character Body Rejection")
 	var filter_tree: TreeLarge = tree_scene.instantiate()
 	world.add_child(filter_tree)
+	# Manual signal suite; real overlaps are covered by integration tests.
+	filter_tree.occlusion_area.monitoring = false
 
 	var static_obstacle := StaticBody2D.new()
 	world.add_child(static_obstacle)

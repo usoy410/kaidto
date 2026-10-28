@@ -24,7 +24,7 @@ script = ExtResource("1_tree_script")
 texture_filter = 2
 position = Vector2(5, 0)
 texture = ExtResource("2_8o1cm")
-offset = Vector2(0, -162)
+offset = Vector2(0, -192)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=605921087]
 position = Vector2(5, -25)
@@ -35,7 +35,7 @@ shape = SubResource("CapsuleShape2D_trunk")
 occluder = SubResource("OccluderPolygon2D_trunk")
 
 [node name="PropOcclusionArea2D" type="Area2D" parent="." unique_id=718294012]
-position = Vector2(9, -170)
+position = Vector2(9, -200)
 script = ExtResource("3_occlusion_script")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PropOcclusionArea2D" unique_id=718294013]
