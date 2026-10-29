@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/minigames/taguan/taguan_hud.tscn" id="2_taguan_hud"]
 [ext_resource type="PackedScene" path="res://scenes/minigames/taguan/maiba_taya_circle_scene.tscn" id="3_maiba_circle"]
 
+[ext_resource type="Script" path="res://scenes/minigames/taguan/taguan_series_panel.gd" id="4_series"]
+
 [node name="TaguanMatchCoordinator" type="Node2D" unique_id=712948102]
 script = ExtResource("1_coordinator_script")
 
@@ -13,3 +15,6 @@ layer = 15
 [node name="TaguanHUD" parent="CanvasLayer" instance=ExtResource("2_taguan_hud")]
 
 [node name="MaibaTayaCircleScene" parent="CanvasLayer" instance=ExtResource("3_maiba_circle")]
+
+[node name="SeriesPanel" type="CenterContainer" parent="CanvasLayer"]
+script = ExtResource("4_series")

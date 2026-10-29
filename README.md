@@ -655,3 +655,18 @@ when the base or the occupant moves. Ordinary exploration keeps its bush behavio
 
 Run `godot --headless --fixed-fps 60 -s test/test_crouch_and_sound_cues.gd` for
 the input, speed, detection, noise, investigation, and hiding-distance checks.
+
+### Multi-round Taguan
+
+Invite at least two playmates and interact with the selected base at night.
+Choose **3 rounds** or **5 rounds**, then play Maiba Taya to select the first seeker.
+The first hider actually caught becomes the next round's seeker; spotting alone
+does not count. If nobody is caught, the same seeker continues. Save All rescues
+hiders but does not erase who was caught first for the next-seeker rule.
+
+Between rounds, review the results and next seeker before continuing. After the
+last round, review the match history and totals, then replay or return to the
+barrio. Replay starts a fresh Maiba Taya selection. Returning home or being
+escorted home by the Tanod cancels the match cleanly.
+
+[Setup and results previews](docs/art/crayon/README.md#taguan-match-flow)

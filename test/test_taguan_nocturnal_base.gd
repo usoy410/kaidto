@@ -143,6 +143,8 @@ func _init() -> void:
 
 	# Now interact on active base starts the match
 	player.interact()
+	assert(coordinator.phase == CoordinatorScript.MatchPhase.SETUP)
+	coordinator.confirm_series_setup(3)
 	assert(coordinator.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA or coordinator.phase == CoordinatorScript.MatchPhase.COUNTING,
 		"Match should enter MAIBA_TAYA or COUNTING phase")
 

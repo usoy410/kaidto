@@ -272,3 +272,13 @@ standing bodies remain 84px tall and crouching bodies 68px.
 
 Rebuild with `python3 tools/art/export_playmates.py` (ImageMagick required).
 The crouch and playmate GIFs above show the corrected frames in all four facings.
+
+## Taguan match flow
+
+The match menu uses the existing handwritten game theme. Native Godot captures:
+
+| Choose round count | Between rounds | Final match results |
+| --- | --- | --- |
+| ![Setup](taguan_series_setup.png) | ![Next seeker](taguan_series_round.png) | ![Match results](taguan_series_final.png) |
+
+Reproduce with `tools/art/preview_taguan_series.gd` using a graphical renderer.

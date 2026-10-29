@@ -30,6 +30,7 @@ signal hider_spotted(seeker: Node2D, hider: Node2D)
 signal hider_saved(hider: Node2D, is_save_all: bool)
 signal hider_caught(hider: Node2D)
 signal match_concluded(saved_count: int, caught_count: int)
+signal series_concluded(results: Array[Dictionary])
 
 enum MatchPhase {
 	IDLE,
@@ -37,6 +38,7 @@ enum MatchPhase {
 	COUNTING,
 	SEEKING,
 	ROUND_OVER,
+	SETUP,
 }
 
 ## Sub-controllers
@@ -50,6 +52,13 @@ var hider_visibility := TaguanHiderVisibility.new()
 @export var counting_duration: int:
 	get: return chant_director.counting_duration
 	set(value): chant_director.counting_duration = value
+
+var _menu_player: Node2D
+var _player_physics_enabled := true
+var _player_input_enabled := true
+var series := TaguanSeries.new()
+var _setup_participants: Array[Node2D] = []
+@onready var series_panel: TaguanSeriesPanel = get_node_or_null("CanvasLayer/SeriesPanel")
 
 var phase: MatchPhase = MatchPhase.IDLE
 var active_base: Area2D = null
@@ -105,7 +114,9 @@ func _init() -> void:
 	chant_director.count_tick.connect(func(sec: int, v: String) -> void: count_tick.emit(sec, v))
 	chant_director.seeker_cheat_warning.connect(func(s: Node2D) -> void: seeker_cheat_warning.emit(s))
 	roster.hider_saved.connect(func(h: Node2D, s: bool) -> void: hider_saved.emit(h, s))
-	roster.hider_caught.connect(func(h: Node2D) -> void: hider_caught.emit(h))
+	roster.hider_caught.connect(func(h: Node2D) -> void:
+		series.record_catch(h)
+		hider_caught.emit(h))
 
 
 func _ready() -> void:
@@ -115,6 +126,11 @@ func _ready() -> void:
 	if dnc != null and not dnc.night_started.is_connected(_on_night_started):
 		dnc.night_started.connect(_on_night_started)
 
+	if series_panel != null and not series_panel.start_requested.is_connected(confirm_series_setup):
+		series_panel.start_requested.connect(confirm_series_setup)
+		series_panel.next_requested.connect(advance_round)
+		series_panel.replay_requested.connect(replay_series)
+		series_panel.leave_requested.connect(cancel_match)
 	_connect_base_spots()
 	_connect_playmates()
 
@@ -137,6 +153,7 @@ func _update_hider_visibility() -> void:
 
 
 func _exit_tree() -> void:
+	_set_menu_lock(false)
 	hider_visibility.restore_all()
 
 
@@ -144,6 +161,8 @@ func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D])
 	if base == null or chosen_taya == null or participants.is_empty():
 		return
 
+	_selection_version += 1
+	_set_menu_lock(false)
 	active_base = base
 	if "is_game_active" in active_base:
 		active_base.is_game_active = true
@@ -151,6 +170,9 @@ func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D])
 		active_base.is_active_base = true
 	_connect_base_spot(active_base)
 
+	if series.round_number == 0:
+		series.begin(participants)
+	if series_panel != null: series_panel.hide()
 	roster.setup(chosen_taya, participants)
 
 	phase = MatchPhase.COUNTING
@@ -159,11 +181,11 @@ func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D])
 
 	if taya is PlaymateScript:
 		taya.taguan_state = PlaymateScript.TaguanState.HIDING
-		taya.global_position = active_base.global_position + Vector2(0, 16)
+		taya.global_position = active_base.global_position + Vector2(0, 28)
 		taya.facing_direction = Direction8.FacingDirection.NORTH
 		taya.stop_movement()
 	elif taya != null:
-		taya.global_position = active_base.global_position + Vector2(0, 16)
+		taya.global_position = active_base.global_position + Vector2(0, 28)
 		if "facing_direction" in taya:
 			taya.facing_direction = Direction8.FacingDirection.NORTH
 
@@ -348,7 +370,7 @@ func tag_hider_directly(hider: Node2D) -> void:
 	roster.catch_hider(hider, base_pos)
 	var hname: String = hider.get("playmate_name") if hider.get("playmate_name") != null else hider.name
 	if hud != null:
-		hud.update_chant("BONG %s! TAYA KA!" % [hname])
+		hud.update_chant(("BONG %s! SUSUNOD NA TAYA!" if series.first_caught == hider else "BONG %s!") % [hname])
 		_update_hud_status()
 	_notify_hud("Huli si %s!" % [hname], "Nahuli sa Taguan!")
 	_check_round_end_condition()
@@ -398,6 +420,7 @@ func _check_round_end_condition() -> void:
 
 
 func _conclude_round() -> void:
+	if phase == MatchPhase.ROUND_OVER: return
 	hider_visibility.restore_all()
 	phase = MatchPhase.ROUND_OVER
 	if active_base != null and "is_game_active" in active_base:
@@ -409,19 +432,31 @@ func _conclude_round() -> void:
 
 	_set_vignette_active(false, 0.5)
 
-	var result_text := "PANALO ANG MGA HIDER!" if saved_hiders.size() > caught_hiders.size() else "HULI LAHAT!"
+	for actor in series.participants:
+		if actor is PlaymateScript:
+			actor.stop_movement()
+			actor.taguan_state = PlaymateScript.TaguanState.SAVED
+	series.finish(taya, saved_hiders.size(), caught_hiders.size())
+	var result_text := "TAPOS ANG ROUND!"
 	if hud != null:
 		if hud.has_method("set_closed_eyes_mode"):
 			hud.set_closed_eyes_mode(false)
 		hud.show_round_result(result_text)
 
+	_set_menu_lock(true)
+	if series_panel != null: series_panel.show_results(series)
 	match_concluded.emit(saved_hiders.size(), caught_hiders.size())
+	if series.is_complete(): series_concluded.emit(series.results.duplicate(true))
 
 
 ## Cancels an outing without presenting an unfinished match as a win or loss.
 func cancel_match() -> void:
+	_set_menu_lock(false)
 	hider_visibility.restore_all()
 	_selection_version += 1
+	series.clear()
+	_setup_participants.clear()
+	if series_panel != null: series_panel.hide()
 	phase = MatchPhase.IDLE
 	for spot in get_tree().get_nodes_in_group("taguan_base_spots"):
 		spot.is_game_active = false
@@ -454,7 +489,7 @@ func cancel_match() -> void:
 func _update_hud_status() -> void:
 	if hud != null:
 		var remaining := roster.get_remaining_count()
-		hud.update_status("Nakatago: %d | Ligtas: %d | Huli: %d" % [remaining, saved_hiders.size(), caught_hiders.size()])
+		hud.update_status("Round %d/%d | Nakatago: %d | Ligtas: %d | Huli: %d" % [series.round_number, series.round_limit, remaining, saved_hiders.size(), caught_hiders.size()])
 
 
 func get_sideline_position(is_caught: bool, slot_index: int) -> Vector2:
@@ -472,6 +507,7 @@ func start_maiba_taya_selection(base: Area2D, participants: Array[Node2D]) -> vo
 	_connect_base_spot(active_base)
 	_ensure_hud()
 
+	_set_menu_lock(true)
 	phase = MatchPhase.MAIBA_TAYA
 	maiba_all_participants = participants.duplicate()
 	maiba_candidates = participants.duplicate()
@@ -708,7 +744,75 @@ func _trigger_game_start_from_base(trigger_actor: Node2D = null) -> void:
 	if player_node != null and not participants.has(player_node):
 		participants.append(player_node)
 
-	start_maiba_taya_selection(active_base, participants)
+	_setup_participants = participants.duplicate()
+	_set_menu_lock(true)
+	phase = MatchPhase.SETUP
+	if series_panel != null: series_panel.show_setup()
+
+
+## UI arrows must navigate the menu without moving the player in the world.
+func _set_menu_lock(locked: bool) -> void:
+	_set_gameplay_ui_visible(not locked)
+	if locked:
+		if is_instance_valid(_menu_player): return
+		_menu_player = _find_player()
+		if _menu_player == null: return
+		_player_physics_enabled = _menu_player.is_physics_processing()
+		_player_input_enabled = _menu_player.is_processing_unhandled_input()
+		_menu_player.set_physics_process(false)
+		_menu_player.set_process_unhandled_input(false)
+		if "velocity" in _menu_player: _menu_player.velocity = Vector2.ZERO
+	elif is_instance_valid(_menu_player):
+		_menu_player.set_physics_process(_player_physics_enabled)
+		_menu_player.set_process_unhandled_input(_player_input_enabled)
+		_menu_player = null
+
+## Regroup on walkable ground in front of the trunk before assigning fresh roles.
+func _reset_round_positions() -> void:
+	var space := get_world_2d().direct_space_state
+	var used: Array[Vector2] = []
+	for actor in series.participants:
+		if not is_instance_valid(actor): continue
+		if actor is PlaymateScript: actor.stop_movement()
+		for distance in [60, 100, 140, 180]:
+			var placed := false
+			for x in [0, -40, 40, -80, 80, -120, 120]:
+				var point := active_base.global_position + Vector2(x, distance)
+				if not used.has(point) and PlaymatePathPlanner.is_walkable(point, space):
+					actor.global_position = point
+					if "velocity" in actor: actor.velocity = Vector2.ZERO
+					used.append(point)
+					placed = true
+					break
+			if placed: break
+
+
+## Setup waits for an explicit length choice before the first Maiba Taya throw.
+func confirm_series_setup(rounds: int = 3) -> void:
+	if phase != MatchPhase.SETUP or active_base == null: return
+	series.begin(_setup_participants, rounds)
+	if series_panel != null: series_panel.hide()
+	start_maiba_taya_selection(active_base, series.participants)
+
+## Subsequent rounds reuse the first actual catch, never a mere sighting.
+func advance_round() -> void:
+	if phase != MatchPhase.ROUND_OVER or series.is_complete(): return
+	if not is_instance_valid(active_base) or not is_instance_valid(series.next_seeker):
+		cancel_match()
+		return
+	var seeker := series.next_seeker
+	series.advance()
+	_reset_round_positions()
+	start_match(active_base, seeker, series.participants)
+
+## A fresh match returns to the length chooser and runs Maiba Taya again.
+func replay_series() -> void:
+	if phase != MatchPhase.ROUND_OVER or not series.is_complete(): return
+	_setup_participants = series.participants.duplicate()
+	series.clear()
+	_set_menu_lock(true)
+	phase = MatchPhase.SETUP
+	if series_panel != null: series_panel.show_setup()
 
 
 func _ensure_hud() -> void:
