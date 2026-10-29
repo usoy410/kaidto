@@ -17,7 +17,7 @@ static func inspect(cone: Node2D, target: Node2D) -> Dictionary:
 	result["target_pos"] = target_pos
 
 	# 1. Bush Concealment check
-	if "is_hidden" in target and target.is_hidden:
+	if "is_hidden" in target and target.is_hidden and not StealthRules.shares_bush(cone.get_parent(), target):
 		result["reason"] = "stealth_hidden"
 		return result
 
