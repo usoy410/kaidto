@@ -147,3 +147,9 @@ func _play_prompt_bounce() -> void:
 	if tween != null:
 		tween.tween_property(prompt_badge, "scale", Vector2(1.15, 1.15), 0.08)
 		tween.tween_property(prompt_badge, "scale", Vector2.ONE, 0.12)
+
+
+## Cancel the current speech bubble so round transitions cannot leave stale reactions.
+func clear_dialogue() -> void:
+	if _dialogue_tween and _dialogue_tween.is_valid(): _dialogue_tween.kill()
+	if dialogue_badge != null: dialogue_badge.hide()

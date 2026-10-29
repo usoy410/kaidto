@@ -113,6 +113,8 @@ static func resolve_round(candidates: Array[Node2D], choices: Dictionary) -> Dic
 static func _get_name(node: Node2D) -> String:
 	if node == null:
 		return "Kalaro"
+	if node.is_in_group("player"):
+		return "Kaidto"
 	if node.get("playmate_name") != null:
 		return str(node.get("playmate_name"))
 	return node.name

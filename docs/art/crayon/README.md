@@ -282,3 +282,15 @@ The match menu uses the existing handwritten game theme. Native Godot captures:
 | ![Setup](taguan_series_setup.png) | ![Next seeker](taguan_series_round.png) | ![Match results](taguan_series_final.png) |
 
 Reproduce with `tools/art/preview_taguan_series.gd` using a graphical renderer.
+
+## Taguan status feedback
+
+The player guidance line stays visible when other events update the chant.
+Spotting, capture and rescue have distinct messages; visible NPCs use short
+reactions without revealing concealed characters.
+
+| Spotted, still able to escape | Caught | Rescued by Save All |
+| --- | --- | --- |
+| ![Spotted](taguan_feedback_spotted.png) | ![Caught](taguan_feedback_caught.png) | ![Rescued](taguan_feedback_saved.png) |
+
+Staged native captures: `tools/art/preview_taguan_feedback.gd`.

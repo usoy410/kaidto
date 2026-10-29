@@ -29,6 +29,7 @@ signal seeking_started()
 signal hider_spotted(seeker: Node2D, hider: Node2D)
 signal hider_saved(hider: Node2D, is_save_all: bool)
 signal hider_caught(hider: Node2D)
+signal match_cancelled
 signal match_concluded(saved_count: int, caught_count: int)
 signal series_concluded(results: Array[Dictionary])
 
@@ -339,7 +340,7 @@ func _seeker_can_see(target: Node2D) -> bool:
 
 
 func _on_taya_spotted_target(target: Node2D) -> void:
-	if phase != MatchPhase.SEEKING or target == taya:
+	if phase != MatchPhase.SEEKING or target == taya or spotted_hiders.has(target):
 		return
 	if not _seeker_can_see(target):
 		return
@@ -350,12 +351,12 @@ func _on_taya_spotted_target(target: Node2D) -> void:
 		seeker_ai.seeker_is_scanning = false
 		hider_spotted.emit(taya, target)
 
-		var tname: String = target.get("playmate_name") if target.get("playmate_name") != null else target.name
+		var tname: String = MaibaTayaLogicScript._get_name(target)
 		if hud != null:
 			if spotted_hiders.size() > 1:
-				hud.update_chant("BONG LAHAT! Takbuhan sa Base!")
+				hud.update_chant("NAKITA KAYO! Takbuhan sa base!")
 			else:
-				hud.update_chant("BONG %s! Takbuhan sa Base!" % [tname])
+				hud.update_chant("NAKITA SI %s! Takbo sa base!" % [tname])
 
 		if taya is PlaymateScript:
 			var runner_vel: Vector2 = target.velocity if ("velocity" in target and target.velocity is Vector2) else Vector2.ZERO
@@ -381,7 +382,7 @@ func tag_hider_directly(hider: Node2D) -> void:
 	spotted_hiders.erase(hider)
 
 	roster.catch_hider(hider, base_pos)
-	var hname: String = hider.get("playmate_name") if hider.get("playmate_name") != null else hider.name
+	var hname: String = MaibaTayaLogicScript._get_name(hider)
 	if hud != null:
 		hud.update_chant(("BONG %s! SUSUNOD NA TAYA!" if series.first_caught == hider else "BONG %s!") % [hname])
 		_update_hud_status()
@@ -409,7 +410,7 @@ func _on_base_tagged(actor: Node2D) -> void:
 			var names: Array[String] = []
 			for target_caught in to_catch:
 				if not caught_hiders.has(target_caught) and not saved_hiders.has(target_caught):
-					var tname: String = target_caught.get("playmate_name") if target_caught.get("playmate_name") != null else target_caught.name
+					var tname: String = MaibaTayaLogicScript._get_name(target_caught)
 					names.append(tname)
 					roster.catch_hider(target_caught, base_pos)
 			if hud != null and not names.is_empty():
@@ -420,7 +421,7 @@ func _on_base_tagged(actor: Node2D) -> void:
 		var save_res := roster.save_hider(actor, base_pos)
 		spotted_hiders.erase(actor)
 		if hud != null:
-			var aname: String = actor.get("playmate_name") if actor.get("playmate_name") != null else actor.name
+			var aname: String = MaibaTayaLogicScript._get_name(actor)
 			var banner := "SAVE ALL!" if save_res.is_save_all else "SAVE: %s!" % [aname]
 			hud.update_chant(banner)
 			_update_hud_status()
@@ -464,6 +465,7 @@ func _conclude_round() -> void:
 
 ## Cancels an outing without presenting an unfinished match as a win or loss.
 func cancel_match() -> void:
+	match_cancelled.emit()
 	_set_menu_lock(false)
 	hider_visibility.restore_all()
 	_selection_version += 1
