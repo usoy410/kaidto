@@ -278,7 +278,9 @@ func _process_seeking_phase(delta: float) -> void:
 			continue
 		if taya.global_position.distance_to(h.global_position) <= 40.0:
 			tag_hider_directly(h)
-			break
+			if caught_hiders.has(h): break
+
+	if phase != MatchPhase.SEEKING: return
 
 	# 2. Arrival at Base during active race
 	# Check if any spotted hider reached the base before the seeker
@@ -295,6 +297,8 @@ func _process_seeking_phase(delta: float) -> void:
 		# Seeker reached the base first! Catch all currently remembered/spotted hiders
 		_on_base_tagged(taya)
 
+	if phase != MatchPhase.SEEKING: return
+
 	# 3. Sneaking un-spotted hiders reaching Base
 	for h in hiders:
 		if h == null or h == taya or saved_hiders.has(h) or caught_hiders.has(h):
@@ -302,6 +306,7 @@ func _process_seeking_phase(delta: float) -> void:
 		if not spotted_hiders.has(h) and h.global_position.distance_to(base_pos) <= chalk_rad + 4.0:
 			_on_base_tagged(h)
 
+	if phase != MatchPhase.SEEKING: return
 	var bushes: Array = get_tree().get_nodes_in_group("bushes") if is_inside_tree() else []
 
 	# 4. Line-of-sight and sound checks (spotting hiders)
@@ -325,10 +330,18 @@ func _process_seeking_phase(delta: float) -> void:
 	seeker_ai.process_hider_sneaking(hiders, saved_hiders, caught_hiders, current_chase_target, taya.global_position, base_pos, delta)
 
 
+## Every spotting route, including hider panic, must pass the seeker's sight policy.
+func _seeker_can_see(target: Node2D) -> bool:
+	if not is_instance_valid(taya) or not is_instance_valid(target): return false
+	if taya is PlaymateScript:
+		return taya.vision_cone != null and taya.vision_cone.can_see_target(target)
+	return PlayerSeekerSight.can_see(taya, target)
+
+
 func _on_taya_spotted_target(target: Node2D) -> void:
 	if phase != MatchPhase.SEEKING or target == taya:
 		return
-	if taya == _find_player() and not PlayerSeekerSight.can_see(taya, target):
+	if not _seeker_can_see(target):
 		return
 
 	if hiders.has(target) and not saved_hiders.has(target) and not caught_hiders.has(target):
@@ -361,7 +374,7 @@ func tag_hider_directly(hider: Node2D) -> void:
 		return
 	if not hiders.has(hider) or saved_hiders.has(hider) or caught_hiders.has(hider):
 		return
-	if taya == _find_player() and not PlayerSeekerSight.can_see(taya, hider):
+	if not StealthRules.clear_contact(taya, hider):
 		return
 
 	var base_pos: Vector2 = active_base.global_position if active_base != null else Vector2.ZERO
