@@ -22,3 +22,26 @@ static func can_hide(character: Node2D) -> bool:
 	if coord == null or int(coord.phase) not in [2, 3] or coord.active_base == null: return true
 	if not coord.hiders.has(character): return true
 	return character.global_position.distance_to(coord.active_base.global_position) >= MIN_HIDING_DISTANCE
+
+
+## A concealed hider is discovered by entering the same bush, not standing nearby.
+static func shares_bush(seeker: Node2D, target: Node2D) -> bool:
+	if not seeker.is_inside_tree(): return false
+	for bush in seeker.get_tree().get_nodes_in_group("bushes"):
+		if bush is Area2D and bush.overlaps_body(seeker) and bush.overlaps_body(target):
+			return true
+	return false
+
+
+## Ground cover blocks close contact as well as distant vision for either seeker.
+static func clear_contact(seeker: Node2D, target: Node2D) -> bool:
+	if not is_instance_valid(seeker) or not is_instance_valid(target): return false
+	if seeker.global_position.distance_to(target.global_position) > 40.0: return false
+	if "is_hidden" in target and target.is_hidden and not shares_bush(seeker, target): return false
+	if not seeker.is_inside_tree(): return true
+	var query := PhysicsRayQueryParameters2D.create(seeker.global_position, target.global_position, 1)
+	var excluded: Array[RID] = []
+	for body in [seeker, target]:
+		if body is CollisionObject2D: excluded.append(body.get_rid())
+	query.exclude = excluded
+	return seeker.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
