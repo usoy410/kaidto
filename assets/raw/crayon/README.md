@@ -53,3 +53,10 @@ first review copy. Runtime animations use the separate `idle/`, `walk/`, and
 set: its scale differs from the normalized game exports.
 
 See [the gallery](../../../docs/art/crayon/README.md) for previews and limitations.
+
+## Bamboo fence review asset
+
+`environment/props/bamboo_fence_v001.png` is one individually generated fence,
+using the existing nipa house as the visual reference. The original is preserved.
+`bash tools/art/export_bamboo_fence.sh` makes its 160×144 game frame (96×128 visible
+silhouette). This first fence is for review before village placement or variants.
