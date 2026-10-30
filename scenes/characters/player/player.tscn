@@ -8,6 +8,8 @@
 
 [ext_resource type="SpriteFrames" path="res://scenes/characters/common/kaidto_crayon_sprite_frames.tres" id="7_crayon"]
 
+[ext_resource type="Script" path="res://scenes/characters/common/held_flashlight.gd" id="held_torch"]
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_l2vrj"]
 radius = 7.0
 height = 18.0
@@ -64,3 +66,6 @@ position_smoothing_speed = 6.0
 
 [node name="PlayerStealth" type="Node" parent="."]
 script = ExtResource("6_stealth")
+
+[node name="HeldFlashlight" type="Node2D" parent="."]
+script = ExtResource("held_torch")

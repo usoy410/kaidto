@@ -56,7 +56,7 @@ func _run() -> void:
 	spawner.process_steps(player, true, Vector2.DOWN)
 	_check(get_nodes_in_group("footstep_cues").is_empty(), "Crouching never emits footstep noise")
 	_check(get_nodes_in_group("sprint_noise_pulses").is_empty(), "Crouching cannot emit sprint rings")
-	var button := map.get_node("DayNightHUD/CrouchButton") as Button
+	var button := map.get_node("DayNightHUD/CrouchButton") as ActionButton
 	button.pressed.emit()
 	await process_frame
 	_check(not player.movement_ctrl.is_crouching and not button.button_pressed, "Touch button shares crouch state with keyboard")

@@ -311,3 +311,23 @@ fence variants or map placements are included in this first asset review.
 
 Rebuild: `bash tools/art/export_bamboo_fence.sh`. Capture with a graphical Godot
 renderer: `tools/art/preview_bamboo_fence.gd`.
+
+## Yuko and handheld flashlights
+
+![Matching action buttons](crayon_action_buttons.png)
+
+Yuko uses the same round wooden button style and tactile behavior as the other
+controls. The flashlight button matches the blue-gray/tan crayon handheld prop.
+
+![Kaidto holding a flashlight](handheld_flashlight_poses.png)
+![Playmates with flashlights](playmate_flashlights.png)
+
+The flashlight is a separate 24×12 sprite, with a small crop of each existing
+hand drawn over its handle. Character sheets and body dimensions are preserved.
+Grip positions follow the current facing/pose and move down when crouching;
+north-facing equipment is partly concealed by the body. The beam starts at the
+lens. This preserves existing arm poses rather than adding raised-arm animations.
+
+Source artwork lives in `assets/raw/crayon/ui/` and `assets/raw/crayon/props/`.
+Re-export with `bash tools/art/export_action_props.sh`; recreate native previews
+with `tools/art/preview_handheld_flashlight.gd`.
