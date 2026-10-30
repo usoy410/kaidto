@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/bamboo_fence_v001.png" id="1_art"]
+
+[sub_resource type="ConvexPolygonShape2D" id="Footprint"]
+points = PackedVector2Array(-84, -50, -76, -57, 8, -8, 0, 1)
+
+[sub_resource type="OccluderPolygon2D" id="Shadow"]
+polygon = PackedVector2Array(-84, -50, -76, -57, 8, -8, 0, 1)
+
+[node name="BambooFence" type="StaticBody2D" groups=["props"]]
+y_sort_enabled = false
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 2
+texture = ExtResource("1_art")
+offset = Vector2(-39, -63)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Footprint")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
+occluder = SubResource("Shadow")

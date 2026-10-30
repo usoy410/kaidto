@@ -294,3 +294,20 @@ reactions without revealing concealed characters.
 | ![Spotted](taguan_feedback_spotted.png) | ![Caught](taguan_feedback_caught.png) | ![Rescued](taguan_feedback_saved.png) |
 
 Staged native captures: `tools/art/preview_taguan_feedback.gd`.
+
+## Bamboo fence — first prop review
+
+![Bamboo fence beside Kaidto](bamboo_fence_preview.png)
+
+One short bamboo panel in the existing crayon style, running upper-left to
+lower-right along the isometric ground. The 160×144 export has a 96×128 visible
+silhouette; upright posts are roughly the standing child's height. The near-post
+ground anchor is (119,135), with Sprite2D offset (-39,-63).
+
+Reusable scene: `scenes/objects/fences/bamboo_fence.tscn`. Its narrow ground strip
+blocks movement and line of sight; the flashlight shadow uses the same footprint.
+The preview stages it beside Kaidto without changing the village map. No additional
+fence variants or map placements are included in this first asset review.
+
+Rebuild: `bash tools/art/export_bamboo_fence.sh`. Capture with a graphical Godot
+renderer: `tools/art/preview_bamboo_fence.gd`.
