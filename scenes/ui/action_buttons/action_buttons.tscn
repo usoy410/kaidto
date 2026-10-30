@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/action_buttons/action_buttons.gd" id="1_actbtn"]
 [ext_resource type="Script" path="res://scenes/ui/action_buttons/action_button.gd" id="2_actsingle"]
-[ext_resource type="Texture2D" uid="uid://cxtoiy6kd6hmo" path="res://assets/ui/flashlight_button.png" id="3_flash"]
+[ext_resource type="Texture2D" path="res://assets/ui/crayon/flashlight_button_v001.png" id="3_flash"]
 [ext_resource type="Texture2D" uid="uid://d1lo3cuw6alo1" path="res://assets/ui/run_button.png" id="4_run"]
 [ext_resource type="Texture2D" uid="uid://c04wyjyiofwp" path="res://assets/ui/interact_button.png" id="5_inter"]
 [ext_resource type="FontFile" path="res://assets/fonts/PatrickHand-Regular.ttf" id="6_font"]

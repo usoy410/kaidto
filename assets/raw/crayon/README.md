@@ -60,3 +60,12 @@ See [the gallery](../../../docs/art/crayon/README.md) for previews and limitatio
 using the existing nipa house as the visual reference. The original is preserved.
 `bash tools/art/export_bamboo_fence.sh` makes its 160×144 game frame (96×128 visible
 silhouette). This first fence is for review before village placement or variants.
+
+## Action controls and carried flashlight
+
+`ui/crouch_button_v001.png` and `ui/flashlight_button_v001.png` preserve generated
+wooden-button illustrations referenced from the existing action controls.
+`props/handheld_flashlight_v001.png` preserves the matching isolated crayon prop.
+`tools/art/export_action_props.sh` normalizes buttons to 256×256 and the carried
+prop to 24×12. Existing character sources remain unchanged; runtime composition
+places the prop under a small crop of the original hand.

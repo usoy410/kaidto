@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/npc/components/playmate_interactor.tscn" id="4_interactor"]
 [ext_resource type="Script" uid="uid://bxb7hjncnch4i" path="res://scenes/characters/npc/components/playmate_wander_controller.gd" id="5_wander_controller"]
 
+[ext_resource type="Script" path="res://scenes/characters/common/held_flashlight.gd" id="held_torch"]
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_playmate"]
 radius = 7.0
 height = 18.0
@@ -56,3 +58,6 @@ position = Vector2(0, -9)
 
 [node name="PlaymateWanderController" type="Node2D" parent="." unique_id=609182744]
 script = ExtResource("5_wander_controller")
+
+[node name="HeldFlashlight" type="Node2D" parent="."]
+script = ExtResource("held_torch")

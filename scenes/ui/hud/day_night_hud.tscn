@@ -19,28 +19,17 @@
 
 [ext_resource type="Script" path="res://scenes/ui/hud/crouch_button.gd" id="15_crouch"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_crouch_normal"]
-bg_color = Color(0.20, 0.14, 0.09, 0.96)
+[ext_resource type="Texture2D" path="res://assets/ui/crayon/crouch_button_v001.png" id="16_crouch_art"]
+
+[sub_resource type="StyleBoxFlat" id="CrouchHint"]
+bg_color = Color(0.14, 0.09, 0.05, 0.92)
+border_color = Color(0.72, 0.58, 0.38, 0.95)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.65, 0.48, 0.26, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_left = 8
-corner_radius_bottom_right = 8
-[sub_resource type="StyleBoxFlat" id="StyleBox_crouch_pressed"]
-bg_color = Color(0.42, 0.31, 0.14, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.82, 0.45, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_left = 8
-corner_radius_bottom_right = 8
+content_margin_left = 5.0
+content_margin_right = 5.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("11_vignette_shader")
@@ -268,20 +257,31 @@ grow_vertical = 2
 
 [node name="StaminaMeter" parent="." instance=ExtResource("14_stamina")]
 
-[node name="CrouchButton" type="Button" parent="."]
+[node name="CrouchButton" type="TextureButton" parent="."]
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -225.0
-offset_top = -290.0
-offset_right = -35.0
-offset_bottom = -240.0
+offset_left = -208.0
+offset_top = -208.0
+offset_right = -132.0
+offset_bottom = -132.0
+pivot_offset = Vector2(38, 38)
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("16_crouch_art")
 toggle_mode = true
 focus_mode = 0
-theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
-theme_override_styles/normal = SubResource("StyleBox_crouch_normal")
-theme_override_styles/hover = SubResource("StyleBox_crouch_normal")
-theme_override_styles/pressed = SubResource("StyleBox_crouch_pressed")
-text = "Yuko [Ctrl]"
+tooltip_text = "Yuko (Ctrl)"
 script = ExtResource("15_crouch")
+
+[node name="Hint" type="Label" parent="CrouchButton"]
+offset_left = 18.0
+offset_top = 64.0
+offset_right = 58.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_styles/normal = SubResource("CrouchHint")
+theme_override_font_sizes/font_size = 14
+text = "CTRL"
+horizontal_alignment = 1
