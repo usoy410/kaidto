@@ -29,6 +29,7 @@ signal seeking_started()
 signal hider_spotted(seeker: Node2D, hider: Node2D)
 signal hider_saved(hider: Node2D, is_save_all: bool)
 signal hider_caught(hider: Node2D)
+signal match_cancelled
 signal match_concluded(saved_count: int, caught_count: int)
 signal series_concluded(results: Array[Dictionary])
 
@@ -278,7 +279,9 @@ func _process_seeking_phase(delta: float) -> void:
 			continue
 		if taya.global_position.distance_to(h.global_position) <= 40.0:
 			tag_hider_directly(h)
-			break
+			if caught_hiders.has(h): break
+
+	if phase != MatchPhase.SEEKING: return
 
 	# 2. Arrival at Base during active race
 	# Check if any spotted hider reached the base before the seeker
@@ -295,6 +298,8 @@ func _process_seeking_phase(delta: float) -> void:
 		# Seeker reached the base first! Catch all currently remembered/spotted hiders
 		_on_base_tagged(taya)
 
+	if phase != MatchPhase.SEEKING: return
+
 	# 3. Sneaking un-spotted hiders reaching Base
 	for h in hiders:
 		if h == null or h == taya or saved_hiders.has(h) or caught_hiders.has(h):
@@ -302,6 +307,7 @@ func _process_seeking_phase(delta: float) -> void:
 		if not spotted_hiders.has(h) and h.global_position.distance_to(base_pos) <= chalk_rad + 4.0:
 			_on_base_tagged(h)
 
+	if phase != MatchPhase.SEEKING: return
 	var bushes: Array = get_tree().get_nodes_in_group("bushes") if is_inside_tree() else []
 
 	# 4. Line-of-sight and sound checks (spotting hiders)
@@ -325,10 +331,18 @@ func _process_seeking_phase(delta: float) -> void:
 	seeker_ai.process_hider_sneaking(hiders, saved_hiders, caught_hiders, current_chase_target, taya.global_position, base_pos, delta)
 
 
+## Every spotting route, including hider panic, must pass the seeker's sight policy.
+func _seeker_can_see(target: Node2D) -> bool:
+	if not is_instance_valid(taya) or not is_instance_valid(target): return false
+	if taya is PlaymateScript:
+		return taya.vision_cone != null and taya.vision_cone.can_see_target(target)
+	return PlayerSeekerSight.can_see(taya, target)
+
+
 func _on_taya_spotted_target(target: Node2D) -> void:
-	if phase != MatchPhase.SEEKING or target == taya:
+	if phase != MatchPhase.SEEKING or target == taya or spotted_hiders.has(target):
 		return
-	if taya == _find_player() and not PlayerSeekerSight.can_see(taya, target):
+	if not _seeker_can_see(target):
 		return
 
 	if hiders.has(target) and not saved_hiders.has(target) and not caught_hiders.has(target):
@@ -337,12 +351,12 @@ func _on_taya_spotted_target(target: Node2D) -> void:
 		seeker_ai.seeker_is_scanning = false
 		hider_spotted.emit(taya, target)
 
-		var tname: String = target.get("playmate_name") if target.get("playmate_name") != null else target.name
+		var tname: String = MaibaTayaLogicScript._get_name(target)
 		if hud != null:
 			if spotted_hiders.size() > 1:
-				hud.update_chant("BONG LAHAT! Takbuhan sa Base!")
+				hud.update_chant("NAKITA KAYO! Takbuhan sa base!")
 			else:
-				hud.update_chant("BONG %s! Takbuhan sa Base!" % [tname])
+				hud.update_chant("NAKITA SI %s! Takbo sa base!" % [tname])
 
 		if taya is PlaymateScript:
 			var runner_vel: Vector2 = target.velocity if ("velocity" in target and target.velocity is Vector2) else Vector2.ZERO
@@ -361,14 +375,14 @@ func tag_hider_directly(hider: Node2D) -> void:
 		return
 	if not hiders.has(hider) or saved_hiders.has(hider) or caught_hiders.has(hider):
 		return
-	if taya == _find_player() and not PlayerSeekerSight.can_see(taya, hider):
+	if not StealthRules.clear_contact(taya, hider):
 		return
 
 	var base_pos: Vector2 = active_base.global_position if active_base != null else Vector2.ZERO
 	spotted_hiders.erase(hider)
 
 	roster.catch_hider(hider, base_pos)
-	var hname: String = hider.get("playmate_name") if hider.get("playmate_name") != null else hider.name
+	var hname: String = MaibaTayaLogicScript._get_name(hider)
 	if hud != null:
 		hud.update_chant(("BONG %s! SUSUNOD NA TAYA!" if series.first_caught == hider else "BONG %s!") % [hname])
 		_update_hud_status()
@@ -396,7 +410,7 @@ func _on_base_tagged(actor: Node2D) -> void:
 			var names: Array[String] = []
 			for target_caught in to_catch:
 				if not caught_hiders.has(target_caught) and not saved_hiders.has(target_caught):
-					var tname: String = target_caught.get("playmate_name") if target_caught.get("playmate_name") != null else target_caught.name
+					var tname: String = MaibaTayaLogicScript._get_name(target_caught)
 					names.append(tname)
 					roster.catch_hider(target_caught, base_pos)
 			if hud != null and not names.is_empty():
@@ -407,7 +421,7 @@ func _on_base_tagged(actor: Node2D) -> void:
 		var save_res := roster.save_hider(actor, base_pos)
 		spotted_hiders.erase(actor)
 		if hud != null:
-			var aname: String = actor.get("playmate_name") if actor.get("playmate_name") != null else actor.name
+			var aname: String = MaibaTayaLogicScript._get_name(actor)
 			var banner := "SAVE ALL!" if save_res.is_save_all else "SAVE: %s!" % [aname]
 			hud.update_chant(banner)
 			_update_hud_status()
@@ -451,6 +465,7 @@ func _conclude_round() -> void:
 
 ## Cancels an outing without presenting an unfinished match as a win or loss.
 func cancel_match() -> void:
+	match_cancelled.emit()
 	_set_menu_lock(false)
 	hider_visibility.restore_all()
 	_selection_version += 1

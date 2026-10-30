@@ -42,9 +42,9 @@ layout_mode = 3
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -160.0
+offset_left = -240.0
 offset_top = 16.0
-offset_right = 160.0
+offset_right = 240.0
 offset_bottom = 86.0
 grow_horizontal = 2
 script = ExtResource("1_hud_script")
@@ -56,7 +56,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-pivot_offset = Vector2(160, 35)
+pivot_offset = Vector2(240, 35)
 theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="BannerPanel" unique_id=298374615]
@@ -81,3 +81,10 @@ layout_mode = 2
 text = "Nakatago: 3 | Ligtas: 0 | Huli: 0"
 label_settings = SubResource("LabelSettings_status")
 horizontal_alignment = 1
+
+[node name="GuidanceLabel" type="Label" parent="BannerPanel/VBoxContainer"]
+visible = false
+layout_mode = 2
+label_settings = SubResource("LabelSettings_status")
+horizontal_alignment = 1
+autowrap_mode = 2

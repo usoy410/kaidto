@@ -86,6 +86,14 @@ func update_status(text: String) -> void:
 		status_label.text = text
 
 
+## Keep the player's own role and safety state separate from transient announcements.
+func update_guidance(text: String) -> void:
+	var label := get_node_or_null("BannerPanel/VBoxContainer/GuidanceLabel") as Label
+	if label != null:
+		label.text = text
+		label.visible = not text.is_empty()
+
+
 ## Sets closed eyes indicator status during counting phase when player is seeker.
 func set_closed_eyes_mode(is_closed: bool) -> void:
 	if is_closed:
