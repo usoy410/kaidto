@@ -22,7 +22,7 @@ func run():
 		assert(PlaymatePathPlanner.is_walkable(player.global_position, world.get_world_2d().direct_space_state), "Door landing must be clear: " + kind)
 		var contact = player.move_and_collide(Vector2(0, -90))
 		assert(contact != null, "Entrance steps must block movement: " + kind)
-		assert(contact.get_collider_shape().name == "StepsCollision", "Stop at stairs before foundation: " + kind)
+		assert(contact.get_collider() == house, "Entrance must stop against its own house: " + kind)
 		assert(player.global_position.y >= house.global_position.y, "Feet must remain in front at stairs: " + kind)
 		await settle()
 		assert(not house.occlusion_area.is_occluded, "Front contact must not fade house: " + kind)

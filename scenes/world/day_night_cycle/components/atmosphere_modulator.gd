@@ -8,8 +8,8 @@ extends RefCounted
 ## Calibrated 24-hour Philippine lighting palette.
 ## Ambient light colors designed to harmonize with warm halogen flashlight and street lanterns.
 const TIME_KEYFRAMES: Array[Dictionary] = [
-	{"hour": 0.0, "color": Color(0.07, 0.09, 0.20, 1.0)},
-	{"hour": 4.5, "color": Color(0.08, 0.10, 0.22, 1.0)},
+	{"hour": 0.0, "color": Color(0.17, 0.19, 0.30, 1.0)},
+	{"hour": 4.5, "color": Color(0.18, 0.20, 0.32, 1.0)},
 	{"hour": 5.5, "color": Color(0.52, 0.45, 0.62, 1.0)},
 	{"hour": 6.5, "color": Color(0.88, 0.82, 0.72, 1.0)},
 	{"hour": 8.0, "color": Color(0.96, 0.95, 0.92, 1.0)},
@@ -20,8 +20,8 @@ const TIME_KEYFRAMES: Array[Dictionary] = [
 	{"hour": 17.5, "color": Color(0.98, 0.52, 0.25, 1.0)},
 	{"hour": 18.0, "color": Color(0.48, 0.28, 0.52, 1.0)},
 	{"hour": 19.0, "color": Color(0.20, 0.18, 0.36, 1.0)},
-	{"hour": 20.5, "color": Color(0.08, 0.11, 0.23, 1.0)},
-	{"hour": 24.0, "color": Color(0.07, 0.09, 0.20, 1.0)},
+	{"hour": 20.5, "color": Color(0.18, 0.20, 0.32, 1.0)},
+	{"hour": 24.0, "color": Color(0.17, 0.19, 0.30, 1.0)},
 ]
 
 ## Optional custom gradient for ambient sky color override.

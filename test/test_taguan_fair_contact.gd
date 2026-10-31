@@ -55,14 +55,15 @@ func run():
 		wall.position = Vector2.ZERO
 	wall.free()
 	# Bush concealment persists outside; searching the same bush permits contact.
+	# Keep the wider player capsule outside while remaining within the 40px tag radius.
 	var bush = load("res://scenes/objects/bushes/hiding_bush.tscn").instantiate()
 	bush.position = Vector2(160, 34)
 	world.add_child(bush)
 	for seeker in [player, npc]:
 		coord.start_match(base, seeker, [seeker, target])
 		coord.phase = coord.MatchPhase.SEEKING
-		target.position = Vector2(225, 0)
-		seeker.position = Vector2(250, 0)
+		target.position = Vector2(232, 0)
+		seeker.position = Vector2(266, 0)
 		await settle()
 		assert(target.is_hidden)
 		assert(not StealthRules.shares_bush(seeker, target))
