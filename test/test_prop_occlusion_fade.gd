@@ -268,6 +268,63 @@ func _run_tests() -> void:
 
 	filter_tree.queue_free()
 	static_obstacle.queue_free()
+
+	# -------------------------------------------------------------------------
+	# TEST 8: All House Variants Corner & Roof Area Bounds Verification
+	# -------------------------------------------------------------------------
+	print("\n[TEST 8] All House Variants Corner Clearance & Roof Bounds")
+	var house_paths := [
+		"res://scenes/objects/house/house_bungalow.tscn",
+		"res://scenes/objects/house/house_amakan.tscn",
+		"res://scenes/objects/house/house_timber.tscn",
+		"res://scenes/objects/house/house_nipa.tscn"
+	]
+
+	for h_path in house_paths:
+		var scene: PackedScene = load(h_path)
+		assert(scene != null, "Failed to load " + h_path)
+		var test_house: House = scene.instantiate()
+		world.add_child(test_house)
+		test_house.global_position = Vector2(500, 500)
+
+		# Wait for physics simulation
+		for f in 15:
+			await physics_frame
+
+		# Verify left corner is NOT occluded
+		player.global_position = test_house.global_position + Vector2(-140, 15)
+		for f in 15:
+			await physics_frame
+		assert(test_house.occlusion_area.is_occluded == false, h_path.get_file() + " left corner must not trigger occlusion")
+		assert(is_equal_approx(test_house.sprite.modulate.a, 1.0), h_path.get_file() + " left corner alpha must be 1.0")
+
+		# Verify right corner is NOT occluded
+		player.global_position = test_house.global_position + Vector2(130, 15)
+		for f in 15:
+			await physics_frame
+		assert(test_house.occlusion_area.is_occluded == false, h_path.get_file() + " right corner must not trigger occlusion")
+		assert(is_equal_approx(test_house.sprite.modulate.a, 1.0), h_path.get_file() + " right corner alpha must be 1.0")
+
+		# Verify front door is NOT occluded
+		player.global_position = test_house.get_front_door_position()
+		for f in 15:
+			await physics_frame
+		assert(test_house.occlusion_area.is_occluded == false, h_path.get_file() + " door must not trigger occlusion")
+		assert(is_equal_approx(test_house.sprite.modulate.a, 1.0), h_path.get_file() + " door alpha must be 1.0")
+
+		# Verify behind roof DOES trigger occlusion
+		player.global_position = test_house.global_position + Vector2(0, -100)
+		for f in 20:
+			await physics_frame
+		assert(test_house.occlusion_area.is_occluded == true, h_path.get_file() + " behind roof must trigger occlusion")
+		assert(is_equal_approx(test_house.sprite.modulate.a, 0.45), h_path.get_file() + " behind roof alpha must fade to 0.45")
+
+		test_house.queue_free()
+		for f in 5:
+			await physics_frame
+
+	print("  [PASS] All house variants clear corners and fade behind roof")
+
 	player.queue_free()
 	world.queue_free()
 

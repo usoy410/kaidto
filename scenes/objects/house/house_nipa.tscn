@@ -1,32 +1,31 @@
 [gd_scene format=3 uid="uid://1hwprusqp3r6"]
 
 [ext_resource type="Script" uid="uid://musg2dsi6ns4" path="res://scenes/objects/house/house.gd" id="1_house_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/buildings/crayon/nipa_house_v001.png" id="2_sqw6m"]
-[ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
+[ext_resource type="Texture2D" uid="uid://lmhf3t0dsr6h" path="res://assets/sprites/objects/buildings/crayon/nipa_house_v001.png" id="2_sqw6m"]
+[ext_resource type="Script" uid="uid://uxgpe1ioagci" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_foundation"]
-points = PackedVector2Array(-116, -51, 0, 0, 112, -43, 0, -98)
+points = PackedVector2Array(-1, 63, 129, 31, 128, -32, 5, -67, -127, -33, -120, 33)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_house_nipa"]
-cull_mode = 0
-polygon = PackedVector2Array(-116, -51, 0, 0, 112, -43, 0, -98)
-
-[sub_resource type="ConvexPolygonShape2D" id="StepsFootprint"]
-points = PackedVector2Array(-105, -34, -69, -13, -47, -29, -82, -53)
+polygon = PackedVector2Array(-121, -12, 0, 60, 116, 12, -2, -55)
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_roof_occlusion"]
-points = PackedVector2Array(-165.6, -100.8, 57.6, -266.4, 158.4, -108, 115.2, -21.6, -111.6, -21.6)
+points = PackedVector2Array(-118, -141, 53, -245, 150, -116, 119, -18, -116, -22)
+
+[sub_resource type="ConvexPolygonShape2D" id="StepsFootprint"]
+points = PackedVector2Array(-110, 19, -67, 43, -48, 11, -91, -9)
 
 [node name="House" type="StaticBody2D" unique_id=1836429152 groups=["houses", "props"]]
-y_sort_enabled = false
 script = ExtResource("1_house_script")
-door_offset = Vector2(-74.88, 20)
+door_offset = Vector2(-74.88, 80)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1972101460]
-scale = Vector2(0.72, 0.72)
 texture_filter = 2
+position = Vector2(-1, 28)
+scale = Vector2(0.72, 0.72)
 texture = ExtResource("2_sqw6m")
-offset = Vector2(-14, -209)
+offset = Vector2(-14, -163)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=518042811]
 z_index = 1
@@ -41,5 +40,5 @@ script = ExtResource("3_occlusion_script")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PropOcclusionArea2D" unique_id=292847102]
 shape = SubResource("ConvexPolygonShape2D_roof_occlusion")
 
-[node name="StepsCollision" type="CollisionShape2D" parent="."]
+[node name="StepsCollision" type="CollisionShape2D" parent="." unique_id=539577377]
 shape = SubResource("StepsFootprint")

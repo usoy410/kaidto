@@ -28,10 +28,10 @@ func _run() -> void:
 	var state := world.get_world_2d().direct_space_state
 	var door := house.get_front_door_position()
 	_check(PlaymatePathPlanner.is_walkable(door, state), "Door must have body clearance")
-	_check(not PlaymatePathPlanner.is_walkable(Vector2(5, -75), state), "Raised floor must block walking")
+	_check(not PlaymatePathPlanner.is_walkable(Vector2(5, -15), state), "Raised floor must block walking")
 	player.position = door
 	_check(player.test_move(player.transform, Vector2(0, -100)), "Walking past stairs must meet the foundation")
-	var ray := PhysicsRayQueryParameters2D.create(Vector2(-220, -75), Vector2(220, -75), 1)
+	var ray := PhysicsRayQueryParameters2D.create(Vector2(-220, -15), Vector2(220, -15), 1)
 	_check(not state.intersect_ray(ray).is_empty(), "Foundation must block seeker line of sight")
 	print("PASS: door clearance, foundation collision and line-of-sight blocking")
 	player.position = Vector2(0, -180)

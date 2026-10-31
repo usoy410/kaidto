@@ -41,26 +41,26 @@ script = ExtResource("14_map_boundaries")
 
 [node name="House2" parent="." unique_id=1836429152 instance=ExtResource("house_timber")]
 z_index = 1
-position = Vector2(-120, -142)
+position = Vector2(-120, -212)
 house_owner = "Carlo"
 
 [node name="House" parent="." unique_id=332444125 instance=ExtResource("7_44m1p")]
 z_index = 1
-position = Vector2(480, 180)
+position = Vector2(480, 120)
 house_owner = "Jun-jun"
 
 [node name="House3" parent="." unique_id=1836429153 instance=ExtResource("house_bungalow")]
 z_index = 1
-position = Vector2(380, -180)
+position = Vector2(380, -240)
 house_owner = "Maya"
 
 [node name="House4" parent="." unique_id=332444126 instance=ExtResource("house_amakan")]
 z_index = 1
-position = Vector2(-600, 173.76)
+position = Vector2(-600, 119.76)
 
 [node name="House5" parent="." unique_id=1836429154 instance=ExtResource("5_qwou4")]
 z_index = 1
-position = Vector2(-420, -130)
+position = Vector2(-420, -190)
 
 [node name="Player" parent="." unique_id=306307605 instance=ExtResource("2_ed1op")]
 z_index = 1

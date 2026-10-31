@@ -5,24 +5,25 @@
 [ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_foundation"]
-points = PackedVector2Array(-118, -54, 0, 0, 125, -54, 7, -108)
+points = PackedVector2Array(-118, 0, 0, 54, 125, 0, 7, -54)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_house_nipa"]
 cull_mode = 0
-polygon = PackedVector2Array(-118, -54, 0, 0, 125, -54, 7, -108)
+polygon = PackedVector2Array(-118, 0, 0, 54, 125, 0, 7, -54)
 
 [sub_resource type="ConvexPolygonShape2D" id="StepsFootprint"]
-points = PackedVector2Array(57, -33, 87, -10, 115, -26, 84, -48)
+points = PackedVector2Array(57, 21, 87, 44, 115, 28, 84, 6)
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_roof_occlusion"]
-points = PackedVector2Array(-165.6, -100.8, 57.6, -266.4, 158.4, -108, 115.2, -21.6, -111.6, -21.6)
+points = PackedVector2Array(-105, -21, 110, -21, 115, -156, 0, -256, -110, -156)
 
 [node name="House" type="StaticBody2D" groups=["houses", "props"]]
 y_sort_enabled = false
 script = ExtResource("1_house_script")
-door_offset = Vector2(80.64, 20)
+door_offset = Vector2(80.64, 74)
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 54)
 scale = Vector2(0.72, 0.72)
 texture_filter = 2
 texture = ExtResource("2_sqw6m")

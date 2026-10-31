@@ -1,36 +1,34 @@
 [gd_scene format=3 uid="uid://tol54l34ioh3"]
 
-[ext_resource type="Script" path="res://scenes/objects/trees/tree_large.gd" id="1_tree"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/coconut_palm_v001.png" id="2_art"]
-[ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_fade"]
+[ext_resource type="Script" uid="uid://ce66wrcjj85ek" path="res://scenes/objects/trees/tree_large.gd" id="1_tree"]
+[ext_resource type="Texture2D" uid="uid://dr18q7mvdr8if" path="res://assets/sprites/environment/crayon/props/coconut_palm_v001.png" id="2_art"]
+[ext_resource type="Script" uid="uid://uxgpe1ioagci" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_fade"]
 
 [sub_resource type="ConvexPolygonShape2D" id="Trunk"]
-points = PackedVector2Array(-22, -12, -14, -28, 12, -28, 24, -12, 12, -2, -14, -2)
+points = PackedVector2Array(-42, -14, -18, -38, 23, -40, 47, -13, 34, -5, -23, -1)
 
 [sub_resource type="OccluderPolygon2D" id="TrunkShadow"]
-cull_mode = 0
-polygon = PackedVector2Array(-22, -12, -14, -28, 12, -28, 24, -12, 12, -2, -14, -2)
+polygon = PackedVector2Array(-42, -14, -19, -38, 23, -40, 47, -13, 34, -5, -24, -1)
 
 [sub_resource type="ConvexPolygonShape2D" id="Canopy"]
 points = PackedVector2Array(-100, -195, -80, -275, -15, -320, 90, -265, 105, -190, 40, -120, -40, -140)
 
-[node name="CoconutTree" type="StaticBody2D"]
-y_sort_enabled = false
+[node name="CoconutTree" type="StaticBody2D" unique_id=1742622055]
 script = ExtResource("1_tree")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=20149994]
 texture_filter = 2
 texture = ExtResource("2_art")
 offset = Vector2(0, -160)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1018367425]
 shape = SubResource("Trunk")
 
-[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=1543209976]
 occluder = SubResource("TrunkShadow")
 
-[node name="PropOcclusionArea2D" type="Area2D" parent="."]
+[node name="PropOcclusionArea2D" type="Area2D" parent="." unique_id=1763492135]
 script = ExtResource("3_fade")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="PropOcclusionArea2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PropOcclusionArea2D" unique_id=485253987]
 shape = SubResource("Canopy")

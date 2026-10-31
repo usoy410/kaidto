@@ -3,43 +3,38 @@
 [ext_resource type="Script" uid="uid://clj2yw4qnlcgu" path="res://scenes/characters/player/player.gd" id="1_00nrh"]
 [ext_resource type="Texture2D" uid="uid://bc8quxjw1w2vu" path="res://assets/sprites/characters/player/light_circle.png" id="4_hss88"]
 [ext_resource type="Texture2D" uid="uid://dq03m1aakwaxg" path="res://assets/sprites/characters/player/flashlight.png" id="5_qd3e3"]
-
-[ext_resource type="Script" path="res://scenes/characters/player/components/player_stealth.gd" id="6_stealth"]
-
+[ext_resource type="Script" uid="uid://ceuy31k34yryh" path="res://scenes/characters/player/components/player_stealth.gd" id="6_stealth"]
 [ext_resource type="SpriteFrames" path="res://scenes/characters/common/kaidto_crayon_sprite_frames.tres" id="7_crayon"]
-
-[ext_resource type="Script" path="res://scenes/characters/common/held_flashlight.gd" id="held_torch"]
+[ext_resource type="Script" uid="uid://pr31anmjap6m" path="res://scenes/characters/common/held_flashlight.gd" id="held_torch"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_l2vrj"]
-radius = 7.0
-height = 18.0
+radius = 15.0
+height = 46.0
 
 [node name="Player" type="CharacterBody2D" unique_id=306307605]
-y_sort_enabled = false
 collision_layer = 2
-collision_mask = 1
 script = ExtResource("1_00nrh")
 
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=1367666232]
-enabled = false
 show_behind_parent = true
 z_index = -1
 position = Vector2(-2, -35)
+enabled = false
 color = Color(0.98, 0.94, 0.82, 0.85)
 energy = 0.8
 texture = ExtResource("4_hss88")
 
 [node name="flashlight" type="PointLight2D" parent="." unique_id=410826410]
-enabled = false
 show_behind_parent = true
 z_index = -1
 position = Vector2(12, -14)
-offset = Vector2(138.5, 9)
+enabled = false
 color = Color(1, 0.94, 0.78, 1)
 shadow_enabled = true
 shadow_filter = 1
 shadow_filter_smooth = 2.0
 texture = ExtResource("5_qd3e3")
+offset = Vector2(138.5, 9)
 
 [node name="PlayerGlow" type="PointLight2D" parent="." unique_id=1528394711]
 position = Vector2(0, -25)
@@ -56,16 +51,17 @@ animation = &"south_idle"
 offset = Vector2(0, -52)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1402384684]
-position = Vector2(-1, -9)
+position = Vector2(1, -16)
+rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_l2vrj")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2049182736]
-position = Vector2(0, -35)
+position = Vector2(1, -2)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
 
-[node name="PlayerStealth" type="Node" parent="."]
+[node name="PlayerStealth" type="Node" parent="." unique_id=1055819414]
 script = ExtResource("6_stealth")
 
-[node name="HeldFlashlight" type="Node2D" parent="."]
+[node name="HeldFlashlight" type="Node2D" parent="." unique_id=2066322508]
 script = ExtResource("held_torch")
