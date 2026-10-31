@@ -24,7 +24,12 @@ static func inspect(cone: Node2D, target: Node2D) -> Dictionary:
 	# 2. Distance threshold
 	var to_target := target_pos - source_pos
 	var dist_sq := to_target.length_squared()
-	var distance := StealthRules.detection_distance(target, cone.view_distance)
+	var normal_range: float = cone.view_distance
+	# Tanod uses its existing detection policy; only active Taguan seekers gain light awareness.
+	var coord := NodeUtils.find_taguan_coordinator(cone)
+	if coord != null and int(coord.phase) == 3 and coord.taya == cone.get_parent():
+		normal_range *= BarrioLighting.range_factor(target)
+	var distance := StealthRules.detection_distance(target, normal_range)
 	if dist_sq > distance * distance or dist_sq <= 1.0:
 		result["reason"] = "out_of_range"
 		return result

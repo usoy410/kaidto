@@ -30,6 +30,16 @@
 
 [ext_resource type="PackedScene" path="res://scenes/objects/trees/old_narra.tscn" id="old_narra"]
 
+[ext_resource type="Script" path="res://scenes/world/environment/barrio_lighting.gd" id="barrio_lighting"]
+
+[ext_resource type="Script" path="res://scenes/world/environment/barrio_border.gd" id="barrio_border"]
+
+[ext_resource type="Script" path="res://scenes/world/environment/barrio_atmosphere.gd" id="barrio_atmosphere"]
+
+[ext_resource type="Script" path="res://scenes/world/environment/barrio_life.gd" id="barrio_life"]
+
+[ext_resource type="Script" path="res://scenes/world/environment/barrio_ambience.gd" id="barrio_ambience"]
+
 [node name="barrio_map" type="Node2D" unique_id=340355372]
 y_sort_enabled = true
 
@@ -197,3 +207,18 @@ route = PackedVector2Array(700, -40, 920, -40, 920, 300, 700, 300)
 
 [node name="CurfewOuting" type="Node" parent="."]
 script = ExtResource("16_outing")
+
+[node name="BarrioLighting" type="Node" parent="."]
+script = ExtResource("barrio_lighting")
+
+[node name="BarrioBorder" type="Node2D" parent="."]
+script = ExtResource("barrio_border")
+
+[node name="BarrioAtmosphere" type="Node2D" parent="."]
+script = ExtResource("barrio_atmosphere")
+
+[node name="BarrioLife" type="Node" parent="."]
+script = ExtResource("barrio_life")
+
+[node name="BarrioAmbience" type="Node" parent="."]
+script = ExtResource("barrio_ambience")

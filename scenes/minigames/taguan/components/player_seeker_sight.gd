@@ -18,10 +18,14 @@ static func can_see(player: Node2D, target: Node2D) -> bool:
 		var powered := bool(player.get("flashlight_on")) if "flashlight_on" in player else false
 		if "flashlight_equipped" in player:
 			powered = powered and player.flashlight_equipped
-		if not powered or offset.length() > StealthRules.detection_distance(target, BEAM_DISTANCE):
+		var service := BarrioLighting.for_character(target)
+		var ambient_visible := service != null and service.clock != null and service.clock.is_night() and service.exposure_at(target.global_position) >= 0.25
+		var normal_range := BEAM_DISTANCE if powered else 160.0
+		var reach := StealthRules.detection_distance(target, normal_range * BarrioLighting.range_factor(target))
+		if (not powered and not ambient_visible) or offset.length() > reach:
 			return false
 		var beam := player.get_node_or_null("flashlight") as PointLight2D
-		var angle := beam.global_rotation if beam != null else Direction8.to_angle(player.facing_direction)
+		var angle := beam.global_rotation if powered and beam != null else Direction8.to_angle(player.facing_direction)
 		if absf(wrapf(offset.angle() - angle, -PI, PI)) > HALF_FOV:
 			return false
 	if not player.is_inside_tree():

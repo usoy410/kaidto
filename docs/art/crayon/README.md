@@ -331,3 +331,8 @@ lens. This preserves existing arm poses rather than adding raised-arm animations
 Source artwork lives in `assets/raw/crayon/ui/` and `assets/raw/crayon/props/`.
 Re-export with `bash tools/art/export_action_props.sh`; recreate native previews
 with `tools/art/preview_handheld_flashlight.gd`.
+
+## Living barrio environment
+
+See [the living barrio gallery and implementation notes](LIVING_BARRIO.md) for
+forest/creek boundaries, warm lighting, light-aware Taguan, and village residents.

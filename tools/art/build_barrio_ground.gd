@@ -21,7 +21,7 @@ func _init() -> void:
 	ground.tile_set = tiles
 	for column in range(-5, 6):
 		for row in range(-5, 6):
-			var dirt := absi(column) <= 1 or row == 1
+			var dirt := absi(column) <= 1 or row == 1 or (row == -1 and absi(column) <= 3)
 			ground.set_cell(Vector2i(column, row), 1 if dirt else 0, Vector2i.ZERO)
 	# Give every house a dirt landing without moving its physical entry point.
 	for entry in [Vector2(-519.36, 193.76), Vector2(405.12, 200), Vector2(-197.76, -122), Vector2(460.64, -160), Vector2(-494.88, -110)]:
