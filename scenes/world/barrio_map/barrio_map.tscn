@@ -40,6 +40,8 @@
 
 [ext_resource type="Script" path="res://scenes/world/environment/barrio_ambience.gd" id="barrio_ambience"]
 
+[ext_resource type="Script" path="res://scenes/world/environment/village_paths.gd" id="village_paths"]
+
 [node name="barrio_map" type="Node2D" unique_id=340355372]
 y_sort_enabled = true
 
@@ -222,3 +224,6 @@ script = ExtResource("barrio_life")
 
 [node name="BarrioAmbience" type="Node" parent="."]
 script = ExtResource("barrio_ambience")
+
+[node name="VillagePaths" type="Node2D" parent="."]
+script = ExtResource("village_paths")

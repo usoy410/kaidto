@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" uid="uid://lmhf3t0dsr6h" path="res://assets/sprites/objects/buildings/crayon/nipa_house_v001.png" id="2_sqw6m"]
 [ext_resource type="Script" uid="uid://uxgpe1ioagci" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
 
+[ext_resource type="Script" path="res://scenes/world/environment/house_light_opening.gd" id="house_opening"]
+
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_foundation"]
 points = PackedVector2Array(-1, 63, 129, 31, 128, -32, 5, -67, -127, -33, -120, 33)
 
@@ -42,3 +44,19 @@ shape = SubResource("ConvexPolygonShape2D_roof_occlusion")
 
 [node name="StepsCollision" type="CollisionShape2D" parent="." unique_id=539577377]
 shape = SubResource("StepsFootprint")
+
+[node name="DoorLightOpening" type="Node2D" parent="."]
+script = ExtResource("house_opening")
+aperture = PackedVector2Array(166, 262, 206, 276, 206, 328, 166, 347)
+exit_position = Vector2(-75, 80)
+outward = Vector2(-0.894, 0.447)
+bulb_pixel = Vector2(183, 283)
+radius = 155.0
+
+[node name="WindowLightOpening" type="Node2D" parent="."]
+script = ExtResource("house_opening")
+aperture = PackedVector2Array(354, 313, 389, 299, 389, 331, 354, 346)
+exit_position = Vector2(140, 30)
+outward = Vector2(0.894, 0.447)
+bulb_pixel = Vector2(0, 0)
+radius = 125.0

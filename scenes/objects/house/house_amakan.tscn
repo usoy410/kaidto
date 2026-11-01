@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/buildings/crayon/amakan_house_v001.png" id="2_sqw6m"]
 [ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
 
+[ext_resource type="Script" path="res://scenes/world/environment/house_light_opening.gd" id="house_opening"]
+
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_foundation"]
 points = PackedVector2Array(-118, 0, 0, 54, 125, 0, 7, -54)
 
@@ -44,3 +46,11 @@ shape = SubResource("ConvexPolygonShape2D_roof_occlusion")
 
 [node name="StepsCollision" type="CollisionShape2D" parent="."]
 shape = SubResource("StepsFootprint")
+
+[node name="DoorLightOpening" type="Node2D" parent="."]
+script = ExtResource("house_opening")
+aperture = PackedVector2Array(341, 272, 381, 259, 381, 343, 341, 329)
+exit_position = Vector2(81, 74)
+outward = Vector2(0.894, 0.447)
+bulb_pixel = Vector2(361, 282)
+radius = 155.0
