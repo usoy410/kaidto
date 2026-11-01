@@ -6,7 +6,7 @@ extends CanvasModulate
 ## Coordinates time advancement, 24-hour Philippine lighting palette, and curfew rules
 ## through specialized sub-components (<150 lines):
 ## - AtmosphereModulator: Calibrated lighting keyframes and ambient color math.
-## - CurfewDirector: Barrio time periods, Angelus curfew, and night state evaluation.
+## - CurfewDirector: Barrio time periods, independent evening curfew, and night state evaluation.
 ## - DayNightTimeKeeper: Time progression, day rollover, clock ticks, and fast-forward mode.
 ## - DayNightTransitionController: Smooth tween animations for day/night time-lapse transitions.
 
@@ -25,6 +25,7 @@ signal hour_tick(day: int, hour: int)
 signal day_tick(day: int)
 signal period_changed(new_period: TimePeriod, period_name: String)
 signal curfew_started()
+signal curfew_warning()
 signal curfew_ended()
 signal night_started()
 signal morning_started()
@@ -133,6 +134,7 @@ func _init() -> void:
 	time_keeper.time_multiplier_changed.connect(func(m: float) -> void: time_multiplier_changed.emit(m))
 
 	curfew_dir.period_changed.connect(func(p: TimePeriod, n: String) -> void: period_changed.emit(p, n))
+	curfew_dir.curfew_warning.connect(func() -> void: curfew_warning.emit())
 	curfew_dir.curfew_started.connect(func() -> void: curfew_started.emit())
 	curfew_dir.curfew_ended.connect(func() -> void: curfew_ended.emit())
 	curfew_dir.night_started.connect(func() -> void: night_started.emit())
