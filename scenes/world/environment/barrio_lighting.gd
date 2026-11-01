@@ -7,6 +7,7 @@ extends Node
 var reduced_effects := OS.has_feature("mobile")
 var lights: Array[BarrioLight] = []
 var clock: DayNightCycle
+var openings: Array[HouseLightOpening] = []
 var elapsed := 0.0
 var exposure_label: Label
 var refresh := 0.0
@@ -23,12 +24,13 @@ func _ready() -> void:
 func _build() -> void:
 	if not populate_map: return
 	var map := get_parent()
-	# Anchors follow actual front-door coordinates, including corrected Y pivots.
-	for house_name in ["House", "House2", "House3", "House4", "House5"]:
-		var house: House = map.get_node(house_name)
-		_add_light(house.get_front_door_position() + Vector2(30, 12), 155.0, "porch_bulb_v001.png", 100.0)
-	_add_light(Vector2(-280, 115), 200.0, "lane_pole_v001.png", 78.0)
-	_add_light(Vector2(560, 365), 200.0, "lane_pole_v001.png", 78.0)
+	for house in get_tree().get_nodes_in_group("houses"):
+		for child in house.get_children():
+			if child is HouseLightOpening:
+				child.build(house, self)
+				openings.append(child)
+	for point in VillagePaths.POSTS:
+		_add_light(point, 190.0, "lane_pole_v001.png", 78.0)
 	_add_light(Vector2(-700, 205), 120.0, "kerosene_lantern_v001.png", 20.0)
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -62,6 +64,7 @@ func _add_light(at: Vector2, radius: float, artwork: String, height: float) -> v
 	light.z_index = 1
 	light.radius = radius
 	light.fixture_height = height
+	light.bulb_offset = Vector2(-15, -25) if artwork.begins_with("lane_pole") else Vector2(0, 4)
 	var path := "res://assets/sprites/environment/crayon/lighting/" + artwork
 	if ResourceLoader.exists(path): light.fixture_texture = load(path)
 	get_parent().add_child(light)
@@ -76,7 +79,8 @@ func _process(delta: float) -> void:
 	var blackout := clock.ambient_color_override.a > 0.0
 	for light in lights:
 		light.update_light(night_level, elapsed)
-		light.lamp.visible = not blackout
+		light.set_blackout(blackout)
+	for opening in openings: opening.update_glow(night_level, blackout)
 	refresh -= delta
 	if refresh > 0.0: return
 	refresh = 0.1

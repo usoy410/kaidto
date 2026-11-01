@@ -47,7 +47,7 @@ func run():
 	map.get_node("DayNightCycle").is_paused = true
 	map.get_node("DayNightCycle").set_time(20.0)
 	await process_frame
-	check(lighting.lights.size() == 8, "Five porches, two poles, one lantern")
+	check(lighting.lights.size() == 14, "Nine openings, four lane posts, one lantern")
 	lighting.reduced_effects = true
 	lighting._update_shadow_budget()
 	var shadow_count := 0

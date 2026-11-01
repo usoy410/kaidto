@@ -6,6 +6,11 @@ extends Node2D
 @export var strength := 1.0
 @export var fixture_height := 44.0
 @export var fixture_texture: Texture2D
+@export var bulb_offset := Vector2.ZERO
+@export var directional_spill := false
+@export var spill_direction := Vector2.RIGHT
+var glow: Sprite2D
+var core: Sprite2D
 var illumination := 0.0
 var lamp: PointLight2D
 var fixture: Sprite2D
@@ -16,9 +21,28 @@ func _ready() -> void:
 	fixture.texture = fixture_texture
 	fixture.position.y = -fixture_height
 	add_child(fixture)
+	if fixture_texture != null:
+		var emissive := CanvasItemMaterial.new()
+		emissive.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		emissive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		glow = Sprite2D.new()
+		glow.texture = preload("res://scenes/world/environment/soft_light.tres")
+		glow.position = fixture.position + bulb_offset
+		glow.scale = Vector2.ONE * 0.16
+		glow.material = emissive
+		add_child(glow)
+		core = Sprite2D.new()
+		core.texture = glow.texture
+		core.position = glow.position
+		core.scale = Vector2(0.027, 0.035)
+		core.material = emissive
+		add_child(core)
 	lamp = PointLight2D.new()
 	lamp.texture = preload("res://scenes/world/environment/soft_light.tres")
 	lamp.texture_scale = radius / 128.0
+	if directional_spill:
+		lamp.texture = _spill_texture()
+		lamp.rotation = spill_direction.angle()
 	lamp.range_item_cull_mask = 3
 	lamp.color = Color(1.0, 0.77, 0.43)
 	lamp.shadow_filter = Light2D.SHADOW_FILTER_PCF5
@@ -28,6 +52,7 @@ func exposure_at(point: Vector2) -> float:
 	if illumination <= 0.0: return 0.0
 	var distance := global_position.distance_to(point)
 	if distance >= radius: return 0.0
+	if directional_spill and (point - global_position).normalized().dot(spill_direction.normalized()) < cos(deg_to_rad(40.0)): return 0.0
 	var ray := PhysicsRayQueryParameters2D.create(global_position, point, 1)
 	if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty(): return 0.0
 	return clampf((1.0 - distance / radius) * strength * illumination, 0.0, 1.0)
@@ -35,4 +60,30 @@ func exposure_at(point: Vector2) -> float:
 func update_light(level: float, time: float) -> void:
 	illumination = level
 	lamp.enabled = level > 0.001
+	if glow != null:
+		glow.modulate = Color(1.0, 0.62, 0.22, level * 0.8)
+		core.modulate = Color(1.0, 0.94, 0.65, level)
+		glow.visible = level > 0.001
+		core.visible = glow.visible
 	lamp.energy = level * strength * (0.85 + 0.015 * sin(time * 2.3 + position.x))
+
+func set_blackout(blackout: bool) -> void:
+	lamp.visible = not blackout
+	if glow != null:
+		glow.visible = not blackout and illumination > 0.001
+		core.visible = glow.visible
+
+## Reusable procedural mask: forward-only spill, matching exposure's 80° cone.
+static var _shared_spill: ImageTexture
+static func _spill_texture() -> ImageTexture:
+	if _shared_spill != null: return _shared_spill
+	var image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	for y in 256:
+		for x in 256:
+			var delta := Vector2(x - 128, y - 128)
+			var falloff := maxf(0.0, 1.0 - delta.length() / 128.0)
+			var angle := absf(delta.angle())
+			var edge := 1.0 - smoothstep(deg_to_rad(28), deg_to_rad(40), angle)
+			image.set_pixel(x, y, Color(1, 1, 1, falloff * edge))
+	_shared_spill = ImageTexture.create_from_image(image)
+	return _shared_spill

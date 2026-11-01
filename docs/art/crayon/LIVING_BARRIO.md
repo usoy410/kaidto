@@ -2,7 +2,7 @@
 
 Built on `85157d2`, preserving the revised house pivots, foundations, roof fading,
 player collision capsule, and camera. Five homes keep their ownership and door
-anchors. An extra dirt connection joins the existing lanes around the central
+anchors. A continuous textured dirt loop and house approaches surround the central
 narra; the 121 playable cells, all eight bases, hiding bushes and Tanod route remain.
 
 ![Daytime barrio](living_barrio_day.png)
@@ -25,9 +25,10 @@ Secondary house approaches retain 64px swept clearance. Door/base/bush access an
 
 ## Lighting and hiding
 
-Five porch bulbs follow the current door positions; two wooden pole lights mark
-lanes and one kerosene lantern lights the west yard. The three fixture illustrations
-were created and inspected separately. `soft_light.tres` is the shared radial
+Five interior doorway bulbs and four open windows spill light outward; four wooden
+lamp posts mark the path edges and one kerosene lantern lights the west yard. The three fixture illustrations
+were created and inspected separately. Bulbs have unshaded emissive cores and soft halos, so they visibly glow at night.
+`soft_light.tres` is the shared radial
 PointLight2D texture; artwork does not serve as the light mask. Warm pools fade in
 at dusk and out at dawn, against a more readable blue-violet night palette.
 
@@ -80,3 +81,33 @@ renderer to refresh the four native screenshots. Headless tests cover lighting,
 light-aware Taguan, resident paths/interactions, the lower forest layering and
 96px route clearance. Desktop/mobile frame-rate targets still require testing on
 real devices; these previews use the cloud's software renderer.
+
+## Reusable house lighting sockets
+
+Keep each exterior sprite intact. Splitting roofs/walls is useful later for
+enterable interiors, but is not needed for the current exterior lighting.
+`HouseLightOpening` adds a lit aperture over the existing illustration and a
+forward-only ground light outside the facade. The aperture retains the source
+crayon texture; solid wall pixels, roof geometry and collision shapes stay intact.
+Amakan's closed shutters deliberately do not emit window light.
+
+To author another house:
+
+1. Add a Node2D child to the House and attach `house_light_opening.gd`.
+2. Set `aperture` to the opening's polygon in original texture pixel coordinates.
+   It automatically follows the house sprite's offset, scale and fading. The
+   editor draws an amber polygon guide.
+3. Set `exit_position` in house-local ground coordinates just outside the facade,
+   and `outward` to the light's direction. The editor shows an origin and arrow.
+   Keep the origin clear of the solid foundation so physics rays can leave it.
+4. Set `radius`, and optionally `bulb_pixel` inside the aperture. Add another
+   component for each open window. The village service discovers them automatically.
+
+`VillagePaths.LOOP`, `APPROACHES`, and `POSTS` keep the painted routes and lamp
+placements together. The main route preserves 96px collision clearance, with
+64px secondary approaches; posts remain at least 58px away from its centerline.
+Path ribbons reuse an opaque region of the existing dirt art. A standalone region
+texture avoids AtlasTexture repeat UVs sampling the diamond's transparent corners.
+
+`test_house_light_openings.gd` checks glow on/off, counting blackout, aperture
+attachment, outward exposure, solid-wall rejection and lamp-post clearance.

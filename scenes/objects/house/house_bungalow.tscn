@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/buildings/crayon/bungalow_house_v001.png" id="2_sqw6m"]
 [ext_resource type="Script" path="res://scenes/objects/common/prop_occlusion_area_2d.gd" id="3_occlusion_script"]
 
+[ext_resource type="Script" path="res://scenes/world/environment/house_light_opening.gd" id="house_opening"]
+
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_foundation"]
 points = PackedVector2Array(-135.36, 0.96, 0, 60, 126.72, 0.24, -8.64, -58.8)
 
@@ -44,3 +46,19 @@ shape = SubResource("ConvexPolygonShape2D_roof_occlusion")
 
 [node name="StepsCollision" type="CollisionShape2D" parent="."]
 shape = SubResource("StepsFootprint")
+
+[node name="DoorLightOpening" type="Node2D" parent="."]
+script = ExtResource("house_opening")
+aperture = PackedVector2Array(344, 279, 380, 268, 380, 343, 344, 331)
+exit_position = Vector2(81, 80)
+outward = Vector2(0.894, 0.447)
+bulb_pixel = Vector2(363, 288)
+radius = 155.0
+
+[node name="WindowLightOpening" type="Node2D" parent="."]
+script = ExtResource("house_opening")
+aperture = PackedVector2Array(136, 275, 179, 291, 179, 327, 136, 312)
+exit_position = Vector2(-126, 22)
+outward = Vector2(-0.894, 0.447)
+bulb_pixel = Vector2(0, 0)
+radius = 125.0

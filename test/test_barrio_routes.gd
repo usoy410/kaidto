@@ -1,5 +1,5 @@
 extends SceneTree
-const LOOP := [Vector2(-230, 115), Vector2(-230, -40), Vector2(100, -75), Vector2(650, -60), Vector2(680, 220), Vector2(300, 330), Vector2(-160, 280), Vector2(-230, 115)]
+const LOOP = VillagePaths.LOOP
 var failures := 0
 func _init(): call_deferred("run")
 func check(ok: bool, message: String):
