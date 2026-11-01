@@ -111,3 +111,30 @@ texture avoids AtlasTexture repeat UVs sampling the diamond's transparent corner
 
 `test_house_light_openings.gd` checks glow on/off, counting blackout, aperture
 attachment, outward exposure, solid-wall rejection and lamp-post clearance.
+
+## Evening play and the crayon Tanod
+
+Nightfall and Taguan availability remain at **6 PM**. A non-blocking HUD warning
+appears once at **8:30 PM**, and curfew enforcement starts at **9 PM**. Patrol ends
+at **5 AM**, while daylight starts at **6 AM**. Orasyon is a separate atmospheric
+period rather than the start of curfew. Forced clock updates no longer announce
+curfew starting/ending when its state did not change. The C debug shortcut jumps
+to five minutes before the configured curfew.
+
+The clock rate remains one game minute per real second: the 6–9 PM window lasts
+three real minutes at normal speed. Longer five-round outings may need a later
+pacing adjustment; no clock-speed change is bundled with this curfew change.
+
+![Tanod beside Kaidto, four directions](tanod_preview.png)
+
+The Tanod now has his own crayon uniform, cap, badge, moustache and held flashlight,
+with four facing directions and idle/walk animations. Twelve exports use 96×128px
+frames, one scale and a shared foot baseline. Full caps, hands and feet fit inside
+every frame. The flashlight beam follows the painted hand; patrol collision,
+pursuit speeds, eight-direction movement and capture rules are unchanged.
+
+Sources are preserved under `assets/raw/crayon/characters/tanod`; v002 corrects
+the west-facing poses. Run `python3 tools/art/export_tanod.py` to rebuild frames
+and `tanod_crayon_sprite_frames.tres`. The exporter locates row gutters before
+cutting rather than assuming perfectly equal row spacing. Run the native
+`tools/art/preview_tanod.gd` script to refresh the size comparison above.

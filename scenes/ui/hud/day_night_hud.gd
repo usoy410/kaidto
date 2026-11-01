@@ -78,6 +78,7 @@ func _ready() -> void:
 		day_night_cycle.time_tick.connect(func(_d: int, _h: int, _m: int) -> void: _refresh_display())
 		day_night_cycle.hour_tick.connect(func(_d: int, _h: int) -> void: _refresh_display())
 		day_night_cycle.period_changed.connect(func(_p: DayNightCycle.TimePeriod, _name: String) -> void: _refresh_display())
+		day_night_cycle.curfew_warning.connect(_on_curfew_warning)
 		day_night_cycle.curfew_started.connect(_on_curfew_started)
 		day_night_cycle.curfew_ended.connect(_on_curfew_ended)
 		_refresh_display()
@@ -92,7 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not key_event.pressed or key_event.echo: return
 	match key_event.keycode:
 		KEY_T: day_night_cycle.set_time(day_night_cycle.current_hour + 1.0)
-		KEY_C: day_night_cycle.set_time(17.916) # Jump to 17:55 (curfew eve)
+		KEY_C: day_night_cycle.set_time(day_night_cycle.curfew_hour - 5.0 / 60.0) # Five minutes before enforcement
 		KEY_N: toggle_day_night()               # Smooth transition between day and night
 		KEY_P: day_night_cycle.is_paused = not day_night_cycle.is_paused
 		KEY_4:
@@ -131,11 +132,15 @@ func _update_clock_hand(hour: float) -> void:
 func _get_period_color(period: DayNightCycle.TimePeriod) -> Color:
 	match period:
 		DayNightCycle.TimePeriod.DAPIT_HAPON: return Color(0.78, 0.35, 0.08)
-		DayNightCycle.TimePeriod.ANGELUS_CURFEW: return Color(0.82, 0.12, 0.12)
+		DayNightCycle.TimePeriod.ANGELUS: return Color(0.82, 0.42, 0.16)
 		DayNightCycle.TimePeriod.NIGHT, DayNightCycle.TimePeriod.DUSK: return Color(0.18, 0.28, 0.55)
 		_: return Color(0.36, 0.24, 0.12)
 
-func _on_curfew_started() -> void: show_notification("Curfew Alert")
+func _on_curfew_warning() -> void:
+	show_notification("Malapit na ang curfew", "30 minuto na lang. Maghanda nang umuwi.", 6.0)
+
+func _on_curfew_started() -> void:
+	show_notification("Curfew na!", "Oras nang umuwi. Nagpapatrolya na ang Tanod.", 6.0)
 func _on_curfew_ended() -> void: show_notification("Curfew Lifted")
 
 ## Displays the hanging wooden notification signboard beneath the clock frame.

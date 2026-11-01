@@ -29,6 +29,12 @@ func _run() -> void:
 	_check(tanod.state == TanodPatrol.State.OFF_DUTY and not tanod.visible, "No patrol during daytime")
 	_check(tanod.collision_layer == 0, "Invisible off-duty patrol cannot trigger prop fading")
 	cycle.set_time(18.0)
+	outing._physics_process(0.0)
+	_check(cycle.is_night() and tanod.state == TanodPatrol.State.OFF_DUTY, "6 PM allows Taguan without enforcement")
+	cycle.set_time(20.5)
+	outing._physics_process(0.0)
+	_check(tanod.state == TanodPatrol.State.OFF_DUTY, "Warning does not start patrol early")
+	cycle.set_time(21.0)
 	player.is_hidden = true
 	var visited: Dictionary = {}
 	var returned_to_start := false

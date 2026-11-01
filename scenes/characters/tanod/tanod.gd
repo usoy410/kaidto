@@ -28,6 +28,7 @@ func _ready() -> void:
 	# Scan only our player target, never the Taguan hider group.
 	vision.set_physics_process(false)
 	set_on_duty(false)
+	_sync_flashlight_origin()
 
 
 ## Reset on transitions only, so repeated clock updates do not restart pursuit.
@@ -86,3 +87,11 @@ func _physics_process(delta: float) -> void:
 		waypoint = (waypoint + 1) % route.size()
 		_stuck_time = 0.0
 	_animator.update_animation(_facing, velocity.length() > 1, state == State.CHASE, walk_speed, chase_speed)
+
+	_sync_flashlight_origin()
+
+
+func _sync_flashlight_origin() -> void:
+	var pose := String(sprite.animation).split("_")[0]
+	var grip := {"south": Vector2(-13, -47), "north": Vector2(19, -47), "east": Vector2(23, -46), "west": Vector2(-23, -46)}
+	if vision.flashlight != null: vision.flashlight.position = grip.get(pose, Vector2(0, -47))

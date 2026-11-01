@@ -3,7 +3,7 @@ extends SceneTree
 const AnalogClockScript = preload("res://scenes/ui/hud/analog_clock.gd")
 
 ## Automated test suite verifying interactive tap-to-transition Day/Night system:
-## - Switching Day to Night specifically targets 6:00 PM (18:00 curfew / nightfall)
+## - Switching Day to Night specifically targets 6:00 PM (18:00 nightfall)
 ## - Switching Night to Day specifically targets 6:00 AM (06:00 morning daylight)
 ## - Smooth, continuous atmospheric color change (CanvasModulate) across authentic lighting keyframes
 ## - Reliable clock tap detection and duplicate-call cancellation immunity
@@ -125,7 +125,7 @@ func _run_tests() -> void:
 	assert(dnc.is_transitioning == false, "dnc.is_transitioning should be false after completion")
 	assert(dnc.is_night() == true, "Should be night after transition")
 	assert(is_equal_approx(dnc.current_hour, 18.0), "Expected current_hour to reach exactly 18.0 (6:00 PM), got: %f" % dnc.current_hour)
-	assert(transition_state.curfew_fired == true, "Curfew should trigger at 18:00")
+	assert(transition_state.curfew_fired == false, "Nightfall must not trigger 9 PM curfew")
 	assert(transition_state.steps_count >= 1, "Expected intermediate transition step frames with color updates")
 
 	var final_color := dnc.color
@@ -168,7 +168,7 @@ func _run_tests() -> void:
 	assert(is_equal_approx(dnc.current_hour, 6.0), "Expected current_hour to reach 06:00 AM, got: %f" % dnc.current_hour)
 	assert(dnc.current_day == start_day + 1, "Expected day counter to advance by 1 crossing midnight")
 	assert(day_events.day_tick == true, "day_tick signal should fire when crossing midnight")
-	assert(day_events.curfew_ended == true, "curfew_ended signal should fire as morning curfew lifts")
+	assert(day_events.curfew_ended == true, "Overnight transition crosses 9 PM enforcement and 5 AM lifting")
 	assert(day_events.morning_started == true, "morning_started signal should fire as dawn arrives")
 	print("  [PASS] 18:00 Night -> 06:00 AM Day switch confirmed (smooth atmosphere, curfew lifted, morning daylight)")
 

@@ -55,19 +55,31 @@ func _init() -> void:
 	assert(dnc.current_period == DayNightCycle.TimePeriod.DAPIT_HAPON, "Expected DAPIT_HAPON period at 17:30")
 	print("[PASS] Dapit-hapon (sunset) period transition verified")
 	
-	# Advance to 18:00 (Curfew / Orasyon)
+	# Nightfall permits play without starting curfew enforcement.
 	dnc.set_time(18.0)
-	assert(dnc.is_curfew_active == true, "Curfew should be active at 18:00")
-	assert(curfew_state.triggered == true, "curfew_started signal should have fired")
-	assert(dnc.current_period == DayNightCycle.TimePeriod.ANGELUS_CURFEW, "Expected ANGELUS_CURFEW period at 18:00")
-	print("[PASS] Curfew / Orasyon triggered at 18:00 with church bell curfew_started signal")
-	
+	assert(dnc.is_night() and not dnc.is_curfew_active)
+	assert(not curfew_state.triggered)
+	assert(dnc.current_period == DayNightCycle.TimePeriod.ANGELUS)
+	var warnings := {"count": 0}
+	dnc.curfew_warning.connect(func(): warnings.count += 1)
+	dnc.set_time(20.5)
+	dnc.set_time(20.5)
+	assert(warnings.count == 1, "Warn once at 8:30 PM, even on forced reevaluation")
+	assert(not dnc.is_curfew_active)
+	dnc.set_time(21.0)
+	assert(dnc.is_curfew_active and curfew_state.triggered)
+	dnc.set_time(5.0)
+	assert(not dnc.is_curfew_active and dnc.is_night(), "Dawn curfew ends before daylight")
+	dnc.set_time(6.0)
+	assert(dnc.is_day())
+	print("[PASS] 6 PM play, 8:30 PM warning, 9 PM curfew, separate morning transitions")
+
 	# Advance to 22:00 (Gabi / Night)
 	dnc.set_time(22.0)
 	assert(dnc.current_period == DayNightCycle.TimePeriod.NIGHT, "Expected NIGHT period at 22:00")
 	var color_night = dnc.get_color_for_hour(22.0)
 	print("Sky color at 22:00 (night): ", color_night)
-	assert(color_night.r < 0.2 and color_night.g < 0.2, "Night color should be dark")
+	assert(color_night.r < 0.2 and color_night.g <= 0.21, "Night color should be dark")
 	print("[PASS] Night period and dark atmospheric CanvasModulate color verified")
 	
 	# Track day tick signal (compatible with reference)

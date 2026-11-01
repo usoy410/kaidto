@@ -3,7 +3,7 @@ extends ActionButton
 
 ## Fast-forward testing button component for Project Kaidto.
 ## Accelerates in-game day/night time progression by 4x to rapidly test
-## lighting transitions, clock animations, and the 6:00 PM curfew alert.
+## lighting transitions, clock animations, and the 9:00 PM curfew alert.
 ##
 ## Built upon the modular ActionButton class to preserve consistent tactile press
 ## compression, elastic release bouncing, and warm active-state amber glow.

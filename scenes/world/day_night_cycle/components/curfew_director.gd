@@ -12,7 +12,7 @@ enum TimePeriod {
 	NOON,           ## 12:00 - 13:59 (Tanghali)
 	AFTERNOON,      ## 14:00 - 16:29 (Hapon - Street games / playtime)
 	DAPIT_HAPON,    ## 16:30 - 17:59 (Dapit-hapon - Golden hour sunset)
-	ANGELUS_CURFEW, ## 18:00 - 18:59 (Orasyon - Church bells, curfew begins)
+	ANGELUS, ## 18:00 - 18:59 (Orasyon - Church bells, evening play begins)
 	DUSK,           ## 19:00 - 20:29 (Takipsilim)
 	NIGHT           ## 20:30 - 04:59 (Gabi - Nocturnal Tanod patrols)
 }
@@ -20,20 +20,23 @@ enum TimePeriod {
 ## Emitted whenever the atmospheric period changes.
 signal period_changed(new_period: TimePeriod, period_name: String)
 
-## Emitted at 6:00 PM (18:00) when church bells ring for the Angelus and curfew takes effect.
+## Emitted at 9:00 PM when patrol enforcement begins.
 signal curfew_started()
+signal curfew_warning()
 
 ## Emitted at 5:00 AM when morning curfew is lifted.
 signal curfew_ended()
 
-## Emitted when nocturnal hours / darkness begins (18:00 / curfew).
+## Emitted when nocturnal hours / darkness begins (18:00 / evening play).
 signal night_started()
 
 ## Emitted when morning hours / daylight begins (06:00 / dawn).
 signal morning_started()
 
-## Hour at which curfew begins and Angelus church bells ring (18.0 = 6:00 PM).
-var curfew_hour: float = 18.0
+## Curfew is independent of the 6 PM nightfall / Angelus.
+var curfew_hour: float = 21.0
+var warning_lead_hours: float = 0.5
+var _warning_active := false
 
 ## Hour at which morning curfew ends (5.0 = 5:00 AM).
 var curfew_end_hour: float = 5.0
@@ -52,6 +55,9 @@ var _was_night: bool = false
 func evaluate_all(hour: float, force: bool = false) -> void:
 	check_period(hour, force)
 	check_curfew(hour, force)
+	var warning := hour >= curfew_hour - warning_lead_hours and hour < curfew_hour
+	if warning and not _warning_active: curfew_warning.emit()
+	_warning_active = warning
 	check_day_night_transition(hour, force)
 
 
@@ -63,10 +69,10 @@ func check_period(hour: float, force: bool = false) -> void:
 		period_changed.emit(current_period, get_period_tagalog_name(current_period))
 
 
-## Checks curfew state transitions (6:00 PM curfew trigger and 5:00 AM lifting).
-func check_curfew(hour: float, force: bool = false) -> void:
+## Checks curfew state transitions (9:00 PM curfew trigger and 5:00 AM lifting).
+func check_curfew(hour: float, _force: bool = false) -> void:
 	var should_be_curfew: bool = (hour >= curfew_hour or hour < curfew_end_hour)
-	if should_be_curfew != is_curfew_active or force:
+	if should_be_curfew != is_curfew_active:
 		is_curfew_active = should_be_curfew
 		if is_curfew_active:
 			curfew_started.emit()
@@ -85,9 +91,9 @@ func check_day_night_transition(hour: float, force: bool = false) -> void:
 			morning_started.emit()
 
 
-## Returns whether the hour is considered nocturnal curfew darkness (18:00 to 06:00).
+## Returns whether the hour is considered nighttime darkness (18:00 to 06:00).
 func is_night(hour: float) -> bool:
-	return hour >= curfew_hour or hour < 6.0
+	return hour >= 18.0 or hour < 6.0
 
 
 ## Returns whether the hour is considered daytime / morning hours (06:00 to 18:00).
@@ -110,7 +116,7 @@ func resolve_period(h: float) -> TimePeriod:
 	elif h < 18.0:
 		return TimePeriod.DAPIT_HAPON
 	elif h < 19.0:
-		return TimePeriod.ANGELUS_CURFEW
+		return TimePeriod.ANGELUS
 	return TimePeriod.DUSK
 
 
@@ -122,7 +128,7 @@ func get_period_tagalog_name(period: TimePeriod) -> String:
 		TimePeriod.NOON: return "Tanghali"
 		TimePeriod.AFTERNOON: return "Hapon"
 		TimePeriod.DAPIT_HAPON: return "Dapit-hapon"
-		TimePeriod.ANGELUS_CURFEW: return "Orasyon"
+		TimePeriod.ANGELUS: return "Orasyon"
 		TimePeriod.DUSK: return "Takipsilim"
 		TimePeriod.NIGHT: return "Gabi"
 		_: return "Oras"
@@ -136,7 +142,7 @@ func get_period_icon(period: TimePeriod) -> String:
 		TimePeriod.NOON: return "☀️"
 		TimePeriod.AFTERNOON: return "🌤️"
 		TimePeriod.DAPIT_HAPON: return "🌇"
-		TimePeriod.ANGELUS_CURFEW: return "🔔"
+		TimePeriod.ANGELUS: return "🔔"
 		TimePeriod.DUSK: return "🌆"
 		TimePeriod.NIGHT: return "🌙"
 		_: return "⏰"
