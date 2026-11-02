@@ -6,6 +6,7 @@ func run():
 	root.add_child(map)
 	map.get_node("DayNightCycle").is_paused = true
 	var player = map.get_node("Player")
+	player.set_flashlight_on(true)
 	var actors: Array = [player]
 	actors.append_array(map.get_node("Playmates").get_children())
 	for actor in actors:
@@ -31,7 +32,10 @@ func run():
 	player.flashlight_equipped = true
 	player.set_flashlight_on(false)
 	player.get_node("HeldFlashlight").sync_pose()
-	assert(player.get_node("HeldFlashlight").visible, "Equipped flashlight remains in hand when switched off")
+	assert(not player.get_node("HeldFlashlight").visible, "Switched-off flashlight is hidden")
+	player.set_flashlight_on(true)
+	player.get_node("HeldFlashlight").sync_pose()
+	assert(player.get_node("HeldFlashlight").visible, "Switching on restores the held flashlight")
 	var button = map.get_node("DayNightHUD/CrouchButton")
 	assert(button is ActionButton and button.size == Vector2(76,76))
 	player.movement_ctrl.is_crouching = false

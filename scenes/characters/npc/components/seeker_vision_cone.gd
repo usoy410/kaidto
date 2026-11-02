@@ -18,7 +18,7 @@ signal target_lost(target: Node2D)
 @export var scan_interval: float = 0.1
 
 @export_group("Visualization")
-@export var show_visual_cone: bool = true:
+@export var show_visual_cone: bool = false:
 	set(value):
 		show_visual_cone = value
 		queue_redraw()

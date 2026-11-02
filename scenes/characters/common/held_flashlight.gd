@@ -27,7 +27,7 @@ func _ready() -> void:
 ## Follow the rendered cardinal pose, while the lamp still aims in all eight directions.
 func sync_pose() -> void:
 	if body == null or lamp == null: return
-	visible = actor.flashlight_equipped if actor is Player else lamp.enabled
+	visible = actor.is_flashlight_on() if actor is Player else lamp.enabled
 	if not visible: return
 	var animation := String(body.animation)
 	var facing := animation.get_slice("_", 0)

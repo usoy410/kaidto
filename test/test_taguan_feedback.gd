@@ -43,7 +43,7 @@ func run():
 	coord.start_match(base, player, [player, npc, friend])
 	assert(label.text.contains("pumikit"))
 	coord._begin_seeking_phase()
-	assert(label.text.contains("hanapin"))
+	assert(label.text.contains("kilalanin"))
 	friend.hide()
 	feedback._react(friend, "Do not leak this")
 	assert(not friend.interactor.dialogue_badge.visible, "Hidden character reactions stay concealed")

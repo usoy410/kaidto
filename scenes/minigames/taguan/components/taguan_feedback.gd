@@ -53,7 +53,7 @@ func _refresh() -> void:
 	if coordinator.phase == coordinator.MatchPhase.COUNTING:
 		message = "Ikaw ang taya — pumikit at magbilang." if player == coordinator.taya else "Magtago habang nagbibilang ang taya."
 	elif player == coordinator.taya:
-		message = "Ikaw ang taya — hanapin at hulihin ang mga kalaro."
+		message = "Itutok, kilalanin, saka hulihin — hold Identify at i-drag sa larawan."
 	elif coordinator.caught_hiders.has(player):
 		message = "HULI KA — hintayin ang pagtatapos ng round."
 	elif coordinator.saved_hiders.has(player):

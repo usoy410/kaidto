@@ -20,9 +20,14 @@ var is_equipped: bool = true:
 		equipped_changed.emit(is_equipped)
 
 ## Whether the flashlight beam is powered on.
+var locked := false:
+	set(value):
+		locked = value
+		if locked: is_on = false
+
 var is_on: bool = false:
 	set(value):
-		is_on = value
+		is_on = value and not locked
 		_update_visibility()
 		toggled.emit(is_on)
 
@@ -86,7 +91,7 @@ func setup(flashlight_node: PointLight2D, initial_direction: Direction8.FacingDi
 
 ## Toggles the beam on or off if equipped.
 func toggle() -> void:
-	if not is_equipped:
+	if not is_equipped or locked:
 		return
 	is_on = not is_on
 

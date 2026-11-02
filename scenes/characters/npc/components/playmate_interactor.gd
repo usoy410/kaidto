@@ -78,7 +78,7 @@ func interact(actor: Node2D) -> void:
 	if coord != null and coord.get("phase") == 3 and coord.get("taya") == actor:
 		if coord.has_method("tag_hider_directly"):
 			coord.tag_hider_directly(parent_playmate)
-			show_dialogue("Ayy! Nahuli mo ako!", 2.5)
+			if coord.caught_hiders.has(parent_playmate): show_dialogue("Ayy! Nahuli mo ako!", 2.5)
 			_play_prompt_bounce(); return
 	if not is_night_time():
 		show_dialogue(_get_dialogue("daytime")); _play_prompt_bounce(); return
@@ -131,7 +131,7 @@ func _update_prompt_text() -> void:
 		pname = pm_str if not pm_str.is_empty() else parent_playmate.name
 	var coord: Node = _get_coordinator()
 	if coord != null and coord.get("phase") == 3 and coord.get("taya") == _player_inside:
-		prompt_badge.text = "[E] Bong %s!" % pname
+		prompt_badge.text = ("[E] Bong %s!" % pname) if coord.identification.identified.has(parent_playmate) else "Kilalanin muna · Hold Identify"
 	elif is_invited or not is_night_time():
 		prompt_badge.text = "[E] Kausapin si %s" % pname
 	else:

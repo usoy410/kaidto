@@ -102,6 +102,7 @@ func _init() -> void:
 	# Position Seeker (Player) right next to Carlo (within 35px)
 	carlo.global_position = Vector2(700, 700)
 	player.global_position = Vector2(710, 705)
+	assert(coordinator.identification.submit(carlo,carlo), "Identify Carlo before tagging")
 	coordinator._process_seeking_phase(0.1)
 	assert(coordinator.caught_hiders.has(carlo), "Carlo should be caught via direct proximity touch")
 	assert(carlo.taguan_state == PlaymateScript.TaguanState.CAUGHT, "Carlo state should be CAUGHT")
@@ -111,6 +112,8 @@ func _init() -> void:
 	var interactor: PlaymateInteractor = junjun.get_node_or_null("PlaymateInteractor")
 	assert(interactor != null, "Junjun should have a PlaymateInteractor")
 	interactor._player_inside = player
+	player.global_position = junjun.global_position + Vector2(10, 0)
+	assert(coordinator.identification.submit(junjun,junjun), "Identify Jun-jun before interaction tag")
 	interactor._update_prompt_text()
 	assert(interactor.prompt_badge.text.contains("Bong Jun-jun"), "Prompt badge should display '[E] Bong Jun-jun!'")
 	# Model a real nearby interaction; a forged overlap must not tag a remote hider.
