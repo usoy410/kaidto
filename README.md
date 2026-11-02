@@ -252,6 +252,7 @@ Project Kaidto utilizes Godot 4's 2D Y-Sorting engine to achieve natural depth p
     - Ground underlay, decorative forest tilemap floor, earth banks, and creek water are placed in `BarrioBorder` at `z_index = -2` to stay firmly beneath all sorted world entities.
 - **Live In-Editor Previews (`@tool` WYSIWYG)**:
   - `VillagePaths`, `BarrioLighting`, and `BarrioBorder` are active `@tool` scripts, rendering the textured dirt ribbon paths, wooden street lamps, and boundary forest live in the Godot 2D scene editor while cleanly isolating runtime-only HUD elements.
+  - Wooden street lamps (`lane_pole_v001.png`) feature physical ground collisions on Layer 1 with raycast exclusion so fixed fixtures block actors without self-occluding light emission.
 
 ---
 

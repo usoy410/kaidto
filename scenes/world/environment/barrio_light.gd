@@ -10,14 +10,32 @@ extends Node2D
 @export var bulb_offset := Vector2.ZERO
 @export var directional_spill := false
 @export var spill_direction := Vector2.RIGHT
+## Physical collision radius for solid ground fixtures (e.g. wooden light posts).
+@export var collision_radius := 0.0
+## Local offset for the physical collision footprint relative to fixture origin.
+@export var collision_offset := Vector2.ZERO
 var glow: Sprite2D
 var core: Sprite2D
 var illumination := 0.0
 var lamp: PointLight2D
 var fixture: Sprite2D
+var collider_body: StaticBody2D
 
 func _ready() -> void:
 	add_to_group("barrio_lights")
+	if collision_radius > 0.0:
+		# ponytail: simple circle collider at pole base; upgrade to custom polygon if asymmetric post base needed.
+		collider_body = StaticBody2D.new()
+		collider_body.name = "ColliderBody"
+		collider_body.collision_layer = 1
+		collider_body.collision_mask = 0
+		var col_shape := CollisionShape2D.new()
+		col_shape.position = collision_offset
+		var circle := CircleShape2D.new()
+		circle.radius = collision_radius
+		col_shape.shape = circle
+		collider_body.add_child(col_shape)
+		add_child(collider_body)
 	fixture = Sprite2D.new()
 	fixture.texture = fixture_texture
 	fixture.position.y = -fixture_height
@@ -60,6 +78,8 @@ func exposure_at(point: Vector2) -> float:
 	if distance >= radius: return 0.0
 	if directional_spill and (point - global_position).normalized().dot(spill_direction.normalized()) < cos(deg_to_rad(40.0)): return 0.0
 	var ray := PhysicsRayQueryParameters2D.create(global_position, point, 1)
+	if collider_body != null:
+		ray.exclude = [collider_body.get_rid()]
 	if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty(): return 0.0
 	return clampf((1.0 - distance / radius) * strength * illumination, 0.0, 1.0)
 

@@ -39,7 +39,7 @@ func _build() -> void:
 				child.build(house, self)
 				openings.append(child)
 	for point in VillagePaths.POSTS:
-		_add_light(point, 190.0, "lane_pole_v001.png", 78.0)
+		_add_light(point, 190.0, "lane_pole_v001.png", 78.0, 8.0)
 	_add_light(Vector2(-700, 205), 120.0, "kerosene_lantern_v001.png", 20.0)
 	if Engine.is_editor_hint(): return
 
@@ -68,13 +68,14 @@ func _build() -> void:
 		settings.save(SETTINGS))
 	layer.add_child(effects)
 
-func _add_light(at: Vector2, radius: float, artwork: String, height: float) -> void:
+func _add_light(at: Vector2, radius: float, artwork: String, height: float, col_radius: float = 0.0) -> void:
 	var light := BarrioLight.new()
 	light.name = artwork.get_basename().to_pascal_case() + str(lights.size())
 	light.position = at
 	light.z_index = 1
 	light.radius = radius
 	light.fixture_height = height
+	light.collision_radius = col_radius
 	light.bulb_offset = Vector2(-15, -25) if artwork.begins_with("lane_pole") else Vector2(0, 4)
 	var path := "res://assets/sprites/environment/crayon/lighting/" + artwork
 	if ResourceLoader.exists(path): light.fixture_texture = load(path)

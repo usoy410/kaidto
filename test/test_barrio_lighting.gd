@@ -48,6 +48,16 @@ func run():
 	map.get_node("DayNightCycle").set_time(20.0)
 	await process_frame
 	check(lighting.lights.size() == 14, "Nine openings, four lane posts, one lantern")
+	var lane_post_colliders := 0
+	for lamp in lighting.lights:
+		if lamp.fixture_texture != null and lamp.fixture_texture.resource_path.contains("lane_pole"):
+			check(lamp.collider_body != null, "Lane post must have collider body")
+			check(lamp.collider_body.collision_layer == 1, "Lane post collider must be on world layer 1")
+			var ray := PhysicsRayQueryParameters2D.create(lamp.global_position + Vector2(-30, 0), lamp.global_position, 1)
+			var hit: Dictionary = map.get_world_2d().direct_space_state.intersect_ray(ray)
+			check(not hit.is_empty() and hit.collider == lamp.collider_body, "Lane post blocks world raycasts")
+			lane_post_colliders += 1
+	check(lane_post_colliders == 4, "All four lane posts have collision")
 	lighting.reduced_effects = true
 	lighting._update_shadow_budget()
 	var shadow_count := 0
