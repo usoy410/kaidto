@@ -9,7 +9,7 @@ extends SceneTree
 func _init() -> void:
 	var border_root := Node2D.new()
 	border_root.name = "BarrioBorder"
-	border_root.z_index = -2
+	border_root.z_index = 0
 	var border_script: Script = load("res://scenes/world/environment/barrio_border.gd")
 	border_root.set_script(border_script)
 
@@ -65,11 +65,8 @@ func _init() -> void:
 	# 4. Forest Sprites container
 	var forest := Node2D.new()
 	forest.name = "ForestSprites"
-	# z_index = 3 relative to border_root (-2) sets net Z = 1 (matching village props)
-	forest.z_index = 3
+	forest.z_index = 0
 	forest.y_sort_enabled = true
-	border_root.add_child(forest)
-	forest.owner = border_root
 
 	# 5. Creek container
 	var creek := Node2D.new()
@@ -143,7 +140,6 @@ func _init() -> void:
 				rock.offset.y = -rock.texture.get_height() * 0.3
 				rock.z_index = 0
 				forest.add_child(rock)
-				rock.owner = border_root
 
 			var ripples_node := Node2D.new()
 			ripples_node.name = "Ripples"
@@ -206,11 +202,8 @@ func _init() -> void:
 
 					sprite.flip_h = k % 2 == 0
 					sprite.position = pos
-					# Northern trees (outward.y <= 0) render behind village props (effective Z = 0)
-					# Southern trees (outward.y > 0) render in front of village props (effective Z = 1)
-					sprite.z_index = -1 if outward.y <= 0.0 else 0
+					sprite.z_index = 0
 					forest.add_child(sprite)
-					sprite.owner = border_root
 
 	# 6. Forest Trail Line2D Ribbon
 	var trail := Line2D.new()
@@ -224,15 +217,35 @@ func _init() -> void:
 	trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	trail.end_cap_mode = Line2D.LINE_CAP_ROUND
 	trail.antialiased = true
-	trail.z_index = 0
+	trail.z_index = -2
 	border_root.add_child(trail)
 	trail.owner = border_root
 
-	# Save packed scene
+	# Save packed BarrioBorder scene (ground elements)
 	var scene := PackedScene.new()
 	assert(scene.pack(border_root) == OK)
-	var path := "res://scenes/world/environment/barrio_border.tscn"
-	assert(ResourceSaver.save(scene, path) == OK)
-	print("Baked BarrioBorder scene successfully to: ", path)
+	var border_path := "res://scenes/world/environment/barrio_border.tscn"
+	assert(ResourceSaver.save(scene, border_path) == OK)
+	print("Baked BarrioBorder scene successfully to: ", border_path)
+
+	# Inject ForestSprites into Props in barrio_map.tscn for unified Y-sorting
+	var map_scene: PackedScene = load("res://scenes/world/barrio_map/barrio_map.tscn")
+	var map: Node2D = map_scene.instantiate()
+	var props: Node2D = map.get_node("Props")
+	var old_forest = props.get_node_or_null("ForestSprites")
+	if old_forest != null:
+		props.remove_child(old_forest)
+		old_forest.free()
+	props.add_child(forest)
+	forest.owner = map
+	for child in forest.get_children():
+		child.owner = map
+
+	var new_map_scene := PackedScene.new()
+	assert(new_map_scene.pack(map) == OK)
+	assert(ResourceSaver.save(new_map_scene, "res://scenes/world/barrio_map/barrio_map.tscn") == OK)
+	print("Saved updated barrio_map.tscn with ForestSprites in Props!")
+
+	map.free()
 	border_root.free()
 	quit()

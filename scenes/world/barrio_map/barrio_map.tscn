@@ -1,228 +1,1617 @@
-[gd_scene format=4 uid="uid://c62lo2s2i4nr8"]
+[gd_scene format=4]
 
-[ext_resource type="PackedScene" uid="uid://b0r768q74ssb5" path="res://scenes/characters/player/player.tscn" id="2_ed1op"]
-[ext_resource type="PackedScene" uid="uid://ch8jepu7hi4ws" path="res://scenes/objects/house/house.tscn" id="5_qwou4"]
-[ext_resource type="PackedScene" uid="uid://c0eq7powq5mpa" path="res://scenes/objects/trees/tree_large.tscn" id="6_tree_large"]
-[ext_resource type="PackedScene" uid="uid://1hwprusqp3r6" path="res://scenes/objects/house/house_nipa.tscn" id="7_44m1p"]
-[ext_resource type="PackedScene" uid="uid://bblg4802s7gqk" path="res://scenes/objects/bushes/hiding_bush.tscn" id="7_hiding_bush"]
-[ext_resource type="PackedScene" uid="uid://tol54l34ioh3" path="res://scenes/objects/trees/coconut_tree.tscn" id="8_qwou4"]
-[ext_resource type="PackedScene" uid="uid://k5pjip63okmh" path="res://scenes/objects/rocks/rock.tscn" id="8_rock_prop"]
-[ext_resource type="PackedScene" uid="uid://cy81kpvsmv0k3" path="res://scenes/world/day_night_cycle/day_night_cycle.tscn" id="9_dnc"]
-[ext_resource type="PackedScene" uid="uid://c6yv8xq5f4s2h" path="res://scenes/ui/hud/day_night_hud.tscn" id="10_dnhud"]
-[ext_resource type="PackedScene" uid="uid://dw04ay7bwgmir" path="res://scenes/characters/npc/playmate.tscn" id="11_playmate"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player/player.tscn" id="2_ed1op"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/terrain/grass_v001.png" id="3_r75fq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/terrain/dirt_v001.png" id="4_a4mul"]
+[ext_resource type="PackedScene" path="res://scenes/objects/house/house.tscn" id="5_qwou4"]
+[ext_resource type="Script" path="res://scenes/objects/house/house.gd" id="6_4agyl"]
+[ext_resource type="PackedScene" path="res://scenes/objects/trees/tree_large.tscn" id="6_tree_large"]
+[ext_resource type="PackedScene" path="res://scenes/objects/house/house_nipa.tscn" id="7_44m1p"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bushes/hiding_bush.tscn" id="7_hiding_bush"]
+[ext_resource type="PackedScene" path="res://scenes/objects/trees/coconut_tree.tscn" id="8_qwou4"]
+[ext_resource type="PackedScene" path="res://scenes/objects/rocks/rock.tscn" id="8_rock_prop"]
+[ext_resource type="PackedScene" path="res://scenes/world/day_night_cycle/day_night_cycle.tscn" id="9_dnc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud/day_night_hud.tscn" id="10_dnhud"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc/playmate.tscn" id="11_playmate"]
 [ext_resource type="PackedScene" path="res://scenes/objects/taguan/taguan_base_spot.tscn" id="12_taguan_base"]
+[ext_resource type="Script" path="res://scenes/characters/player/player.gd" id="12_ufe1r"]
 [ext_resource type="PackedScene" path="res://scenes/minigames/taguan/taguan_match_coordinator.tscn" id="13_taguan_coordinator"]
+[ext_resource type="Script" path="res://scenes/objects/trees/tree_large.gd" id="14_4dsok"]
 [ext_resource type="Script" path="res://scenes/world/barrio_map/map_boundaries.gd" id="14_map_boundaries"]
 [ext_resource type="PackedScene" path="res://scenes/characters/tanod/tanod.tscn" id="15_tanod"]
 [ext_resource type="Script" path="res://scenes/world/curfew/curfew_outing.gd" id="16_outing"]
-
 [ext_resource type="PackedScene" path="res://scenes/world/barrio_map/crayon_ground.tscn" id="17_ground"]
-
-[ext_resource type="PackedScene" path="res://scenes/objects/house/house_timber.tscn" id="house_timber"]
-
-[ext_resource type="PackedScene" path="res://scenes/objects/house/house_bungalow.tscn" id="house_bungalow"]
-
-[ext_resource type="PackedScene" path="res://scenes/objects/house/house_amakan.tscn" id="house_amakan"]
-
-[ext_resource type="PackedScene" path="res://scenes/objects/rocks/rock_angular.tscn" id="rock_angular"]
-
-[ext_resource type="PackedScene" path="res://scenes/objects/rocks/rock_cluster.tscn" id="rock_cluster"]
-
-[ext_resource type="PackedScene" path="res://scenes/objects/trees/old_narra.tscn" id="old_narra"]
-
-[ext_resource type="Script" path="res://scenes/world/environment/barrio_lighting.gd" id="barrio_lighting"]
-
-[ext_resource type="PackedScene" path="res://scenes/world/environment/barrio_border.tscn" id="barrio_border_scene"]
-
-[ext_resource type="Script" path="res://scenes/world/environment/barrio_atmosphere.gd" id="barrio_atmosphere"]
-
-[ext_resource type="Script" path="res://scenes/world/environment/barrio_life.gd" id="barrio_life"]
-
+[ext_resource type="Script" path="res://scenes/objects/bushes/hiding_bush.gd" id="18_2i1x1"]
+[ext_resource type="Script" path="res://scenes/objects/rocks/rock.gd" id="20_ghvis"]
+[ext_resource type="Script" path="res://scenes/objects/taguan/taguan_base_spot.gd" id="24_wlm6m"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/base_tree_v001.png" id="25_gr47n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/hiding_bush_v001.png" id="26_jnsl6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/rock_cluster_v001.png" id="27_uo8bw"]
+[ext_resource type="Script" path="res://scenes/characters/npc/playmate.gd" id="29_ode7v"]
+[ext_resource type="Script" path="res://scenes/minigames/taguan/taguan_match_coordinator.gd" id="31_8pscf"]
+[ext_resource type="Script" path="res://scenes/world/day_night_cycle/day_night_cycle.gd" id="33_tlv7u"]
+[ext_resource type="Script" path="res://scenes/ui/hud/day_night_hud.gd" id="35_axgxw"]
+[ext_resource type="Script" path="res://scenes/characters/tanod/tanod.gd" id="37_64gqk"]
+[ext_resource type="Script" path="res://scenes/world/environment/barrio_border.gd" id="41_knots"]
 [ext_resource type="Script" path="res://scenes/world/environment/barrio_ambience.gd" id="barrio_ambience"]
-
+[ext_resource type="Script" path="res://scenes/world/environment/barrio_atmosphere.gd" id="barrio_atmosphere"]
+[ext_resource type="PackedScene" path="res://scenes/world/environment/barrio_border.tscn" id="barrio_border_scene"]
+[ext_resource type="Script" path="res://scenes/world/environment/barrio_life.gd" id="barrio_life"]
+[ext_resource type="Script" path="res://scenes/world/environment/barrio_lighting.gd" id="barrio_lighting"]
+[ext_resource type="PackedScene" path="res://scenes/objects/house/house_amakan.tscn" id="house_amakan"]
+[ext_resource type="PackedScene" path="res://scenes/objects/house/house_bungalow.tscn" id="house_bungalow"]
+[ext_resource type="PackedScene" path="res://scenes/objects/house/house_timber.tscn" id="house_timber"]
+[ext_resource type="PackedScene" path="res://scenes/objects/trees/old_narra.tscn" id="old_narra"]
+[ext_resource type="PackedScene" path="res://scenes/objects/rocks/rock_angular.tscn" id="rock_angular"]
+[ext_resource type="PackedScene" path="res://scenes/objects/rocks/rock_cluster.tscn" id="rock_cluster"]
 [ext_resource type="Script" path="res://scenes/world/environment/village_paths.gd" id="village_paths"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sw71i"]
+texture = ExtResource("3_r75fq")
+texture_region_size = Vector2i(256, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_q851c"]
+texture = ExtResource("4_a4mul")
+texture_region_size = Vector2i(256, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_onwev"]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(256, 128)
+sources/0 = SubResource("TileSetAtlasSource_sw71i")
+sources/1 = SubResource("TileSetAtlasSource_q851c")
 
 [node name="barrio_map" type="Node2D" unique_id=340355372]
 y_sort_enabled = true
 
-[node name="MapBoundaries" type="StaticBody2D" parent="."]
+[node name="MapBoundaries" type="StaticBody2D" parent="." unique_id=1546691400]
 collision_mask = 0
 script = ExtResource("14_map_boundaries")
 
-[node name="isometric_base" parent="." instance=ExtResource("17_ground")]
+[node name="isometric_base" type="TileMapLayer" parent="." unique_id=399152561 instance=ExtResource("17_ground")]
+z_index = -1
+texture_filter = 2
+tile_map_data = PackedByteArray("AAD7//v/AAAAAAAAAAD7//z/AAAAAAAAAAD7//3/AAAAAAAAAAD7//7/AAAAAAAAAAD7////AAAAAAAAAAD7/wAAAAAAAAAAAAD7/wEAAAAAAAAAAAD7/wIAAAAAAAAAAAD7/wMAAAAAAAAAAAD7/wQAAAAAAAAAAAD7/wUAAAAAAAAAAAD8//v/AAAAAAAAAAD8//z/AAAAAAAAAAD8//3/AAAAAAAAAAD8//7/AAAAAAAAAAD8////AAAAAAAAAAD8/wAAAAAAAAAAAAD8/wEAAAAAAAAAAAD8/wIAAAAAAAAAAAD8/wMAAAAAAAAAAAD8/wQAAAAAAAAAAAD8/wUAAAAAAAAAAAD9//v/AAAAAAAAAAD9//z/AAAAAAAAAAD9//3/AAAAAAAAAAD9//7/AAAAAAAAAAD9////AAAAAAAAAAD9/wAAAAAAAAAAAAD9/wEAAAAAAAAAAAD9/wIAAAAAAAAAAAD9/wMAAAAAAAAAAAD9/wQAAAAAAAAAAAD9/wUAAAAAAAAAAAD+//v/AAAAAAAAAAD+//z/AAAAAAAAAAD+//3/AAAAAAAAAAD+//7/AAAAAAAAAAD+////AAAAAAAAAAD+/wAAAAAAAAAAAAD+/wEAAAAAAAAAAAD+/wIAAAAAAAAAAAD+/wMAAAAAAAAAAAD+/wQAAAAAAAAAAAD+/wUAAAAAAAAAAAD///v/AAAAAAAAAAD///z/AAAAAAAAAAD///3/AAAAAAAAAAD///7/AAAAAAAAAAD/////AAAAAAAAAAD//wAAAAAAAAAAAAD//wEAAAAAAAAAAAD//wIAAAAAAAAAAAD//wMAAAAAAAAAAAD//wQAAAAAAAAAAAD//wUAAAAAAAAAAAAAAPv/AAAAAAAAAAAAAPz/AAAAAAAAAAAAAP3/AAAAAAAAAAAAAP7/AAAAAAAAAAAAAP//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAABAPv/AAAAAAAAAAABAPz/AAAAAAAAAAABAP3/AAAAAAAAAAABAP7/AAAAAAAAAAABAP//AAAAAAAAAAABAAAAAAAAAAAAAAABAAEAAAAAAAAAAAABAAIAAAAAAAAAAAABAAMAAAAAAAAAAAABAAQAAAAAAAAAAAABAAUAAAAAAAAAAAACAPv/AAAAAAAAAAACAPz/AAAAAAAAAAACAP3/AAAAAAAAAAACAP7/AAAAAAAAAAACAP//AAAAAAAAAAACAAAAAAAAAAAAAAACAAEAAAAAAAAAAAACAAIAAAAAAAAAAAACAAMAAAAAAAAAAAACAAQAAAAAAAAAAAACAAUAAAAAAAAAAAADAPv/AAAAAAAAAAADAPz/AAAAAAAAAAADAP3/AAAAAAAAAAADAP7/AAAAAAAAAAADAP//AAAAAAAAAAADAAAAAAAAAAAAAAADAAEAAAAAAAAAAAADAAIAAAAAAAAAAAADAAMAAAAAAAAAAAADAAQAAAAAAAAAAAADAAUAAAAAAAAAAAAEAPv/AAAAAAAAAAAEAPz/AAAAAAAAAAAEAP3/AAAAAAAAAAAEAP7/AAAAAAAAAAAEAP//AAAAAAAAAAAEAAAAAAAAAAAAAAAEAAEAAAAAAAAAAAAEAAIAAAAAAAAAAAAEAAMAAAAAAAAAAAAEAAQAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAPv/AAAAAAAAAAAFAPz/AAAAAAAAAAAFAP3/AAAAAAAAAAAFAP7/AAAAAAAAAAAFAP//AAAAAAAAAAAFAAAAAAAAAAAAAAAFAAEAAAAAAAAAAAAFAAIAAAAAAAAAAAAFAAMAAAAAAAAAAAAFAAQAAAAAAAAAAAAFAAUAAAAAAAAAAAA=")
+tile_set = SubResource("TileSet_onwev")
 
-[node name="House2" parent="." unique_id=1836429152 instance=ExtResource("house_timber")]
+[node name="House2" type="StaticBody2D" parent="." unique_id=1836429152 groups=["houses", "props"] instance=ExtResource("house_timber")]
 z_index = 1
 position = Vector2(-120, -212)
+script = ExtResource("6_4agyl")
+door_offset = Vector2(-77.76, 90)
 house_owner = "Carlo"
 
-[node name="House" parent="." unique_id=332444125 instance=ExtResource("7_44m1p")]
+[node name="House" type="StaticBody2D" parent="." unique_id=332444125 groups=["houses", "props"] instance=ExtResource("7_44m1p")]
 z_index = 1
 position = Vector2(480, 120)
+script = ExtResource("6_4agyl")
+door_offset = Vector2(-74.88, 80)
 house_owner = "Jun-jun"
 
-[node name="House3" parent="." unique_id=1836429153 instance=ExtResource("house_bungalow")]
+[node name="House3" type="StaticBody2D" parent="." unique_id=1836429153 groups=["houses", "props"] instance=ExtResource("house_bungalow")]
 z_index = 1
 position = Vector2(380, -240)
+script = ExtResource("6_4agyl")
+door_offset = Vector2(80.64, 80)
 house_owner = "Maya"
 
-[node name="House4" parent="." unique_id=332444126 instance=ExtResource("house_amakan")]
+[node name="House4" type="StaticBody2D" parent="." unique_id=332444126 groups=["houses", "props"] instance=ExtResource("house_amakan")]
 z_index = 1
 position = Vector2(-600, 119.76)
+script = ExtResource("6_4agyl")
+door_offset = Vector2(80.64, 74)
 
-[node name="House5" parent="." unique_id=1836429154 instance=ExtResource("5_qwou4")]
+[node name="House5" type="StaticBody2D" parent="." unique_id=1836429154 groups=["houses", "props"] instance=ExtResource("5_qwou4")]
 z_index = 1
 position = Vector2(-420, -190)
+script = ExtResource("6_4agyl")
+door_offset = Vector2(-74.88, 80)
 
-[node name="Player" parent="." unique_id=306307605 instance=ExtResource("2_ed1op")]
+[node name="Player" type="CharacterBody2D" parent="." unique_id=306307605 instance=ExtResource("2_ed1op")]
 z_index = 1
 position = Vector2(160, 180)
+collision_layer = 2
+script = ExtResource("12_ufe1r")
+speed = 120.0
+sprint_speed = 200.0
+acceleration = 900.0
+friction = 1200.0
+diagonal_buffer_time = 0.12
+auto_circle_light = true
+circle_light_energy = 0.8
+circle_light_color = Color(0.98, 0.94, 0.82, 0.85)
+flashlight_equipped = true
+flashlight_color = Color(1, 0.94, 0.78, 1)
+flashlight_shadow_enabled = true
+flashlight_shadow_smooth = 2.0
+player_glow_enabled = true
+player_glow_energy = 0.45
+player_glow_color = Color(0.9, 0.92, 0.96, 1)
+smooth_flashlight_rotation = true
+flashlight_rotation_speed = 18.0
+flashlight_pivot = Vector2(0, -14)
+flashlight_hand_distance = 12.0
+flashlight_beam_offset = Vector2(138.5, 9)
 
 [node name="Props" type="Node2D" parent="." unique_id=504114529]
 z_index = 1
 y_sort_enabled = true
 
-[node name="CoconutTree" parent="Props" unique_id=928394703 instance=ExtResource("8_qwou4")]
+[node name="CoconutTree" type="StaticBody2D" parent="Props" unique_id=928394703 instance=ExtResource("8_qwou4")]
 position = Vector2(1000, 30)
+script = ExtResource("14_4dsok")
 
-[node name="CoconutTree3" parent="Props" unique_id=1795105506 instance=ExtResource("8_qwou4")]
+[node name="CoconutTree3" type="StaticBody2D" parent="Props" unique_id=1795105506 instance=ExtResource("8_qwou4")]
 position = Vector2(710, -210)
+script = ExtResource("14_4dsok")
 
-[node name="CoconutTree2" parent="Props" unique_id=164197555 instance=ExtResource("8_qwou4")]
+[node name="CoconutTree2" type="StaticBody2D" parent="Props" unique_id=164197555 instance=ExtResource("8_qwou4")]
 position = Vector2(-100, -420)
+script = ExtResource("14_4dsok")
 
-[node name="TreeLarge1" parent="Props" unique_id=1011042507 instance=ExtResource("old_narra")]
+[node name="TreeLarge1" type="StaticBody2D" parent="Props" unique_id=1011042507 instance=ExtResource("old_narra")]
 position = Vector2(80, 100)
+script = ExtResource("14_4dsok")
 
-[node name="TreeLarge2" parent="Props" unique_id=1218013798 instance=ExtResource("6_tree_large")]
+[node name="TreeLarge2" type="StaticBody2D" parent="Props" unique_id=1218013798 instance=ExtResource("6_tree_large")]
 position = Vector2(-850, 80)
+script = ExtResource("14_4dsok")
 
-[node name="TreeLarge4" parent="Props" unique_id=1496138483 instance=ExtResource("6_tree_large")]
+[node name="TreeLarge4" type="StaticBody2D" parent="Props" unique_id=1496138483 instance=ExtResource("6_tree_large")]
 position = Vector2(780, 80)
+script = ExtResource("14_4dsok")
 
-[node name="TreeLarge5" parent="Props" unique_id=392482415 instance=ExtResource("6_tree_large")]
+[node name="TreeLarge5" type="StaticBody2D" parent="Props" unique_id=392482415 instance=ExtResource("6_tree_large")]
 position = Vector2(-300, 440)
+script = ExtResource("14_4dsok")
 
-[node name="TreeLarge6" parent="Props" unique_id=228011019 instance=ExtResource("6_tree_large")]
+[node name="TreeLarge6" type="StaticBody2D" parent="Props" unique_id=228011019 instance=ExtResource("6_tree_large")]
 position = Vector2(-700, 270)
+script = ExtResource("14_4dsok")
 
-[node name="TreeLarge7" parent="Props" unique_id=1333046134 instance=ExtResource("6_tree_large")]
+[node name="TreeLarge7" type="StaticBody2D" parent="Props" unique_id=1333046134 instance=ExtResource("6_tree_large")]
 position = Vector2(-870, -60)
+script = ExtResource("14_4dsok")
 
-[node name="TreeLarge8" parent="Props" unique_id=580584590 instance=ExtResource("6_tree_large")]
+[node name="TreeLarge8" type="StaticBody2D" parent="Props" unique_id=580584590 instance=ExtResource("6_tree_large")]
 position = Vector2(150, 530)
+script = ExtResource("14_4dsok")
 
-[node name="TreeLarge9" parent="Props" unique_id=2090707519 instance=ExtResource("6_tree_large")]
+[node name="TreeLarge9" type="StaticBody2D" parent="Props" unique_id=2090707519 instance=ExtResource("6_tree_large")]
 position = Vector2(450, 530)
+script = ExtResource("14_4dsok")
 
-[node name="HidingBush1" parent="Props" unique_id=1892984816 instance=ExtResource("7_hiding_bush")]
+[node name="HidingBush1" type="Area2D" parent="Props" unique_id=1892984816 instance=ExtResource("7_hiding_bush")]
 position = Vector2(720, 240)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("18_2i1x1")
 
-[node name="HidingBush3" parent="Props" unique_id=806337962 instance=ExtResource("7_hiding_bush")]
+[node name="HidingBush3" type="Area2D" parent="Props" unique_id=806337962 instance=ExtResource("7_hiding_bush")]
 position = Vector2(-140, 540)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("18_2i1x1")
 
-[node name="HidingBush4" parent="Props" unique_id=442703884 instance=ExtResource("7_hiding_bush")]
+[node name="HidingBush4" type="Area2D" parent="Props" unique_id=442703884 instance=ExtResource("7_hiding_bush")]
 position = Vector2(-420, 340)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("18_2i1x1")
 
-[node name="HidingBush5" parent="Props" unique_id=1109883738 instance=ExtResource("7_hiding_bush")]
+[node name="HidingBush5" type="Area2D" parent="Props" unique_id=1109883738 instance=ExtResource("7_hiding_bush")]
 position = Vector2(250, 450)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("18_2i1x1")
 
-[node name="HidingBush6" parent="Props" unique_id=1540010529 instance=ExtResource("7_hiding_bush")]
+[node name="HidingBush6" type="Area2D" parent="Props" unique_id=1540010529 instance=ExtResource("7_hiding_bush")]
 position = Vector2(-1040, 20)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("18_2i1x1")
 
-[node name="HidingBush7" parent="Props" unique_id=1069982451 instance=ExtResource("7_hiding_bush")]
+[node name="HidingBush7" type="Area2D" parent="Props" unique_id=1069982451 instance=ExtResource("7_hiding_bush")]
 position = Vector2(-340, -330)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("18_2i1x1")
 
-[node name="HidingBush8" parent="Props" unique_id=1604052550 instance=ExtResource("7_hiding_bush")]
+[node name="HidingBush8" type="Area2D" parent="Props" unique_id=1604052550 instance=ExtResource("7_hiding_bush")]
 position = Vector2(-850, 220)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("18_2i1x1")
 
-[node name="RockCluster" parent="Props" instance=ExtResource("rock_cluster")]
+[node name="RockCluster" type="StaticBody2D" parent="Props" unique_id=249665456 instance=ExtResource("rock_cluster")]
 position = Vector2(120, -340)
+script = ExtResource("20_ghvis")
 
-[node name="Rock1" parent="Props" unique_id=2117967579 instance=ExtResource("8_rock_prop")]
+[node name="Rock1" type="StaticBody2D" parent="Props" unique_id=2117967579 instance=ExtResource("8_rock_prop")]
 position = Vector2(-350, 40)
+script = ExtResource("20_ghvis")
 
-[node name="Rock2" parent="Props" unique_id=1248814532 instance=ExtResource("rock_angular")]
+[node name="Rock2" type="StaticBody2D" parent="Props" unique_id=1248814532 instance=ExtResource("rock_angular")]
 position = Vector2(850, 220)
+script = ExtResource("20_ghvis")
 
-[node name="TaguanBaseSpot1" parent="Props" unique_id=1382385518 instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot1" type="Area2D" parent="Props" unique_id=1382385518 instance=ExtResource("12_taguan_base")]
 position = Vector2(80, 100)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("24_wlm6m")
 tree_name = "Matandang Narra"
 
-[node name="TaguanBaseSpot2" parent="Props" unique_id=1018519535 instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot2" type="Area2D" parent="Props" unique_id=1018519535 instance=ExtResource("12_taguan_base")]
 position = Vector2(780, 80)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("24_wlm6m")
 tree_name = "Acacia sa Silangan"
 
-[node name="TaguanBaseSpot3" parent="Props" unique_id=1399905215 instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot3" type="Area2D" parent="Props" unique_id=1399905215 instance=ExtResource("12_taguan_base")]
 position = Vector2(-850, 80)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("24_wlm6m")
 tree_name = "Malaking Puno sa Kanluran"
 
-[node name="TaguanBaseSpot5" parent="Props" unique_id=1780555696 instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot5" type="Area2D" parent="Props" unique_id=1780555696 instance=ExtResource("12_taguan_base")]
 position = Vector2(-300, 440)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("24_wlm6m")
 tree_name = "Mangga sa Timog"
 
-[node name="TaguanBaseSpot6" parent="Props" unique_id=1107349157 instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot6" type="Area2D" parent="Props" unique_id=1107349157 instance=ExtResource("12_taguan_base")]
 position = Vector2(-700, 270)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("24_wlm6m")
 tree_name = "Acacia sa Dulo"
 
-[node name="TaguanBaseSpot7" parent="Props" unique_id=32842000 instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot7" type="Area2D" parent="Props" unique_id=32842000 instance=ExtResource("12_taguan_base")]
 position = Vector2(-870, -60)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("24_wlm6m")
 tree_name = "Lumang Puno sa Bukid"
 
-[node name="TaguanBaseSpot8" parent="Props" unique_id=1947317911 instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot8" type="Area2D" parent="Props" unique_id=1947317911 instance=ExtResource("12_taguan_base")]
 position = Vector2(150, 530)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("24_wlm6m")
 tree_name = "Puno sa Looban"
 
-[node name="TaguanBaseSpot9" parent="Props" unique_id=2029806276 instance=ExtResource("12_taguan_base")]
+[node name="TaguanBaseSpot9" type="Area2D" parent="Props" unique_id=2029806276 instance=ExtResource("12_taguan_base")]
 position = Vector2(450, 530)
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("24_wlm6m")
 tree_name = "Matandang Narra"
+
+[node name="ForestSprites" type="Node2D" parent="Props" unique_id=1312529835]
+y_sort_enabled = true
+
+[node name="BorderTree_1" type="Sprite2D" parent="Props/ForestSprites" unique_id=95082387]
+position = Vector2(-1292.7659, 23.675243)
+scale = Vector2(0.7615768, 0.7615768)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_1" type="Sprite2D" parent="Props/ForestSprites" unique_id=1818958786]
+position = Vector2(-1206.6931, -6.9918137)
+scale = Vector2(1.0221868, 1.0221868)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_2" type="Sprite2D" parent="Props/ForestSprites" unique_id=138791312]
+position = Vector2(-1125.1334, -55.54168)
+scale = Vector2(0.7863226, 0.7863226)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_3" type="Sprite2D" parent="Props/ForestSprites" unique_id=1466797327]
+position = Vector2(-1017.4092, -102.754715)
+scale = Vector2(0.99827564, 0.99827564)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_4" type="Sprite2D" parent="Props/ForestSprites" unique_id=1119443208]
+position = Vector2(-947.20905, -129.36891)
+scale = Vector2(0.7925956, 0.7925956)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_5" type="Sprite2D" parent="Props/ForestSprites" unique_id=1082760422]
+position = Vector2(-863.7743, -177.44397)
+scale = Vector2(0.96828765, 0.96828765)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_6" type="Sprite2D" parent="Props/ForestSprites" unique_id=1239098227]
+position = Vector2(-775.4995, -222.79974)
+scale = Vector2(0.84134877, 0.84134877)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_7" type="Sprite2D" parent="Props/ForestSprites" unique_id=882820560]
+position = Vector2(-674.6512, -274.32867)
+scale = Vector2(0.9004608, 0.9004608)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_8" type="Sprite2D" parent="Props/ForestSprites" unique_id=448404948]
+position = Vector2(-583.50977, -328.84692)
+scale = Vector2(0.9238709, 0.9238709)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_2" type="Sprite2D" parent="Props/ForestSprites" unique_id=310705190]
+position = Vector2(-494.13977, -364.02017)
+scale = Vector2(0.89502203, 0.89502203)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_3" type="Sprite2D" parent="Props/ForestSprites" unique_id=1380864688]
+position = Vector2(-425.756, -401.929)
+scale = Vector2(0.82392466, 0.82392466)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_9" type="Sprite2D" parent="Props/ForestSprites" unique_id=865174761]
+position = Vector2(-334.57117, -446.41357)
+scale = Vector2(0.9738174, 0.9738174)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_10" type="Sprite2D" parent="Props/ForestSprites" unique_id=559772658]
+position = Vector2(-241.73912, -500.84085)
+scale = Vector2(0.7649127, 0.7649127)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_11" type="Sprite2D" parent="Props/ForestSprites" unique_id=802546464]
+position = Vector2(-139.74042, -543.1954)
+scale = Vector2(1.0460029, 1.0460029)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_12" type="Sprite2D" parent="Props/ForestSprites" unique_id=1305708851]
+position = Vector2(-57.769062, -578.2792)
+scale = Vector2(0.83257914, 0.83257914)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_13" type="Sprite2D" parent="Props/ForestSprites" unique_id=1233873379]
+position = Vector2(20.460403, -611.2303)
+scale = Vector2(1.043405, 1.043405)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_14" type="Sprite2D" parent="Props/ForestSprites" unique_id=2689418]
+position = Vector2(110.17696, -660.9744)
+scale = Vector2(0.91062206, 0.91062206)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_4" type="Sprite2D" parent="Props/ForestSprites" unique_id=604838786]
+position = Vector2(-1302.4656, -8.238892)
+scale = Vector2(0.85158247, 0.85158247)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_5" type="Sprite2D" parent="Props/ForestSprites" unique_id=1523172171]
+position = Vector2(-1222.1804, -55.01298)
+scale = Vector2(0.8022558, 0.8022558)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_6" type="Sprite2D" parent="Props/ForestSprites" unique_id=825925342]
+position = Vector2(-1124.9458, -90.88792)
+scale = Vector2(0.8563948, 0.8563948)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_7" type="Sprite2D" parent="Props/ForestSprites" unique_id=1444827436]
+position = Vector2(-1048.5862, -139.10344)
+scale = Vector2(0.9120688, 0.9120688)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_8" type="Sprite2D" parent="Props/ForestSprites" unique_id=465364700]
+position = Vector2(-961.95013, -182.60538)
+scale = Vector2(0.9178003, 0.9178003)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_9" type="Sprite2D" parent="Props/ForestSprites" unique_id=93570484]
+position = Vector2(-868.7105, -219.94907)
+scale = Vector2(0.78195775, 0.78195775)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_10" type="Sprite2D" parent="Props/ForestSprites" unique_id=2037573494]
+position = Vector2(-772.60974, -272.036)
+scale = Vector2(0.7495077, 0.7495077)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_11" type="Sprite2D" parent="Props/ForestSprites" unique_id=612198431]
+position = Vector2(-712.09064, -308.91794)
+scale = Vector2(0.7483705, 0.7483705)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_12" type="Sprite2D" parent="Props/ForestSprites" unique_id=607228477]
+position = Vector2(-610.4958, -357.1612)
+scale = Vector2(0.8374625, 0.8374625)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_13" type="Sprite2D" parent="Props/ForestSprites" unique_id=1397521400]
+position = Vector2(-528.0471, -393.73978)
+scale = Vector2(0.8615269, 0.8615269)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_14" type="Sprite2D" parent="Props/ForestSprites" unique_id=1221678202]
+position = Vector2(-441.54803, -441.3893)
+scale = Vector2(0.9290443, 0.9290443)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_15" type="Sprite2D" parent="Props/ForestSprites" unique_id=1330374370]
+position = Vector2(-342.99686, -490.9198)
+scale = Vector2(0.755721, 0.755721)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_16" type="Sprite2D" parent="Props/ForestSprites" unique_id=1015394955]
+position = Vector2(-261.30862, -536.31195)
+scale = Vector2(0.842346, 0.842346)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_17" type="Sprite2D" parent="Props/ForestSprites" unique_id=734945637]
+position = Vector2(-179.34279, -573.3916)
+scale = Vector2(0.7705393, 0.7705393)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_18" type="Sprite2D" parent="Props/ForestSprites" unique_id=1139922942]
+position = Vector2(-81.90359, -627.7381)
+scale = Vector2(0.8954371, 0.8954371)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_19" type="Sprite2D" parent="Props/ForestSprites" unique_id=313634116]
+position = Vector2(-6.0701485, -655.3199)
+scale = Vector2(0.7258622, 0.7258622)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_20" type="Sprite2D" parent="Props/ForestSprites" unique_id=833607782]
+position = Vector2(94.05904, -707.8819)
+scale = Vector2(0.90021265, 0.90021265)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_21" type="Sprite2D" parent="Props/ForestSprites" unique_id=2142673521]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1337.9417, -68.8047)
+scale = Vector2(0.8385341, 0.8385341)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_22" type="Sprite2D" parent="Props/ForestSprites" unique_id=1234577828]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1246.3271, -111.20283)
+scale = Vector2(0.84165895, 0.84165895)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_23" type="Sprite2D" parent="Props/ForestSprites" unique_id=1279229634]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1174.9735, -134.53894)
+scale = Vector2(0.75572973, 0.75572973)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_24" type="Sprite2D" parent="Props/ForestSprites" unique_id=1215353082]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1075.3628, -202.57813)
+scale = Vector2(0.8044966, 0.8044966)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_25" type="Sprite2D" parent="Props/ForestSprites" unique_id=1396841690]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-987.88904, -245.01997)
+scale = Vector2(0.8619945, 0.8619945)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_26" type="Sprite2D" parent="Props/ForestSprites" unique_id=207314239]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-895.0666, -289.29022)
+scale = Vector2(0.8234565, 0.8234565)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_27" type="Sprite2D" parent="Props/ForestSprites" unique_id=47524731]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-823.0365, -318.32224)
+scale = Vector2(0.81092143, 0.81092143)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_28" type="Sprite2D" parent="Props/ForestSprites" unique_id=800317694]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-733.1604, -353.9061)
+scale = Vector2(0.87922204, 0.87922204)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_29" type="Sprite2D" parent="Props/ForestSprites" unique_id=1785098552]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-632.59796, -407.83536)
+scale = Vector2(0.9017451, 0.9017451)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_30" type="Sprite2D" parent="Props/ForestSprites" unique_id=673011979]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-556.2077, -452.0177)
+scale = Vector2(0.8244669, 0.8244669)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_31" type="Sprite2D" parent="Props/ForestSprites" unique_id=1650895421]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-462.80786, -491.33527)
+scale = Vector2(0.76364434, 0.76364434)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_32" type="Sprite2D" parent="Props/ForestSprites" unique_id=959416749]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-367.7409, -557.23376)
+scale = Vector2(0.8361404, 0.8361404)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_33" type="Sprite2D" parent="Props/ForestSprites" unique_id=222566431]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-276.8338, -583.1582)
+scale = Vector2(0.7569607, 0.7569607)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_34" type="Sprite2D" parent="Props/ForestSprites" unique_id=653305623]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-197.20068, -642.66394)
+scale = Vector2(0.8479675, 0.8479675)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_35" type="Sprite2D" parent="Props/ForestSprites" unique_id=565578328]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-116.97808, -663.39276)
+scale = Vector2(0.93492264, 0.93492264)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_36" type="Sprite2D" parent="Props/ForestSprites" unique_id=871827310]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-29.664219, -711.43164)
+scale = Vector2(0.86425745, 0.86425745)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_37" type="Sprite2D" parent="Props/ForestSprites" unique_id=1891926107]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(54.9308, -769.7346)
+scale = Vector2(0.73204905, 0.73204905)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_15" type="Sprite2D" parent="Props/ForestSprites" unique_id=817751885]
+position = Vector2(139.13898, -662.27795)
+scale = Vector2(0.8038203, 0.8038203)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_38" type="Sprite2D" parent="Props/ForestSprites" unique_id=2127301142]
+position = Vector2(228.92154, -618.48096)
+scale = Vector2(0.84184146, 0.84184146)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_16" type="Sprite2D" parent="Props/ForestSprites" unique_id=172563767]
+position = Vector2(329.72403, -576.8257)
+scale = Vector2(0.7841518, 0.7841518)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_39" type="Sprite2D" parent="Props/ForestSprites" unique_id=1115841260]
+position = Vector2(409.86392, -542.8148)
+scale = Vector2(0.8879457, 0.8879457)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_40" type="Sprite2D" parent="Props/ForestSprites" unique_id=1748662277]
+position = Vector2(507.9013, -490.88174)
+scale = Vector2(0.73574185, 0.73574185)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_17" type="Sprite2D" parent="Props/ForestSprites" unique_id=1279859541]
+position = Vector2(596.4274, -444.6167)
+scale = Vector2(0.88552547, 0.88552547)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_18" type="Sprite2D" parent="Props/ForestSprites" unique_id=1845525168]
+position = Vector2(658.704, -402.38336)
+scale = Vector2(0.7888294, 0.7888294)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_41" type="Sprite2D" parent="Props/ForestSprites" unique_id=925847660]
+position = Vector2(774.32733, -362.89456)
+scale = Vector2(0.88399655, 0.88399655)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_19" type="Sprite2D" parent="Props/ForestSprites" unique_id=1147593119]
+position = Vector2(847.24274, -318.97708)
+scale = Vector2(1.0214367, 1.0214367)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_42" type="Sprite2D" parent="Props/ForestSprites" unique_id=1490791415]
+position = Vector2(929.654, -281.18427)
+scale = Vector2(0.75115055, 0.75115055)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_43" type="Sprite2D" parent="Props/ForestSprites" unique_id=1503094719]
+position = Vector2(1013.94904, -239.6118)
+scale = Vector2(0.92263836, 0.92263836)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_44" type="Sprite2D" parent="Props/ForestSprites" unique_id=1749832495]
+position = Vector2(1108.91, -188.75336)
+scale = Vector2(0.8641864, 0.8641864)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_45" type="Sprite2D" parent="Props/ForestSprites" unique_id=1512597375]
+position = Vector2(1208.7333, -136.04054)
+scale = Vector2(0.8866687, 0.8866687)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_20" type="Sprite2D" parent="Props/ForestSprites" unique_id=421450999]
+position = Vector2(1295.5994, -93.38953)
+scale = Vector2(0.9530217, 0.9530217)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_21" type="Sprite2D" parent="Props/ForestSprites" unique_id=1548624774]
+position = Vector2(1378.11, -59.15407)
+scale = Vector2(0.8630052, 0.8630052)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_22" type="Sprite2D" parent="Props/ForestSprites" unique_id=797081997]
+position = Vector2(1463.2189, -3.0978622)
+scale = Vector2(0.9821633, 0.9821633)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderTree_46" type="Sprite2D" parent="Props/ForestSprites" unique_id=1370510152]
+position = Vector2(1549.4429, 37.11416)
+scale = Vector2(0.82169735, 0.82169735)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_47" type="Sprite2D" parent="Props/ForestSprites" unique_id=892404680]
+position = Vector2(166.64178, -717.28357)
+scale = Vector2(0.72334975, 0.72334975)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_48" type="Sprite2D" parent="Props/ForestSprites" unique_id=418591962]
+position = Vector2(255.77446, -660.8828)
+scale = Vector2(0.75688607, 0.75688607)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_49" type="Sprite2D" parent="Props/ForestSprites" unique_id=353728344]
+position = Vector2(327.2486, -631.3221)
+scale = Vector2(0.8484835, 0.8484835)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_50" type="Sprite2D" parent="Props/ForestSprites" unique_id=1930191083]
+position = Vector2(436.2241, -580.00696)
+scale = Vector2(0.89767474, 0.89767474)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_51" type="Sprite2D" parent="Props/ForestSprites" unique_id=1908036256]
+position = Vector2(510.4785, -544.2994)
+scale = Vector2(0.9304495, 0.9304495)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_52" type="Sprite2D" parent="Props/ForestSprites" unique_id=90461952]
+position = Vector2(610.5289, -482.1691)
+scale = Vector2(0.7570861, 0.7570861)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_53" type="Sprite2D" parent="Props/ForestSprites" unique_id=2069686472]
+position = Vector2(698.2311, -436.45462)
+scale = Vector2(0.8006815, 0.8006815)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_54" type="Sprite2D" parent="Props/ForestSprites" unique_id=1250430021]
+position = Vector2(771.56396, -399.87805)
+scale = Vector2(0.7492405, 0.7492405)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_55" type="Sprite2D" parent="Props/ForestSprites" unique_id=161678446]
+position = Vector2(972.03876, -316.2035)
+scale = Vector2(0.93765175, 0.93765175)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_56" type="Sprite2D" parent="Props/ForestSprites" unique_id=547539678]
+position = Vector2(1047.963, -260.85477)
+scale = Vector2(0.7639958, 0.7639958)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_57" type="Sprite2D" parent="Props/ForestSprites" unique_id=238160997]
+position = Vector2(1137.3715, -233.77826)
+scale = Vector2(0.8463839, 0.8463839)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_58" type="Sprite2D" parent="Props/ForestSprites" unique_id=1432299701]
+position = Vector2(1226.1511, -168.54196)
+scale = Vector2(0.90586084, 0.90586084)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_59" type="Sprite2D" parent="Props/ForestSprites" unique_id=1109564705]
+position = Vector2(1293.348, -139.88693)
+scale = Vector2(0.8192748, 0.8192748)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_60" type="Sprite2D" parent="Props/ForestSprites" unique_id=484214018]
+position = Vector2(1405.4169, -81.867065)
+scale = Vector2(0.7719596, 0.7719596)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_61" type="Sprite2D" parent="Props/ForestSprites" unique_id=823030739]
+position = Vector2(1474.8698, -60.832367)
+scale = Vector2(0.9183718, 0.9183718)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_62" type="Sprite2D" parent="Props/ForestSprites" unique_id=2094659922]
+position = Vector2(1565.485, -1.0429916)
+scale = Vector2(0.7848432, 0.7848432)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_63" type="Sprite2D" parent="Props/ForestSprites" unique_id=1909975849]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(201.52846, -763.1752)
+scale = Vector2(0.9298428, 0.9298428)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_64" type="Sprite2D" parent="Props/ForestSprites" unique_id=1132192951]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(285.008, -721.10645)
+scale = Vector2(0.879036, 0.879036)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_65" type="Sprite2D" parent="Props/ForestSprites" unique_id=994900310]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(365.38596, -680.78955)
+scale = Vector2(0.739262, 0.739262)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_66" type="Sprite2D" parent="Props/ForestSprites" unique_id=1537801473]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(464.3657, -629.7882)
+scale = Vector2(0.878063, 0.878063)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_67" type="Sprite2D" parent="Props/ForestSprites" unique_id=1322300432]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(534.45056, -585.8219)
+scale = Vector2(0.91431123, 0.91431123)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_68" type="Sprite2D" parent="Props/ForestSprites" unique_id=435985956]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(641.27905, -538.17194)
+scale = Vector2(0.93978083, 0.93978083)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_69" type="Sprite2D" parent="Props/ForestSprites" unique_id=2028720467]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(711.4889, -500.00653)
+scale = Vector2(0.82672495, 0.82672495)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_70" type="Sprite2D" parent="Props/ForestSprites" unique_id=382529972]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(805.89966, -450.91748)
+scale = Vector2(0.8357631, 0.8357631)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_71" type="Sprite2D" parent="Props/ForestSprites" unique_id=2029093238]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(980.2215, -366.42172)
+scale = Vector2(0.93028617, 0.93028617)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_72" type="Sprite2D" parent="Props/ForestSprites" unique_id=1168527414]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1060.8247, -332.76447)
+scale = Vector2(0.8383444, 0.8383444)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_73" type="Sprite2D" parent="Props/ForestSprites" unique_id=1409639561]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1148.4459, -284.16873)
+scale = Vector2(0.8444193, 0.8444193)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_74" type="Sprite2D" parent="Props/ForestSprites" unique_id=28552157]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1238.5016, -236.23378)
+scale = Vector2(0.7531934, 0.7531934)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_75" type="Sprite2D" parent="Props/ForestSprites" unique_id=898409444]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1339.2103, -198.8184)
+scale = Vector2(0.91163605, 0.91163605)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_76" type="Sprite2D" parent="Props/ForestSprites" unique_id=654858656]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1410.296, -155.6217)
+scale = Vector2(0.8753135, 0.8753135)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_77" type="Sprite2D" parent="Props/ForestSprites" unique_id=420795070]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1498.0243, -105.71164)
+scale = Vector2(0.873228, 0.873228)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_78" type="Sprite2D" parent="Props/ForestSprites" unique_id=1273977593]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1595.1152, -54.230415)
+scale = Vector2(0.87604254, 0.87604254)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="CreekScatter_23" type="Sprite2D" parent="Props/ForestSprites" unique_id=1371175427]
+position = Vector2(1596.9504, 185.90088)
+scale = Vector2(0.43229893, 0.43229893)
+texture = ExtResource("27_uo8bw")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_24" type="Sprite2D" parent="Props/ForestSprites" unique_id=174432306]
+position = Vector2(1545.0048, 207.72388)
+scale = Vector2(0.36917534, 0.36917534)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_25" type="Sprite2D" parent="Props/ForestSprites" unique_id=855756644]
+position = Vector2(1491.9333, 227.29526)
+scale = Vector2(0.3583489, 0.3583489)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_26" type="Sprite2D" parent="Props/ForestSprites" unique_id=2050785258]
+position = Vector2(1446.0293, 261.20148)
+scale = Vector2(0.3964553, 0.3964553)
+texture = ExtResource("27_uo8bw")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_27" type="Sprite2D" parent="Props/ForestSprites" unique_id=1001490175]
+position = Vector2(1393.8572, 282.57153)
+scale = Vector2(0.41754287, 0.41754287)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_28" type="Sprite2D" parent="Props/ForestSprites" unique_id=1086469133]
+position = Vector2(1344.8583, 310.28796)
+scale = Vector2(0.4231837, 0.4231837)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_29" type="Sprite2D" parent="Props/ForestSprites" unique_id=1037237436]
+position = Vector2(1291.2922, 328.87036)
+scale = Vector2(0.4028341, 0.4028341)
+texture = ExtResource("27_uo8bw")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_30" type="Sprite2D" parent="Props/ForestSprites" unique_id=688831624]
+position = Vector2(1245.2075, 362.41498)
+scale = Vector2(0.32673797, 0.32673797)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_31" type="Sprite2D" parent="Props/ForestSprites" unique_id=1473145178]
+position = Vector2(1192.8224, 383.35925)
+scale = Vector2(0.44074053, 0.44074053)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_32" type="Sprite2D" parent="Props/ForestSprites" unique_id=1733806891]
+position = Vector2(1143.1233, 409.6752)
+scale = Vector2(0.45818287, 0.45818287)
+texture = ExtResource("27_uo8bw")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_33" type="Sprite2D" parent="Props/ForestSprites" unique_id=1856357122]
+position = Vector2(1090.4376, 430.01822)
+scale = Vector2(0.32994023, 0.32994023)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_34" type="Sprite2D" parent="Props/ForestSprites" unique_id=1764389800]
+position = Vector2(1043.56, 461.97714)
+scale = Vector2(0.3826548, 0.3826548)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_35" type="Sprite2D" parent="Props/ForestSprites" unique_id=1056949565]
+position = Vector2(987.5955, 475.76254)
+scale = Vector2(0.45596048, 0.45596048)
+texture = ExtResource("27_uo8bw")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_36" type="Sprite2D" parent="Props/ForestSprites" unique_id=1637100708]
+position = Vector2(942.6113, 511.50833)
+scale = Vector2(0.41594282, 0.41594282)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_37" type="Sprite2D" parent="Props/ForestSprites" unique_id=99430049]
+position = Vector2(891.771, 535.54193)
+scale = Vector2(0.39252996, 0.39252996)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_38" type="Sprite2D" parent="Props/ForestSprites" unique_id=7309106]
+position = Vector2(842.24677, 562.2078)
+scale = Vector2(0.32729432, 0.32729432)
+texture = ExtResource("27_uo8bw")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_39" type="Sprite2D" parent="Props/ForestSprites" unique_id=429744878]
+position = Vector2(787.6759, 578.78046)
+scale = Vector2(0.3273543, 0.3273543)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_40" type="Sprite2D" parent="Props/ForestSprites" unique_id=1867144007]
+position = Vector2(738.09924, 605.34143)
+scale = Vector2(0.3921893, 0.3921893)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_41" type="Sprite2D" parent="Props/ForestSprites" unique_id=630434730]
+position = Vector2(687.65265, 630.1623)
+scale = Vector2(0.38928187, 0.38928187)
+texture = ExtResource("27_uo8bw")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_42" type="Sprite2D" parent="Props/ForestSprites" unique_id=1069629626]
+position = Vector2(638.2681, 657.1076)
+scale = Vector2(0.41602185, 0.41602185)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_43" type="Sprite2D" parent="Props/ForestSprites" unique_id=1818378953]
+position = Vector2(586.2666, 678.81903)
+scale = Vector2(0.4005961, 0.4005961)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_44" type="Sprite2D" parent="Props/ForestSprites" unique_id=722840260]
+position = Vector2(539.5321, 711.06415)
+scale = Vector2(0.40623137, 0.40623137)
+texture = ExtResource("27_uo8bw")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_45" type="Sprite2D" parent="Props/ForestSprites" unique_id=773175850]
+position = Vector2(486.08463, 729.88336)
+scale = Vector2(0.39681453, 0.39681453)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_46" type="Sprite2D" parent="Props/ForestSprites" unique_id=660036519]
+position = Vector2(435.0387, 753.5059)
+scale = Vector2(0.3611575, 0.3611575)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_47" type="Sprite2D" parent="Props/ForestSprites" unique_id=1141291877]
+position = Vector2(386.55325, 782.24945)
+scale = Vector2(0.4280017, 0.4280017)
+texture = ExtResource("27_uo8bw")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_48" type="Sprite2D" parent="Props/ForestSprites" unique_id=1706696644]
+position = Vector2(337.9382, 810.73346)
+scale = Vector2(0.44038957, 0.44038957)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_49" type="Sprite2D" parent="Props/ForestSprites" unique_id=1612100353]
+position = Vector2(288.07813, 836.7277)
+scale = Vector2(0.36670408, 0.36670408)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_50" type="Sprite2D" parent="Props/ForestSprites" unique_id=1832944610]
+position = Vector2(238.82697, 863.9398)
+scale = Vector2(0.357265, 0.357265)
+texture = ExtResource("27_uo8bw")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_51" type="Sprite2D" parent="Props/ForestSprites" unique_id=1837272955]
+position = Vector2(187.47003, 886.94006)
+scale = Vector2(0.3297865, 0.3297865)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -43.2)
+
+[node name="BorderTree_79" type="Sprite2D" parent="Props/ForestSprites" unique_id=709744313]
+position = Vector2(105.1318, 800.9636)
+scale = Vector2(0.7619407, 0.7619407)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_52" type="Sprite2D" parent="Props/ForestSprites" unique_id=1802055537]
+position = Vector2(21.49186, 746.89044)
+scale = Vector2(1.0362499, 1.0362499)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_53" type="Sprite2D" parent="Props/ForestSprites" unique_id=784105743]
+position = Vector2(-61.38702, 715.6265)
+scale = Vector2(0.9824712, 0.9824712)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_80" type="Sprite2D" parent="Props/ForestSprites" unique_id=553583464]
+position = Vector2(-145.12312, 666.8707)
+scale = Vector2(0.8693265, 0.8693265)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_54" type="Sprite2D" parent="Props/ForestSprites" unique_id=397947422]
+position = Vector2(-245.40858, 606.376)
+scale = Vector2(0.98341227, 0.98341227)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_55" type="Sprite2D" parent="Props/ForestSprites" unique_id=1511808587]
+position = Vector2(-315.77686, 587.56885)
+scale = Vector2(0.7804166, 0.7804166)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_56" type="Sprite2D" parent="Props/ForestSprites" unique_id=139390509]
+position = Vector2(-409.24628, 525.13416)
+scale = Vector2(0.8542022, 0.8542022)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_81" type="Sprite2D" parent="Props/ForestSprites" unique_id=265590548]
+position = Vector2(-495.12543, 497.84277)
+scale = Vector2(0.88147724, 0.88147724)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_82" type="Sprite2D" parent="Props/ForestSprites" unique_id=40191794]
+position = Vector2(-600.03265, 444.63858)
+scale = Vector2(0.9213231, 0.9213231)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_83" type="Sprite2D" parent="Props/ForestSprites" unique_id=2039717490]
+position = Vector2(-670.71686, 412.1997)
+scale = Vector2(0.7362602, 0.7362602)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_57" type="Sprite2D" parent="Props/ForestSprites" unique_id=2000315823]
+position = Vector2(-776.19727, 352.09814)
+scale = Vector2(0.9319954, 0.9319954)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_84" type="Sprite2D" parent="Props/ForestSprites" unique_id=521065231]
+position = Vector2(-860.71344, 316.90048)
+scale = Vector2(0.84460694, 0.84460694)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_58" type="Sprite2D" parent="Props/ForestSprites" unique_id=2106278711]
+position = Vector2(-936.0947, 274.3675)
+scale = Vector2(0.94015044, 0.94015044)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_85" type="Sprite2D" parent="Props/ForestSprites" unique_id=1189836064]
+position = Vector2(-1025.811, 226.09659)
+scale = Vector2(0.84935504, 0.84935504)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_59" type="Sprite2D" parent="Props/ForestSprites" unique_id=1816446199]
+position = Vector2(-1126.9346, 171.77548)
+scale = Vector2(1.0042818, 1.0042818)
+texture = ExtResource("26_jnsl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_86" type="Sprite2D" parent="Props/ForestSprites" unique_id=587508571]
+position = Vector2(-1205.9563, 144.84723)
+scale = Vector2(0.9131799, 0.9131799)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_87" type="Sprite2D" parent="Props/ForestSprites" unique_id=73665631]
+position = Vector2(-1295.5748, 95.14972)
+scale = Vector2(0.9089364, 0.9089364)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_88" type="Sprite2D" parent="Props/ForestSprites" unique_id=882318587]
+position = Vector2(91.10869, 841.7826)
+scale = Vector2(0.86611646, 0.86611646)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_89" type="Sprite2D" parent="Props/ForestSprites" unique_id=748027822]
+position = Vector2(2.4484367, 803.3491)
+scale = Vector2(0.8596091, 0.8596091)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_90" type="Sprite2D" parent="Props/ForestSprites" unique_id=919572606]
+position = Vector2(-85.1284, 739.5103)
+scale = Vector2(0.7774664, 0.7774664)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_91" type="Sprite2D" parent="Props/ForestSprites" unique_id=1713694920]
+position = Vector2(-174.56055, 716.0993)
+scale = Vector2(0.8873842, 0.8873842)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_92" type="Sprite2D" parent="Props/ForestSprites" unique_id=181671576]
+position = Vector2(-249.01003, 657.2364)
+scale = Vector2(0.74633664, 0.74633664)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_93" type="Sprite2D" parent="Props/ForestSprites" unique_id=1930054950]
+position = Vector2(-343.6255, 611.69324)
+scale = Vector2(0.80884933, 0.80884933)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_94" type="Sprite2D" parent="Props/ForestSprites" unique_id=1613198600]
+position = Vector2(-447.24966, 575.38806)
+scale = Vector2(0.80261254, 0.80261254)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_95" type="Sprite2D" parent="Props/ForestSprites" unique_id=79366307]
+position = Vector2(-529.4933, 516.91327)
+scale = Vector2(0.9018097, 0.9018097)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_96" type="Sprite2D" parent="Props/ForestSprites" unique_id=885175315]
+position = Vector2(-625.5232, 483.38385)
+scale = Vector2(0.92960376, 0.92960376)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_97" type="Sprite2D" parent="Props/ForestSprites" unique_id=1747350907]
+position = Vector2(-696.57294, 446.77444)
+scale = Vector2(0.7616537, 0.7616537)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_98" type="Sprite2D" parent="Props/ForestSprites" unique_id=215031259]
+position = Vector2(-786.1191, 406.8315)
+scale = Vector2(0.8754027, 0.8754027)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_99" type="Sprite2D" parent="Props/ForestSprites" unique_id=117676789]
+position = Vector2(-876.1734, 355.04443)
+scale = Vector2(0.90391076, 0.90391076)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_100" type="Sprite2D" parent="Props/ForestSprites" unique_id=1004724812]
+position = Vector2(-959.5462, 307.6225)
+scale = Vector2(0.8831986, 0.8831986)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_101" type="Sprite2D" parent="Props/ForestSprites" unique_id=1204337171]
+position = Vector2(-1051.649, 266.208)
+scale = Vector2(0.91921043, 0.91921043)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_102" type="Sprite2D" parent="Props/ForestSprites" unique_id=46843348]
+position = Vector2(-1136.3728, 221.51144)
+scale = Vector2(0.75654125, 0.75654125)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_103" type="Sprite2D" parent="Props/ForestSprites" unique_id=648158371]
+position = Vector2(-1218.5537, 188.13153)
+scale = Vector2(0.7432566, 0.7432566)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_104" type="Sprite2D" parent="Props/ForestSprites" unique_id=235096437]
+position = Vector2(-1317.3618, 138.72374)
+scale = Vector2(0.84646153, 0.84646153)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_105" type="Sprite2D" parent="Props/ForestSprites" unique_id=1139886325]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(62.236458, 899.5271)
+scale = Vector2(0.90495664, 0.90495664)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_106" type="Sprite2D" parent="Props/ForestSprites" unique_id=1284256054]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-28.758198, 849.1065)
+scale = Vector2(0.8109213, 0.8109213)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_107" type="Sprite2D" parent="Props/ForestSprites" unique_id=116314802]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-108.179276, 808.01965)
+scale = Vector2(0.7588898, 0.7588898)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_108" type="Sprite2D" parent="Props/ForestSprites" unique_id=1275708512]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-185.63266, 759.2635)
+scale = Vector2(0.85210776, 0.85210776)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_109" type="Sprite2D" parent="Props/ForestSprites" unique_id=1030117218]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-289.54382, 724.5647)
+scale = Vector2(0.9241835, 0.9241835)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_110" type="Sprite2D" parent="Props/ForestSprites" unique_id=385905257]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-374.71283, 678.077)
+scale = Vector2(0.8727252, 0.8727252)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_111" type="Sprite2D" parent="Props/ForestSprites" unique_id=1715109624]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-458.5401, 629.78564)
+scale = Vector2(0.9386307, 0.9386307)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_112" type="Sprite2D" parent="Props/ForestSprites" unique_id=63809283]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-538.913, 586.7428)
+scale = Vector2(0.7222609, 0.7222609)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_113" type="Sprite2D" parent="Props/ForestSprites" unique_id=472274912]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-626.1127, 547.20526)
+scale = Vector2(0.88926476, 0.88926476)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_114" type="Sprite2D" parent="Props/ForestSprites" unique_id=2136140197]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-740.4463, 497.93472)
+scale = Vector2(0.8092258, 0.8092258)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_115" type="Sprite2D" parent="Props/ForestSprites" unique_id=1231223523]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-819.8369, 454.16748)
+scale = Vector2(0.7681429, 0.7681429)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_116" type="Sprite2D" parent="Props/ForestSprites" unique_id=1728249011]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-912.1726, 413.86996)
+scale = Vector2(0.88912773, 0.88912773)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_117" type="Sprite2D" parent="Props/ForestSprites" unique_id=1826750878]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1005.2615, 366.47888)
+scale = Vector2(0.81679976, 0.81679976)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_118" type="Sprite2D" parent="Props/ForestSprites" unique_id=1928927718]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1077.6133, 313.35522)
+scale = Vector2(0.7638191, 0.7638191)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_119" type="Sprite2D" parent="Props/ForestSprites" unique_id=1472203628]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1167.8499, 278.54745)
+scale = Vector2(0.86079115, 0.86079115)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_120" type="Sprite2D" parent="Props/ForestSprites" unique_id=231638943]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1269.4568, 234.77332)
+scale = Vector2(0.79901993, 0.79901993)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_121" type="Sprite2D" parent="Props/ForestSprites" unique_id=2016412051]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1342.0889, 188.17767)
+scale = Vector2(0.91021556, 0.91021556)
+texture = ExtResource("25_gr47n")
+offset = Vector2(0, -172.8)
+flip_h = true
 
 [node name="Playmates" type="Node2D" parent="." unique_id=604114530]
 z_index = 1
 y_sort_enabled = true
 
-[node name="Junjun" parent="Playmates" unique_id=2331127 instance=ExtResource("11_playmate")]
+[node name="Junjun" type="CharacterBody2D" parent="Playmates" unique_id=2331127 groups=["hiders", "playmates"] instance=ExtResource("11_playmate")]
 position = Vector2(405.12, 200)
+collision_layer = 2
+script = ExtResource("29_ode7v")
 archetype = 1
+playmate_name = "Jun-jun"
+playmate_color = Color(1, 1, 1, 1)
+walk_speed = 125.0
+sprint_speed = 210.0
+acceleration = 1200.0
+friction = 1400.0
+arrival_tolerance = 10.0
+show_nametag = true
 
-[node name="Carlo" parent="Playmates" unique_id=1069503796 instance=ExtResource("11_playmate")]
+[node name="Carlo" type="CharacterBody2D" parent="Playmates" unique_id=1069503796 groups=["hiders", "playmates"] instance=ExtResource("11_playmate")]
 position = Vector2(-197.76, -122)
+collision_layer = 2
+script = ExtResource("29_ode7v")
 archetype = 2
+playmate_name = "Carlo"
+playmate_color = Color(1, 1, 1, 1)
+walk_speed = 115.0
+sprint_speed = 195.0
+acceleration = 1200.0
+friction = 1400.0
+arrival_tolerance = 10.0
+show_nametag = true
 
-[node name="Maya" parent="Playmates" unique_id=2095656729 instance=ExtResource("11_playmate")]
+[node name="Maya" type="CharacterBody2D" parent="Playmates" unique_id=2095656729 groups=["hiders", "playmates"] instance=ExtResource("11_playmate")]
 position = Vector2(460.64, -160)
+collision_layer = 2
+script = ExtResource("29_ode7v")
 archetype = 3
+playmate_name = "Maya"
+playmate_color = Color(1, 1, 1, 1)
+walk_speed = 105.0
+sprint_speed = 175.0
+acceleration = 1200.0
+friction = 1400.0
+arrival_tolerance = 10.0
+show_nametag = true
 
-[node name="Carla" parent="Playmates" instance=ExtResource("11_playmate")]
+[node name="Carla" type="CharacterBody2D" parent="Playmates" unique_id=776917286 groups=["hiders", "playmates"] instance=ExtResource("11_playmate")]
 position = Vector2(-245, -118)
-archetype = 4
+collision_layer = 2
+script = ExtResource("29_ode7v")
 home_owner = "Carlo"
+archetype = 4
+playmate_name = "Carla"
+playmate_color = Color(1, 1, 1, 1)
+walk_speed = 120.0
+sprint_speed = 200.0
+acceleration = 1200.0
+friction = 1400.0
+arrival_tolerance = 10.0
+show_nametag = true
 
-[node name="TaguanMatchCoordinator" parent="." unique_id=1627394554 instance=ExtResource("13_taguan_coordinator")]
+[node name="TaguanMatchCoordinator" type="Node2D" parent="." unique_id=1627394554 instance=ExtResource("13_taguan_coordinator")]
+script = ExtResource("31_8pscf")
+counting_duration = 15
 
-[node name="DayNightCycle" parent="." unique_id=954092573 instance=ExtResource("9_dnc")]
+[node name="DayNightCycle" type="CanvasModulate" parent="." unique_id=954092573 instance=ExtResource("9_dnc")]
+color = Color(1, 0.96, 0.9, 1)
+script = ExtResource("33_tlv7u")
+minutes_per_second = 1.0
+time_multiplier = 1.0
+fast_forward_multiplier = 4.0
+curfew_hour = 21.0
+curfew_end_hour = 5.0
+transition_duration = 1.8
+day_target_hour = 6.0
+night_target_hour = 18.0
+transition_trans_type = 1
+transition_ease_type = 2
 
-[node name="DayNightHUD" parent="." unique_id=1064187770 instance=ExtResource("10_dnhud")]
+[node name="DayNightHUD" type="CanvasLayer" parent="." unique_id=1064187770 instance=ExtResource("10_dnhud")]
+layer = 10
+script = ExtResource("35_axgxw")
 
-[node name="Tanod" parent="." instance=ExtResource("15_tanod")]
+[node name="Tanod" type="CharacterBody2D" parent="." unique_id=1244331566 instance=ExtResource("15_tanod")]
+z_index = 1
+collision_layer = 2
+script = ExtResource("37_64gqk")
 route = PackedVector2Array(700, -40, 920, -40, 920, 300, 700, 300)
 
-[node name="CurfewOuting" type="Node" parent="."]
+[node name="CurfewOuting" type="Node" parent="." unique_id=483853373]
 script = ExtResource("16_outing")
 
-[node name="BarrioLighting" type="Node" parent="."]
+[node name="BarrioLighting" type="Node" parent="." unique_id=625496126]
 script = ExtResource("barrio_lighting")
 
-[node name="BarrioBorder" parent="." instance=ExtResource("barrio_border_scene")]
+[node name="BarrioBorder" type="Node2D" parent="." unique_id=584316377 instance=ExtResource("barrio_border_scene")]
+z_index = -2
+script = ExtResource("41_knots")
 
-[node name="BarrioAtmosphere" type="Node2D" parent="."]
+[node name="BarrioAtmosphere" type="Node2D" parent="." unique_id=984515052]
 script = ExtResource("barrio_atmosphere")
 
-[node name="BarrioLife" type="Node" parent="."]
+[node name="BarrioLife" type="Node" parent="." unique_id=1516772317]
 script = ExtResource("barrio_life")
 
-[node name="BarrioAmbience" type="Node" parent="."]
+[node name="BarrioAmbience" type="Node" parent="." unique_id=132280719]
 script = ExtResource("barrio_ambience")
 
-[node name="VillagePaths" type="Node2D" parent="."]
+[node name="VillagePaths" type="Node2D" parent="." unique_id=233406020]
 script = ExtResource("village_paths")

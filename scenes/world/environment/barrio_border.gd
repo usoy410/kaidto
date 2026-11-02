@@ -15,16 +15,21 @@ var ripple_tweens: Array[Tween] = []
 var forest: Node2D
 
 func _ready() -> void:
-	z_index = -2
+	z_index = 0
 	_compute_outline()
 
-	if has_node("ForestSprites"):
+	var parent := get_parent()
+	if parent != null and parent.has_node("Props/ForestSprites"):
+		forest = parent.get_node("Props/ForestSprites")
+	elif parent != null and parent.has_node("Props"):
+		forest = parent.get_node("Props")
+	elif has_node("ForestSprites"):
 		forest = get_node("ForestSprites")
-		var water := get_node_or_null("Creek/Water") as Polygon2D
-		if water != null:
-			water_material = water.material as ShaderMaterial
-		_setup_ripples()
-		return
+
+	var water := get_node_or_null("Creek/Water") as Polygon2D
+	if water != null:
+		water_material = water.material as ShaderMaterial
+	_setup_ripples()
 
 ## Computes the perimeter convex hull around the playable isometric base.
 func _compute_outline() -> void:
