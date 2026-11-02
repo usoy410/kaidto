@@ -100,8 +100,9 @@ func _plan_next_stop() -> void:
 func _set_pose(moving: bool, direction := Vector2.ZERO) -> void:
 	if chicken:
 		if moving and absf(direction.x) > 0.05: sprite.flip_h = direction.x < 0.0
-		var pose := "east_walk" if moving else ("east_rest" if should_rest() else "east_peck")
-		sprite.speed_scale = 1.8 if moving and chicken_behavior != null and chicken_behavior.fleeing else 1.0
+		var flying := moving and chicken_behavior != null and chicken_behavior.fluttering
+		var pose := ("east_fly" if flying else "east_walk") if moving else ("east_rest" if should_rest() else "east_peck")
+		sprite.speed_scale = 1.8 if moving and not flying and chicken_behavior != null and chicken_behavior.fleeing else 1.0
 		if not moving and chicken_behavior != null: chicken_behavior.stop_fleeing()
 		if sprite.animation != pose or not sprite.is_playing(): sprite.play(pose)
 	else:

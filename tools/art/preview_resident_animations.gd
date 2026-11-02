@@ -8,13 +8,13 @@ func capture():
 	var actors: Array[AnimatedSprite2D] = []
 	for row in 3:
 		var character: String = ["aling_nena", "mang_bert", "yard_chicken"][row]
-		for col in (3 if row == 2 else 4):
+		for col in 4:
 			var sprite := AnimatedSprite2D.new()
 			sprite.sprite_frames = load("res://scenes/characters/common/" + character + "_animated_frames.tres")
 			sprite.position = Vector2(180 + col * 240,160 + row * 230)
 			sprite.scale = Vector2(1.7,1.7) if row < 2 else Vector2(3,3)
 			world.add_child(sprite)
-			var pose: String = ["east_walk","east_peck","east_rest"][col] if row == 2 else ["south_walk","west_walk","east_walk","north_walk"][col]
+			var pose: String = ["east_walk","east_peck","east_rest","east_fly"][col] if row == 2 else ["south_walk","west_walk","east_walk","north_walk"][col]
 			sprite.play(pose)
 			actors.append(sprite)
 			var label := Label.new()

@@ -53,10 +53,15 @@ func run():
 	check(PlaymatePathPlanner.is_segment_clear(bird.position,goal,space), "Flutter cannot pass through scenery")
 	brain.scan_wait = 100.0
 	brain.tick(brain.flight_duration * 0.5,false)
+	bird._set_pose(true,Vector2.RIGHT)
+	check(bird.sprite.animation == &"east_fly", "Airborne chicken plays wing-flap animation")
+	check(bird.sprite.sprite_frames.get_frame_count(&"east_fly") >= 3, "Flight contains distinct wing poses")
 	check(bird.sprite.position.y < -10.0 and brain.speed() > 26.0, "Flutter lifts the sprite and speeds up travel")
 	bird.route.clear()
 	brain.tick(0.1,false)
 	check(bird.sprite.position.y == 0.0 and bird.sprite.rotation == 0.0 and not brain.fleeing, "Landing resets all visual transforms")
+	bird._set_pose(false)
+	check(bird.sprite.animation == &"east_peck", "Landing returns to ground animation")
 	# A stationary nearby player gets a single chance, not another roll every scan.
 	var player = map.get_node("Player")
 	player.position = bird.position + Vector2(20,0)

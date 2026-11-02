@@ -26,7 +26,7 @@ func run():
 		for animation in frames.get_animation_names():
 			for index in frames.get_frame_count(animation):
 				var texture := frames.get_frame_texture(animation,index)
-				var expected := Vector2(48,40) if resident.chicken else Vector2(96,128)
+				var expected := (Vector2(64,64) if animation == &"east_fly" else Vector2(48,40)) if resident.chicken else Vector2(96,128)
 				check(texture.get_size() == expected, "Consistent frame dimensions")
 				var image := texture.get_image()
 				if image.is_compressed(): image.decompress()

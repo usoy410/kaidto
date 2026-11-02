@@ -170,8 +170,11 @@ stationary person. Leaving the outer detection range allows a new encounter;
 escalating from nearby walking to running can also create a fresh chance.
 
 A successful reaction scurries 40–110 px away at 80 px/s, with a 30% chance of a
-short 105 px/s flutter-hop instead. The hop lifts and tilts the existing sprite
-above its grounded shadow, then resets on landing; it does not add wing artwork.
+short 105 px/s flutter-hop instead. The hop plays three distinct wing poses in a four-frame, 12 fps flap cycle,
+lifting the sprite above its grounded shadow and returning to ground poses on
+landing. Airborne frames are 64×64 px to fit the raised and lowered wings;
+ground frames remain 48×40 px. The flight exporter uses reviewed head anchors
+to keep the body steady across the wingbeat.
 All roam and escape segments use swept world collision checks. Birds never jump
 through houses, fences or the forest boundary, and stay put if no escape is safe.
 They remain nonblocking ambient actors, emit no Taguan noise, and return to their
