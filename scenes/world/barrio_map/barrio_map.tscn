@@ -32,7 +32,7 @@
 
 [ext_resource type="Script" path="res://scenes/world/environment/barrio_lighting.gd" id="barrio_lighting"]
 
-[ext_resource type="Script" path="res://scenes/world/environment/barrio_border.gd" id="barrio_border"]
+[ext_resource type="PackedScene" path="res://scenes/world/environment/barrio_border.tscn" id="barrio_border_scene"]
 
 [ext_resource type="Script" path="res://scenes/world/environment/barrio_atmosphere.gd" id="barrio_atmosphere"]
 
@@ -213,8 +213,7 @@ script = ExtResource("16_outing")
 [node name="BarrioLighting" type="Node" parent="."]
 script = ExtResource("barrio_lighting")
 
-[node name="BarrioBorder" type="Node2D" parent="."]
-script = ExtResource("barrio_border")
+[node name="BarrioBorder" parent="." instance=ExtResource("barrio_border_scene")]
 
 [node name="BarrioAtmosphere" type="Node2D" parent="."]
 script = ExtResource("barrio_atmosphere")

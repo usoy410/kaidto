@@ -1,0 +1,1392 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scenes/world/environment/barrio_border.gd" id="1_qskof"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/terrain/grass_v001.png" id="2_1mbpk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/terrain/dirt_v001.png" id="3_hh6kt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/base_tree_v001.png" id="4_evnah"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/hiding_bush_v001.png" id="5_8ndl6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/crayon/props/rock_cluster_v001.png" id="6_553ex"]
+[ext_resource type="Shader" path="res://scenes/world/environment/crayon_water.gdshader" id="7_sb2ya"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sw71i"]
+texture = ExtResource("2_1mbpk")
+texture_region_size = Vector2i(256, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_q851c"]
+texture = ExtResource("3_hh6kt")
+texture_region_size = Vector2i(256, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_onwev"]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(256, 128)
+sources/0 = SubResource("TileSetAtlasSource_sw71i")
+sources/1 = SubResource("TileSetAtlasSource_q851c")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4xwu7"]
+shader = ExtResource("7_sb2ya")
+shader_parameter/gentle = null
+
+[sub_resource type="Image" id="Image_gfpvo"]
+data = {
+"data": PackedByteArray("8Kdd/fGhT/zzp1b89alZ/PWqWvz1rV7896tZ/ParV/34tWX9+bNh/fmyX/35tmT9+bRi/Pm2Zfz4sV/8+LFh/Pm5bP35s2D8+a5a/fizY/34tWX9+bNi/fmzYf35s2H996pW/PanU/33qVf896ta/PWjUPz3rFj8+bNi/feuXfz5s2H8+bRj/fiuWvz2qFb886JR+/avYfv2p1n7+K1h/PmwZP31oVX88JRM/POhWfzymFD89J5W/PSgVfz3r2D8+rVl/Pq6bfz6vHD8+rxv/PivXfz3q1b8+K9b/fizYvz2sGH8+8F1/Pq7bfz6v3L8+71w/Pq/dPz6u2/8+79z/fu8bfz6uGf9+b5x/PixXvz4tGL8+sV8/Pi4afz5um37+LVk+/q4Yvz6uWb8+bNf/fm2ZPz4sF/8+K9c/PizYPz3rlz8969d/fm1Zfz6tmX8+7xs/PmvXPz6xHv7+sN7/Pu9b/z5wHj8+b1z/PiyYvz1qVX89qlU/PitWfz4r1r9+bJe/PitV/z5s2H8+rhn/Pq7b/34smP89KlZ+/SqW/z2p1T89aZR/feuXfz2qln89ahU/PixX/z3qVX9+LJg/fiwX/35smD8+LZn/fi3Z/z4sV78+LRi/Pi1Y/z3q1r88aFT/PKiUfz0qVn897Fj/fm3a/z3sWP897Fj/Pm8cvz5t2j8+bVk/Pq3Z/z6t2b8+7xt/Pq3Zv35smH8+LJj/Pm3a/z5sV79+K9d/PesWfz2rFr99qlV/fiyXvz6s1/8/LRg/PiwXfz2q1r89KZU/PetXfz4sF/8+LBf/fmzYP34rFj896ZS/fixYPz3qVj79ahZ/PWoW/z0pFn79aBW/POZUv3vl1P88pNL/PWcUPv2oVT7+atb/Pq0Zfz7wXb8/Lhp/Pu0Y/z6rVv8+Kxb/Pm0Yvz7vm39+bho/Pm4bP37vHD8+75x/Pm6avz5t2b8+bdm/Pm3aPz6uW78/L5w/fq4aPz6s2H9+bZm/Pm5a/v5umz8+bdo+/i1Zvz4rlz8+LBf+/m4Z/z5r1r8+rRi/PmzYPz4sV/8+bVk/Pm0Y/z4tWj8+bpt/PixYfz4sGD8+bhq/PrCevz6vnX7+bVm/Pi1Zfz5um38+bZm/PmyXfz3tWL89alV/PmwXPz4tGL8+bNh/PiyX/35u238+rtw/Pm4bfz3r138+LRm/PexZPz4r179+K5a/ferWPz1p1P8961a/fm1Zf35smL9+K9e/ferVv35tGL9+bho/PmvXfz5sV79+bFf/feqWfz1pFb9+K5g/PavZPv2rF38+Lhs/Pe3a/v3uHH797lw/Pq5bfz6vG/8+bdo/PmvXPz5sWH8969g/Pq1Zv35t2j8+LNh/PisVvz2q1j9961Z/PetWfz2sWL9969c/PqxXfz0q1z88a1i/PmxX/z4sF/89a1d/PeuXfz4s2X8969f/PisW/z4rV39+bZq/PilUvz3qVv89qZc/PKYT/vxmlP88ZVL/PGeVv3zn1f89qRa+/q0Z/z6tWX7+r1w/Pq4aPz5sWD8+K1d/Pm1avz4rV7896xd/PWqXvz1qV789Klf/PKeUvz2p1b8+LBe/Pq2Z/z6uWz8+rlq+/m2Z/z7v3L8+8Bz/Pq4afz6u278+75y/Pq6avz4s2H8+LZo+/euXfz4smH8+bJh/PeuXfz3uWv8+KtV/PewX/z4t2f8+LBe/Pi4afz4tmn8+bhr+/azZ/v4rV38+sR+/Pm6cvv5tmz7+btw/Pq9cfz5s2D8+K5a/PiwW/z4tGL89apY/PasWPz3q1f8+LFe/Pq4afz6u2/8969e/PatXP32rl38+LRm/PSnV/z1qVb8+bJf/fitWfz5smD8+bRj/fq1Zfz5uWv89aRR/PewYPz6vXH8+LBi/PevX/z2qlv99p9Q/PObTv3vlEr8+LVp/Pq6cvv7wnv8+sB4+/q/dvv4tWf78KZc++6fVvz3qVv89qJQ/POdTPz1pVb986BQ/fapWv33rV7896hX/PixYP32qFT99q1Z/fi1Zf35tmb89q5f/NaJT/y/ckT7u3FF/MuBTfzysGj7+bZp/PatXv32qlr997Fk/PetYfz5t238+rNn/OGNTPzRh1X8349S/PaeVPzznlT896dZ/PepWP33plT8+bBh/PenWPz5sWT8+Kld/PSaTfz1n1L886FU/fObT/zzoFb885tT/PCQR/zymE788phQ/PWpYvz3sWX8+rdo/Py8bv37v3X8+7hq/Pq3Z/z6vXD8+7dn/PmzY/z6vnT8+bZk/fmzYvz5uWr8+btt/Pm2aPz4s2L9+K9c/PaqVvz3sF/8+LNh/Pi1ZPz4t2j7+LFf/PiyX/z3r138+LZn/Pi9dfz4sWP8+K5c/PizZfv5vnX8+rlr/Pu3Zfz5rln9+K5Z/ParVv31sWD886NP/PeyZPz5sWL7+bRm/ParWvz3rFz7961e/PWsXPz2rl/89KhX/POkUvz1qVX99qdR/PisVv35sV39+a5c/fitWfz3rFn89qhX/Pe4bPz5v3X89qpc/PeyZfz1o1f99aRa/fKcUv3vk0r9+bZp/PiyZfz2pFL8+atX/PGfUvzljUr84olJ/Nh8P/zafT789J9O/feqW/32q2D89qhd/fanV/z2qlf9+LBf/fq5avz5t2v8+bdp/PWqV/z0pVP8zn5F/MZ5S/zRh1b7vHNJ/K5mPvzsnVD8+Kxa/PeuYP32qFv89KZa/PWkV/z0nU789qNX/NmRWvzNiVn845NQ/PaiUfz3qFb8+rFg/Pu1ZP35r2D89qlc/POfU/zxlkz88ZBF/PKRR/z0mk/88ZVN/PGRSfzxj0X88ZhR/POZUPz2p1r8965h/Pq7cPz7wnj8+rtu/Pq6a/z6uWj8+r1v/PvAdPz7w3n8+r1x/Pm0ZPz5sl/9+bNh/Pq2ZP34sF3996xZ/PeqVvz3sV/8+bZl/Pq6bPz5tmf8+bNi/PmzYfz4sV/8961b/Pi3avz4tWf897Ji/PezY/z5uGr8+saA/PvBd/z7vnH8+bFg/PetWvz3rVj9+bJd/PWoVPzxn0v986RS/PevX/v4tGf8+LZr/PaxZfz4tmv89qxa/PSnVPzzok/89q9f/Pi0ZPz5s2L8+bNi/PitWfz4smD8+bRk/PmyYfz5tGX7+r1x/PiyZfz0pFj89KBV/PWkWPz1olf885hN/PCYTf3xmU/89qdY/PWjUvz1p1n875lN/OCBQPzojk385YdD/NZ5Pf3Scjj99Z9O/PelVfz3q2D89qNX/Pi1aPz4smH8+LJd/fq8bPz3rFr8+LBg/PiyY/z1rWH8zYNP/bhsQvysZD78qGI8/NGIUPz7rlz896xa/feqW/z1pVr89Klk/PapYfzznlD88p5P/POmW/z2rWD8+axa/PitW/z6tWP99p9P/PinWfz2pFf886BX/fOjX/zylU3874xD/fKSRvz2pFb88pZM/PepXvz2p1n89aRX/PmxYvz6tmf8+rtr/fq8a/z6uWn8+r1x/Pu/cvz7v3P8+rpr/Pq8bfz7umr8+rho/Pm0Zfz5t2j9+bZl/fmxXfz4s2L8+LJg/faoU/z2q1b8+bBc/Pq6a/z6t2b8/b9w/Py+cPz6xH/8+r94+/i2afz3sGL8+Llu/Pi6cPz4smD8+LNi/Pm4af35tGP99qpV/fewXfz3q1T99adQ/fWoVPz2rV389q9i/PavYfz3s2X8+LNn/favYv31sWb9+LRl/Pi0ZP33q1b9+LRk/fm0Y/36tWT8+LFf/PesWfz3q1j896xb+/i0Zfz6uWr8+bRm+/SlV/vwmVD885xT/PSgV/zxl03885lM/PGZTPz2o1b89KBS/PSlWfzymkv865BG/Nx4OPzcdzb8z2wz/NJ1PfzwoFf8+Klb/feoWv34rV399qVS/Pi4avz5s2X8+bNl/Pi1ZP31plX89qpa/PeuXPz4r1399qxd/eCXU/3RiU386p5V/PmtXfz2q1z8965e/fetYfz1pVj8965k/PenWfz0pVf89alb/PevYPz4qFX8+K9e/PiqWv34p1v89qNZ/PWbT/zzlEn88pRK/PCQR/zym1T89J9W/PirYfz4qV3896lb/Pm1Z/z6t2j8+rdn/fvDdfz7vGz9+rpr/Pq6av36uWn8+rps/Pq8bvz6u2z8+rxu/PmyYfz5tWT8+rRi/fqzY/z6tmb9+LJf/ferV/z4r1v9+bVj/fetWvz3rVr8+LRj/Pq6bPzys2775qZp/PayZfz5t2j8+LVn/Pi2afz3tWv897Ro/Pi2afz4s2P9965Z/feuW/34smD996tW/PiwXP34rFf99qpY/farWfz3r17897Fi/fazaPz2rmD997Bg/PasW/31rFv8+bVm/PmyYfz5tGT897Jj/PeuXf33q1j8961b/PesWf35tmj8+rtv/Pm4aPz4r13896pZ+/SjVvzwm1P79KBV/PShU/3zm07896VU/PesXvz5sWT89aNX/ParX/vymk379aBR/PCXS/zrmVP865NJ/PSmWPz6smP896dY/PirW/z4q13896lb/PepWvz4qFn89aFT/POcT/zznVH8859P/PetW/34q1X8+K5Z/f67Zf3/uWL8/Lhl/PetW/z1qln89q9j/Pm3cPz5r2H7+7hp/Pm3avz7xHr8+7lo/PmzYv37t2f8+aRS/PaiV/3zmlD89qNY/PijVfz2qF/89aFX/PWkWPz1pln8969h+/mtXfv7uWr7/MV6/PzIgfz7w3r8+8B0/Pu8bfz7vGz8+7xt/Pu9bfz6uGb8+bNi/Pm3Zfz5uGj8+rVk/Pm3afv6t2f8+a9c/PirWPz5tGL8+LFf/PitXPz3q1r8+bNh/PmxXvz6vG/8+r1w/Pi2a/zSkF/8u3BH/OKZV/z8uGf8+bRi/Pq6bf34smT8+bRk/Pm4aPz5tmX8+LBb/PmxXfz5s178+bNf/fiwXP35sFz9+bdo/PixYfz3sGH88qNS/POjUPz2qVb9961b/PixYvz3rV78+Kxb/PiuXPz4rVv897Bi/fauX/z3qlf8+LZl/Pi5bfz7w3v8+7pq/PmyYP33rFn89qpX/PapWfz3r2L8+K9h/PeqWf36tWT8+rho/Pq7bvz3rmP8+LZx/PisX/v3plj7965l+/esYPz5rFz8+rho/Pq0Zfz3plX89q1d/PWnW/z2n1H8+bRo/PWgV/zxlEv88ZdN/O+ORfzvjUP8851P/PeoVf35tmf9+bVl/Pi4af33uGr9+K5a/fqzYv36u238+bhs/Pm3a/v4qlf7+a5a/Pq8bvz6tWT9+axY/fu2Zvz4qFb996lc/PajVf33rWD8+LFl/PqyZPz4rF78+LVp/Pm6cPz5sWL8+rlr+/u8bvv7xHn7+8J1/Pq9b/37vHD8+rtu/Pu+cvz7umr8+rRj/Pm1Y/z5tGP8+rVk/Pq1ZPz5uGf8+rho+/m2Zvz5s2L8+bFc/PiwXfz3qlX797Ni+/esW/v5tmr8+7xu/Pu6a/z3r1799qtW/fitWP3qoFb956Ng/PawYPz4s2H8+bNf/Pm2Zf35tGP8+rNf/Pu4Z/z5sV38+a9b/PmxX/z5tWL89qlT/faoUvz4rFb996tW/fanVPz2qlj886JP/PevX/z3rVr8961a/PmxYvz2qVj8+LBh/PevX/z2p1T896tZ/PivXfz6vnP8+sB2/Pm2Z/z5rlv896pV/Pm3aP33q1f8+bNh/PivXvz4rVr8+rhn/Pq1ZP36uGb8+bRi/PetYPzwi0P89qVZ/PesYfv5s2r7+LZt/PeuX/z5r1/8+K9g/PaiU/z2qVn99aRW/fWgVvz0n1X98plN/O+ORfzvj0b88I5E/PKbU/z2plz896xc/Pm1Y/z4r1z8+K9d/PmxXPz3rFn8+bVl/Pu+cPz6uGn8+LBg/Pm0Yvz6umv8+bdo/PesWvz6t2f9+rlr/finVPz3rFz8961d/PixYf35smH8+K9d/PqyX/37tGD8+rdm/PiyY/z6vXX8+sN9+/u5avv7wnf8+bFa/fq1Yfz6uWn9+bdp/PixYPz6umn8+rZn/Pq4afv6tmX8+71v+/q6avv5s1/8+LFc/PepV/zyo1X88qZW/fesWvz4qVf8969g/PmxXvz8uGT8+bdn/PeuXvz3smP9+LBc/fixXfz5rlf8+7dj/PiyXvz5tWL8+LJf/fi0Yv34tWT9+rhn/fq2ZPz5tmb8+bNh/PmxXfz3q1b89KNN/feqVf34rVn9+K9c/PivXvz3rl38+LJh/Pi0ZP35smH896xb/PexYv34tWb9+LNi/famUfz2rmH8+LRm/Pm0ZPz5sWD9+bFg/PmvXfz5sF799qpW/ParV/z3qlX8+bNg/PmyYPz5tmX8+rpq/Pm2Zfz4smL8+bBd/PipWfz1nFD8855S/Pizavz5tWn896ZV/PivYvz4q1389Z5T/PaoXPzzn1H986NZ/fSiWP3wlkv87pBJ/O6ORvzvkEj78ZZM/Pm2a/z7tmf7+rRk/Pq0YPz5sFr8+bNg/Pm2Z/z4tGb8+rxv/PnDe/z4tGT8+rtu/Pq7bfz6tGH8+K5a/PWoVvz5sGH896xc/PiuXfz4r138+bZk/Pi3Zfz4sV78+r5w/Pq3ZPz6u2n8+r9z/PrDffz4wXv8+b94+/m6bfv5rlr7+bFe/Pm2ZPz5s2L9+LJh/Pm1ZPz6vm/8+rhp/Pq9cfz5uWv7+rlo/PivWvz4tmf89a9h/OCBP/zadDf83Hc5/OWHRfz3r2T8+bRj/PevWvzrpFz8769p/PawX/z2sWH897Ji/PmxXfz5tWX9+bVi/fewW/z4tF/9+bFb/fm1Yvz4sl78965Y/Pe0Yv33sV/897Rj/PeqU/z0plD99KdU/PerVvz5s2H897Be/PizYvz5t2n8+LBe/PmzYf35smD9965d/PWqWPz2qVT89qhT/PetXPz5t2z9+LNk/PiwYPz3q1j896ta/PirWvz3qlf8961Z/fi2Zvz3smH8+blr/PrCdvz6vW78+rRh/Pm4a/z5sF/8+bVn/Pq0Zvz8wXb8+LZs/fq2av34qVr996hb/fisYPz0oFf88pZM/PCVS/zvkUj87pBI/OyLQ/ztikH88ZtR/PKeV/v2p1v8+LJk/Pq7a/z6tmf8+rhp/Py/cvz8yYD8/MZ8/PrBdvz6w3j8+rdn/Pq+c/z6uWn8+bNi/fm2Z/34qFL9+bRh/fmxX/z5tGT8+rdn/Pq7bPz5uGj8+rts/Pq5afz7u2r9+7po/Pq4Z/z6wHP8+rtt/Pq9cfz4smP8+LNj+/i2Z/v4tWb7+bVk/Pm5bPz6uGf9+bho/Pq6a/z6umr8+bdn/Pq7bfz6uGj8+LBe/Pm5bfz4tm384IZL/NpzOf3ifj783nY5/NZsNPzwpF38/b1o/eqjXP3Jfk/83JVb/PixYvz2rlz8+K9d/Pm1Y/36sl39+bFa/fm0YPz4tmT8+bBa/fm1Yvz4sFz896tV/PizYfz5t2b8+bNf/fasV/z3r17897Nk/Pq7bvz5tGP8+LNi/Pm3aP33sWD896hR/PmrVPz4r1z89qxa/PatW/z2qVb8+K1a/ParWfz3rV3996xa/PapWPz2qVf89ahX/PWmVPv4rVz8+bJg/fq9bv35uWj8+bdn/Pu7bPz6uWv8+rhq/PrEffz7xHv8/Mh//PvGfPz9w3L7+bBk/PeoW/z3pFb8+K1l/PakWvz0nlX885hN/PKdVfvzmlP88JRL/O+VTfzym1H886BV/PaoW/z4t2r8+b1x/PvCdvz5v3P8+7ts/Py+b/z8vGz8+75v/Pq7a/z6vGz8+rlp/Pq2Zfz7vW/8+bFg/PmtWvz5s2H8+7xu/Pu9bfz6v3D8+r1v/Pu8bfz6umn9+rlo/Pq6bP36u2z9+8Bz/Pu9bPz6t2X8+rVj/Pq4Z/z5sV78+bVk/Pm4aPz5tGL8+rlr/Pq8b/z6s2D8+rVi/Pq3afz4s2H8+LFh/PmxYPz3qVf79alZ+/evYPzzo1X82W80/d12OvzYbjX8z2Is/Nx6O/z0qFf8+rZj/PGnWvzlmVX88KVa/PetW/z3smL8+LFf/PmwWv36tF38+rZg/Pq3Zfz5u238+sF1/fm3Zfz4q1T896lS/PetWfz3r1z89qhS/PWmU/z1qFb8+Lxx/Pm2ZPz3sFz8969d/PatW/31qVX896tX/Pm0ZPz5uGv8+bdq/PizY/z5tGT8+LFe/PepVfz2qVj89aVS/PakUPz3q1n897Bg/Pm0ZPz6tmX8+rlo/fu+cP36sF39+rRj/Pm6bfz4uG78+cB5/PivW/z6sl78+rlp/Pu4Z/z3plb785tQ/PGYUPzyn1f88phQ/POaUf3xkkj88ZVM/PKWTvzwlU388ZlQ/POjV/z2p1v8+LVo/Pm1ZPz6vXH7+8R6/Pq8bvz4tGb8+LZo/Pq8bvz6vGz9+rpp/fq0Yv35s2L8+bNh/Pm0Y/z5s2H8+LFf/PmyYPz6u2v8+8h//PvBcfz5vGz8+bdn/Pu9b/z6uGj9+blq/fq+cPz6vG39+rpr/PmuWfz5r1v8+bJg/PmxX/z6u2z8+rlq/Pm0Y/z6uGj8+LVl/PizYfz5t2b8+cB2/PiuW/z3sGD7+LFi+/m2afv3rV37+LJh+/eoVPz2qFX8751S/OSLSfzgh0b85IxH/fOmV/z2q1j8+LVm/PixYvz5sl/8+bZk/PaqVvv3sF/8+LFg/PqwWvz7uWT9+75t/PrBdPz5wnv89q9b/fapUfz2rFf896pV+/etWfv2q1f7961a/PerWPz4tWj8+Lty/PevXvz2rFn88qZV/PKkUvz3tWb89qtW/PizY/z3r178+LRl/PevXP33rlr99qlV/fWiTP33rlz89qhT/PivXfz6tmb8+bRj/Pm4aPz6t2b9+7ho/fq6bfz4sWP8+LVq/PexYvz2tWv89qta/PWrWPz2r17896xa/PeuX/z1oVb78JFH+/KZUPzvlk/88p1V/PGYTv3xmlH98JdP/PKgWfzxm1L89qhc/Pq1Zfz6umz8+bNi+/m5avv6vnH8+rho/PmzY/z5tGX7+b1x/Pq5avz5uGj8+bFe/PivXPz4rlv9+K9d/PiuW/v3rlz8+rZk/frAc/z6v3H8+7lk/Pq5aPz6uWf8+rdl/Pq3Zvz5uWv9+btt/fizYvz3r138+Kxa/PmvXfz5smD9+bRi/Pq4afz7umr8+rdl/Pm3Z/z5u2z8+bNg/Pm3Z/z6tWP8+rtq/PixYPz5t2v7+7lr+/u6a/v1qFf896xb/PanVfz3q1r9+rRl/PqxXv36tWL9+rVi/fapVv32r1/9+K5b/PeuXfz4sF38965c/PWmUvz4s2L8+bFg/Pq1Yfz8wXP9+79t/Pm0Xvz1p1H88p5G/PSjS/z2rVn8+LFg+/arWPv2rl3797Bg/Pm7cfz5tmf89axd/PSoV/zzo1D88qNQ/PWrWfz2q1f89q1Y/PevW/z4smL8+bNi/PisVv32qVX896pX/fitWv36s2L9+a9c/Pq1Y/z8u2z8+rdn/PmwXvz4sV/9965c/PiyYv35u3D89qpZ/PWsXPz2rFz89q1c/PezYv32sF/897Ni/fq3Z/z6tGT88JZP++6PSPvynFT88ZVN/POfVfz1oVb89KVb/PSlWfz3rV38+bRl/fq5af36uWn8+rlp/Pu5Zvz5uGf8+blp/Pq5aPz6vG78+bZk/PmxXv34tWX9+bRk/Pq5aPz6uGf8+bNg/PizYPz5um38+7xv/fu5aPz7t2X8+LFf/Pi4avz5sl38+KtT/Pm5a/z5tGT8+LBf/PerWfz4r1/8+bZo/Pm5avz4tWT8+btr/fq3Zfz6u2z8+7ln/Pq/cv36t2X9+rZj/Pq+cPz5tmP8+bNg/PiwXvz4rl78965h/OKXV/zPgU/84pJQ/PmuXPz4r139+bFf/PizYfz3rlr89qxY/fewX/z4rl78961a/PasWfz2qFT89qpY/PevX/z4smD8+bxy/Pq/dvz7tV/8+rVf/PaoTvz1qlb79qlU/Pe2afz4smT8+Ldq/Pi4a/z3s2L8+bdp/Pm1Zvz3qlj89KZT/Pe0Zvz0p1b8+LJi/Pm4Z/z2qlb8+bVl/Pm4aPz4sV/8+LZo/PeqVP34s2P8+bdo/Pq4aPz7tmb8+7Zl/PivXvzvqmT89LRu/PeuXPz3sV/997Jg/fevXPz4sV/8+bVl/PaxZfz4tGT8+bxu/Pq8bfz6wHL8+sBy/fu+b/z7wXL87Y1H+++UTvvzo1z78ZRM/PWoXvz2plr896hb/ParXfz3r2D8+bVl/Pq2Zf35uGj8+r1u/Pq0Yvz6tmT8+bVj/fm1ZP36tWT9+LFe/fapVP33sWL8+LZo/Pm0YPz5sVz8+bpr/PrAdPz5tGH8+bJf/Pq7bf37wnj8+a9d/PqvWvz5tGH8+LRj/Pm5bvz4smP897Jh/PizY/z5tWX8+rts/PiuXPz4tmf8+bps/Pq5Z/z5t2f8+rZj/fq0YPz6tGD9+rVk/Pe0Y/v3qlb896xZ/PWkUPz5rlv887Fo/M6EUvzMf0385pVR/PmsWvz4rl38+bVk/fiuWv33s2P8+bxt/PeyYfz3rFr8+K9d/PaqVvz2rVn8+btu/Pm2Zvz5vXP8+Llu/ParVfz3p07896lP/PetV/z2qlT8+bVk+/m/dfv2tWn8+btw/Pm5a/z3rFn89rJk/PexYvz4smH9+LNi/PmxYfz5s2P8+bVl/PevW/z3sF79+bls/fi8cf33sFz9+bhn/Pq5afz5tWb9+LRi/PeuXfz4smX8/LFc/OaaV/zGe0773pVY/PqxXf34r1v8+K9b/fizYfz4rlr8+blo/Pi6bvz5v3T8+rlo/Pq5aPz6u2v8+rlo/fq6av36vG398ZpU+/SiW/vzpV7785xS+/WhU/z2pFT8+K5f/Pi0Z/z4tGj8+LRl/PixYPz4sWD8+bVk/Pi0Zvz6tGH8+bNh/PmwX/z4r1z8965d/PatXfz3smP8+bdn/Pm3Zfz5r1r8+a5X/PmuWPz5rVj8+r1u/Pm+cvz5smD87qBU/OqfVvz2rFz897Bh/PewZPz4sWL8+bVl/Pq5afz6umv8+blp/Pq4aPv7vnD8+rtq/Pm3ZPz5t2P8+rZj/PmzX/z5s2D8+bdo/Pi1aPv1pVT89qlY/PasXPz3rFn89qpY/PCiUfz0qln9+rNf/fiwYP36uGr9+r9y/fmvXf35s2H9+K9b/farV/z3rVj8+K9Z/fm0Yf37u2z9+rxw/PmzYPz4uGr99axZ/PWmUfz1qVH9+K9Y/PevW/z6tmb8+sF6/PixYvz2sWP8+K1Z/Pm3Z/z4s2P8+LZm/Pi0ZPz6uGn9+7tr/fm2Z/z4uGr8+b5z/PnAef35wHf897Rn/Pi1Zvz2q1j99qpV/PSmUvz3r1789qtY/PaqWfz3rl39+rZm/fGmXPznm1b89qta/Pq2Yvz6t2T9+7tq/Pq8bP36u2v8+r9y/Pq9bvz6vnD8+sF0/Pq8a/z6u2r8+rpp/fq5aPz7vW789qdf/PWgVPz3sWj88qBV/PetX/z4smL8+LFg/Pi6b/z4rmD897Vp/fe0Zfz4tGX8+LNk/Pm1Zvz5uGr8+K9f/PipWPz4rlz8+K9e/PizZfz3r179+LFe/fiqU/35rlf8+rJc/Pu7bPz7v3X8+bhr+/ixX/zvo1T84phX/OadXfzxpVv89qxa/PasWvz4s2L8+bdn/PrBcvz6u2n8+79w/Pu9bfz6uGj8+rln/Pm3Zf35s2D8+bBd/PiyX/z5tGL8+LJi+/apV/z2qFb8+bpv/PitW/z3rl/896ta/ferVf36tmX8+bZl/Pq6bf37vnL8+bRj/PqzYPz6tGL89qlU/PetWvz4r1v8+LNg/Pm0Y/z5s2H8+bVl/Pm2Zvz4tWT897Fi/PiyYf34sl/9+rln/fm9b/z6vW/9+bVl/Pq7cfz4smP8+LRl/Pq4aPz6t2b8+bZl/Pm1Zfz6wHb8+7pr/frCePz7vnH8+r9y/PnAd/z4t2r89q5d/PWlUP31o0/89rBg/faxYvz3rVz8+LRm/PmyYvz4sF78+rVg/fy2Yfz+vGr8+71u/Pq7a/z7vWz8+75v/Py/cPz7wHL8+8Bx/Pq7bPz6umn8+sBx/Pq+bfz6uGb8+bVi/Pm6avz6tmT89qxk+/amWvv2ql38+bJl/Pm7dPz2smn89qlb/PWqWvz1oU78+K9f/Pm7bvz5s2T8+LFi/PiqV/z4rVv896xc/PalVPz5tmb896tZ/feuX/34sGH99qpY/PiuXfz5tGb8+smH/PzBdv37uGj89qVR/POiUfzzp1j88qpg/PewZfv4um78+bVj/fm1Zfz6tWb8+rxt/Pq8bfz5tWL9+rxq/Pm0YPz4smD8+bho/fm0Yf35rlv8+LBe/Pm0Y/z5r1z8+K9e/ParWfz3rVr8+KxZ/PisWvz5u3H8+Lhs/Pm7cv35vHL9+LJh/fiyYP33qVT8+LFf/PmvW/34sF38+bVl/Pq6bPz6u2/9+LVn/Pm8cfv5vXH8+Lls/PiwXfz4tmb897Bc/Pm5avz6t2r8+7tr/Pq5aPz6u238+bNh/PiwX/z1q1f8+LZm/PesWfz5s2T8+K5c/PiyYfz6uGn8+r5y/Pq3ZPz6vG38+bRi/PetWfz2p1P89aZS+/euXPz2qlb997Nh/fiyXvz3qVT896tY/PmxYfz7vHD8+7lp/fq9bf36vm/8+r9y/Pu8bfz8wnT8+79v/Pu/b/z7vm78+7to/Pu8bPz6vW38+rln/Pm1Zfv5smH7+bJf/PivXPz3rFr89Kph/PWoX/z3q2D87Z9Y+81+TfzNglP87ZlS/PWnWPz3sGL8+rRj/Pm1Zfz5tmb8+bZn/PiyYvz3rFv89qpZ/PWqWvz3rl789qdV/PamU/z2plL9+bdr/Pq+dfz6vXP8+rtt/PmrU/z3pEr8+KhS/PivXfz5vHD8+bxv/Pm7bvz6wHT8+8Fz/fvCdPz7wXX8+8Bz/Pu8a/z6umn9+bpq/PiyYPz5tWT9+bJf/PmzYfz5sl/8+bhq/fm4avz4s2L8+bVj/PevW/z1pVH796xb/PiwYfz4sV/8+bpt/PmwYPz5s2X9965f/feqV/z4rlr8+bJe/PivW/z6vHD8+bZo/Pq9c/z8yIL9+8B1/Pu+cPz5tmT8+LFe/PeoU/z3q1b8+bVi/Pm0Yv35tWX8+8N8/PrCePz6t2f8+LNj/PapU/z2rln89rFf/Pi0Zvz7vHH8+bZp/PnAdvz6u2z7+bNh/PapVPz2rFf89qdS/PamUfz5tGP896xZ/PeuWvz4sF39+LNg/Pi0ZPz5sWH8+LFf/PiwYPz5tmf8+r5x/fq/cf35uWj8+rxr/Pu7a/z8wnP8+8Jz/Pu8avz7umn9+79v/fq6aPz5tWL8+bJf/PizYvz2qlj8+LJi/PiwX/z2qVj89qpe/PWjVvz1pVb87qBa+9GGUfzcjlH88qJW/Pi5cfz6u3D8+bNi/PiwXvz3qlX896xZ/PWmVPz1q1z89aZU/PapWPz3qlf8+K9f/Pq6b/z6u3D8+bpw/Pq3aPz4s2P896pU+/eoT/v4sF38+rdl/PvBdP37wXL9+7xt/Pu9cP36vGz8+rpp/Pq6avz6uWj8+rln/Pq4Zv37t2P9+rZk/PmzYvz5smD8+LNi/PetW/z2qlb89qtW/PevXPz3rlv8965d/PasXPz4tGX8+btw/Pm1ZPz6u2z9+LFf/PitWvz3rl389qlW/PmyYvz5um/8+r5z/PrGgfz6wHT8+8B2/fq9b/35tGH8+K1Y/PmuW/z5r1z8+bFf/PqzYvz4tGP8+bJg/Pm2Zfz5tmT8+K5d/PizZfv4tGX8+blq/PesV/z5tGP8+bJi/Pq4avz6vG78+bdn/PivW/z4rFb896pX/PapVvz3rlz8+LJj/PmzYvz5sV/8+bRg/fmuWfz5sFv9+7dm/PqyYvz6tmb7+rZm/Pm2aPz6vG38+blo/Pm3Zvz6vW79+8d9/PvAcfz6vnD8+71r/Pu+bvz6v2/8+rhl/PiyYPz4rVr8+KtX/PitXPz2p1f89qpb/ParW/z3rVz89qZX+/akVvz1qFv896dX/PepWvz5sGP8+btx/fetXPz4sGH8+bFj/PirWfz2p1L89qhV/POhT/z1q1389atb/PivX/z5uGr8+rtv/PrCeP35unD8+bdr/Pq8cfz3rV78+LFg/Pu3Zvz6u2z8+rhm/Pq2Y/36s2D8+rlo/fm3Z/36t2b9+rZk/fq2Zf36uGb9+bZi/fu1Yv36tWH8+rJf/PmyYf34smH996xa/PWmUvz2rFr89rBf/PaoVP33r2H8+LFi/Pq9c/z7w3r9+7ts/PmxX/z4rlv996tY/PetWf36vXL9+bJi/PrBef36xX/8+8R+/PvLi/z6t2b8+rZj/PiwXP32qlX89qtY/PiwX/z6tGP8+K1a/PmvW/z4rVn8+KtY/PivXPz3qlb8+KxZ/PitWfz4t2j8+cB2+/iuXvz4sF/8+8B3/Pq7bfv4sF789aNM/PamUfz2q1b8+LNh/PiyY/z6u278+rxv/Pq2Zfz5sF7996pW/PepUvz7tWD8+7ts/PSlV/v1r2X7+rVl/Pq2Zfz6umz8+rZm/fu7bfz7wHP9+rpq/Pm3Zvz5uGb8+rdi/Py6ZPz7uWj7+rFe/PasWfz3qlf8+LBe/PeqV/z3q1v8961e+/aoWfv3q1v89qlZ/PiyZfz5sGH8+bBg/Pq9cv34uW78+LVp/PixYvz2q1v89ahX/PatXvz3rV3896pX+/m3avv5smT7+rpw/Pq7bvz6wnf8+71u/PmvXPz5tmf8+rhn/Pm1Zfz5t2j8+75v/PqzYPz5r1z8+K5b/fmsV/z5sF38+bhp/fm1ZPz5tWP8+rhm/Pq6aP37uGT8+bRf/fm0Yfz6s17896tY/PisWv33rFr896xb/feuXfz4sF/897Bh/PevYfz5vHL8+btv/PrEffz5tWb996tX/PivXfz4r179+bJh/fm5bfz6t2j8+790/PrAd/35uWr8+bFg/PesV/z3sWD9+bFe/faqV/33sF/9+LNj/PeuW/z3rVn99qtZ/PisWPz4sV/8+bJi+/mxYPz4rFn8+bNh+/q6avv7umv7+bdr/PizZvz5wYD8+LVp/PWnU/z2pVH89aZR/PmxX/z4uW3997Jj/PizZPz4smL8+Kxa+/myYPz4r1z8+LJh/PerWPzrlU384IE//Nt3OPzbdTT84YJA+/WrXfz7v3H8+r90/Pq7cPz5tWb9+K9c/Pm2ZPz5sVz8+bRi/PWmVPzmm1f85Z5d/PeyZPz4smP8+K1c/PivX/z4rl78+LBh/PiwYPz5t2j89apZ/PevXvz4rVr8+rZm/fq6bPz5r1/9+K5e/fapV/33smT897Ro/Pe1a/z5u3D7+bdp+/myYvv5u3D7/MV+/Py/cPz7vWv8+bBZ/fesWPz2q1X9+bdl/fmzYP35rlr8+rRh/Pq7bfz5um/9+bdp/fq3Zvz6vG38+rlq/fiyYPz5uWn8+bpr/PmxXfz4sV39+LBe/PmvXP34tGb99adY/feqWfz4sGD9+bRn/PmwYPz5tGb8+8B6/PrDfPz7u238+bRl/PanU/z1o07996tY/fm3af34rVv8+bVl/fq4afz6v3b8+KxY/fiuW/33rlv896xa/fasWv32q1n896xZ/PixYvz4tWb9965c/PevXvz2q1j89qpY/PivXfz5r1v8+rFe+/qzYPv6uGj8+blq+/myYPv4smP7+blt/PzPj/z2t3L8851H/PaqWPz3rl78+LVn/Pq7cPz5uGv897Zo/PewYPz4tWX8+LJj/PrAdvz4s2T8+K1e/OOKTP3cdjr86II9/OaAPfzhfj/80Gcv/PChU/z7vW78+bho/Pq7bPz8vW39+rZl/Pq5a/z3tGb89adV/OaXUPzIfUn9241R/fmxYPz4s2T8+LFg/PmyYfz5sV79+bRj/fiyYvz3rV789qtZ/fesW/34r178+rdm/PqxXvz4rVv8+bJh/PitWfz6tWb8+LFi/PiuYfz6uGr8+rlq/Pq5avz5sV78+K5Y/PqyW/z4sF79+LJh/PiyYP35tWP8+btr/fm2Zfz5t2j8+bZl/Pq2ZPz5sWD8+bNi/Pq0Yvz6tWT9+bBc/PizYfz5sl38969b/PquWPz7sl3996dT/fixYfz4r2D89qhZ/PmyY/z6tWX9+rZo/Pq6cPz6vnT8+rxw/Pq3Zfz4r1z89aNM/PWjTfz5rVn8+bFf/Pm4aPz6uWv9+btu/fmyX/z5tGP8+bVl/Pq1ZPz5tGT8+a9e/PmzYvz2qVf9+LBh/PmzZfz4r1789qtY/PizYvz4rVr8+bFe/Pq1ZPz6tmb7+rxv+/u8cPv6tWX8+rtt/PmxYPz4uW78+smE/Pi2Z/z0oUz89KVS/PirV/z5uGn8+bZp/Pi0Z/z5tGb897Bf/PiyYvz4tGT8+K5c/Pi0ZPz6tmX88aFU/NZrMP3ifkD833o6/NlwMvzSbjT86JVS/Pu7b/35t2f8+qxT/PauXPzurGP9+bBg/PmxYfz2rl789qhU/PemUfzpl0r98qNV/PmuXPz3rlz9961c/PiuXPz4sWD8+bJg/PiyYfz4sF/8+LNl/Pm1aPz5r178+bNj/PmxX/35smD8+rpr/Pq3Z/37umv8+rdn/PmyYPz6v3H8+rlm/Pq0YPz5sl/8+7dl/OKaWPzTi1b845pY/Pu2Zfz6vXD9+btv/Pi0Y/z4smH8+bRk/Pi0Y/z4smL8+LJk/PewX/z3rlv8965Z/PivW/z5r1v8+7Fd/OadV/zemVj99KZX/PeqW/z2rmH8+LNo/Pq7cvz6vXP8+rhr/Pq+dPz5tGT8+K5c/PWnU/z1p1P8+LJg/Pq3Zvz6u2z8+bNi/Pm8cP35tGP8+rlq/fq7bvz5r178+bRj/PerWPz5r178+bBf/PesW/34rV39965e/ParW/z3rl78+LJg/PiuXPz4sF/8+bdn/Pu5avz6u238+rxu+/rAdvv7uWr8+rhp/PiuXPz4tGb8+KtW/PalT/z1qFX8+LNi/fq5a/z6uGn8+bpv/PiwYPz4s2T8+bVm/PqzY/z5smH8+K1b/PeuXPz3rVv8965c/OaLRf3YdDb81nM3/Nl/QvzqmlT8+bJi/Pe1aPz6tmX88a9o/NKSYPzEflH9yH1J/PCgUfz4q1j8+a1c/PmzY/z7s2H9+bNi/fizYfz5sF79+LBf/Pm2aPz5s2b8+bVn/PmyYvz6uWn7+rZn/PivXvz3q1r8+K9f/PmxXf37tmT8+7ho/Pq4aP37vW/8+rxs/Pu6Zvz6u2r8+bJc/Pq6avz6umn8/Llm/N6XWvzQiFH87qNa/Pu0Yvz4sFz8+bJf/Pi0Y/z4tGP8+bFf/Pm5a/z5tWf8+bdq/PixYfz4rVf8+LBc/Pm0YPz4r1z804lQ+711TPyyaUT90opP/P20Y/z3tm78969g/PmyY/z4sGL8+bZq/fmuW/32pVH896xb/Pm1Zfz6umv8+rhn/fu/dP36vnT8+bFh/PmzY/34rl39+LFg/PmyY/z4rV7796tb/PWqW/z2qln896xa/PmzZPz5smH89adV/PSlUvz3qlf8+bFg/Pm0Zfz5uWz8+bZl/Pq/cfz6t2b8+bBe/PmvW/z5rFr79qZW+/WmVfz0ok/89KBN/Pq2Zvz4sV/8+rlp/Pm2Z/z4q1j8+K9c/PaqWPz5s2T8+bRl/PisWfz5sF38+KpV/PerWfz4smH8+bFe/Pu1Yv34rVv89qhW/PmvXfz6r1z8965e/PexY/z7sl78045X/Lp5U/zEglj9xoBQ/fWoWvz3plH8+bBg/Pq8b/z4rVn8+rho/fi1Zv33rlz9+rhp/fu8cfz6uW38+rZm/Pq8b/z8v3D8+LBi/Pm1Zvz5uWz7+rpt/Pq2Zv36uGj9+rhp/fm3Z/36s178+rtq/Pu4Zfz7uGX8+blp/fm2ZPz3rlr8+LBd/PetXfz4tWf8+rNh/fm0Y/z5tGP8+LFf/PiuW/z3smL8+LRl/Pm1Zvz5tGX8969e/fixX/36umr8+rZi/Py5ZPzwq2H8v3lR/LdxTfyyakb835NR/PyyX/z4tGX8+bhq/PizY/33rl38+K9e/PmzZPz4r178+bZn/fq6afz6tmX8+bZn/Pm3afz5rl78+LFj/PmvX/z5sGH896td/fajVPz4qVv8+LBh/PeoWvz4tGf897Bg/PixXvz2q1b897Bf/Pq4af35uGr8+btu/PvAdfz7vGz8+rRi/PepVPz3pVP896dY+/akVPv1o1L79qpb/PauYPz1pVT89q1d/fq0Yvz6umz8+bJh/PaoV/z0oU78+bRl/Pq4avz5sWD8+LRp/Pm1aPz6sV38+a5b/PiuWvz5sV79+rts/Pm2Zfz5sV38+bRj/PesWfz5tWf8969g/Pi3bPz4rVn8651Q/dWLTf3XjEz9861g/Py2Zvz5uGv8+bFe/PmsVvz4rlr8+bJe/fq0ZP36t2n9/Llr/Pu7bfz6uWv8+r1y/Pq5a/z6umr897Zs/Pi7cfz6vXH8+rVl/Pu5aP37uGX8+rZj/PmxW/36tGD8+bVi/PmyX/z5s2H8+LJg/fevXfz3r17896xZ/Pm5a/37vW79+bRl/fmxXvz4rVn8+K5d/PiuXfz4rFv8+K9e/PiwYfz5tmn8+bRl/fq1ZPz7vW78+7hm/Pm3Zfz4rlv866Nd/NSOUvzool78/Ltt/Pm/dvv5tWX8+7pr/PqvXfz4tGj9+bNl/PmwYPz6u3H8+rls/fm1Zfz4rVz8+bNm/PepXPz3qFn8+K1f/fenW/z1nlH8859T/PWhVf32nU39+K5e/PmyZPz6tmj897Ff/PevXf33rlv8+bFc/Pq5afz6u278+rpr/fWnU/zzoE3886BP/PamV/zzm0z79aFQ/PipW/v2ql389adX/PanVfz2q1v8+K5d/PmwXv34rVz9+Kxa/fetXP35um/9+rtv/PmyZfz5tGX897Nl/PixYfz8uWb8+rFe+/iuXPz5uGn9+bRj/PixX/32q1n8961c/Pi0Zv34r2D8+rhs/Pm5bf32pU/8+axY/PyvW/z8tGD8+a5Z/PmtWfv5smL7965e/Pm1Z/z5sl/9+rdn/fu8cf37wHf8+7tu/PvEfPz7xHr8+75w/Pu9bv37vGv8+LRn/Pm0Zfz5t2n8+rVl/Pq4Zv37tmT9+7dl/Pu7af36tmP8+bNh/PiuW/z3rVr8961a/fivXfz4smL89apa/Pi2Z/z4qVT896dT/PixYfz4smP8+LBh/PevXvz5s2T8+bFh/Pi2Z/z5uW38+bNj/fq4Z/z7vW78+rZk/Pm2ZP35sl/8+7ln/P67Z/z9uWX8+bdn+/u7avz2sGX866Fe/PatYf36um78+7xw/fq5bPz5tWj9+rJk/PitXf34rF389aFT/PahU/z3pln99qFV/PWgVPz0nVL89KBV/PioWvz6r2D8+rps/PiwX/z5tmn8+a5a/Pq2Zf36t2b8+7Zk/Pu4aPz5sF789qNQ/PSeTPzzn0/885xL/PaqW/z2qFr896te/PeoWPz2p1j89qdX/PepVvz3rFz8+KtY/PiwX/33qlj8+K9d/Pq0ZPz6t2f9+a9c/PatXfz4smL897Rm/Pq4aPz8vW38+7Vi/Pq1ZPz5tGT8961a/PitWvz4rVz8961d/PewYPz3sGD897Fj/fi0Zvz4q1j8+KxZ/PitWvz4sWD8+LBd/PiwXvv2rFz7969g/Pq2Zvz6tWT9+bVl/fq5a/z7vXH8+7xt/PvEevz6vnH8+rts/Pu7a/z6v3L896dV/PitW/z4rlz8+bNi/Pm1Y/36uWj9+7lo/fu6aPz6uWn8+bNi/PiuW/z3qVX8+LBf/fepVv33smL89q5e+/WjUfz1p1b89apc/ParXfz2qVr8+LNn/PiwYvz4smP8+bVm/Pi3a/z5uWz8+rNi/Pq4aPz7vW78+rhn/fq1ZP36vW/8+sB0/Pi2aPz4sl/8+bdk/PisWPznn2L81YlY/OmhX/37vHH9+b1y/PiuXvz3rWD996pe/felVvz2o1X89aFX/PalW/z1nlH99JxQ/PSeUvz4rWH8+rNn/PqzZvz6u3H8+rps/PitWvz5sV78+a5a/Pm3Z/z5sV78+rpu/fmwYfz2o1L89KZY/PWgUfz3qFn99qhY/faoWfz3q1z896hZ/PWmV/v1pVT79qVV/PeoVvz5rl78+a9f/Pi3afz3s2T8+LVl/Pq3a/z5sF78+K9d/Pm2afz5uGr8+LJh/PiyYPz5rVj8+bFf/PmvW/z4rFn796dV+/eqV/z4sF/8+bFj/PesWf33rlz8961a/PiwYPz4sGH8+LFi/PiuXvz3q1n8+bRl/PmyYvz6uGr8+rZn/Pu7bvz6umv8+bFg/Pm1Zfv7vGz7+8F0+/vAc/z7vGz8+79x/fq8bf36u2z99q9g/fesWv34s2P9+bxw/fm2Zv35s2D8+rdl/fq4Z/z5tmb8+bNj/PmzZPz5tmb8+bNi/PizZPz2qFn89aRV+/SjU/v3r2D79ada+/WmWvv2rWP886BV/PWhVfz1olT8+bVl/Pm0ZPv6vXH8+7pr/Pu9bvz7u2r8+rRh/Pq1Yvz5u238+r9z/fm0Yf35uWr9+bNg/Pu+cPzyr2j966Rg/fWwZfz4tGj896pa/PWgUPzznVT88plO/PWjV/z1n1X7+Kxk+/WhWfv1nlP896xg/PmwYvz4plX8+bZq/Pi7c/33plX8+a5d/PmvXfz5r1z9+K1a/PivXfz4rFr896dT/feuYPz1plf89apd/PauY/z5s2b8+LBj/PaqW/z1plb89KJS/PWiUfv3qFf7+Kxb+/iyY/z4uW78+7xx/Pm0Zvz4sGD8+LJi/PewYfz4s2P8+rNj/fq8cvz6uGr8+bNi/PiyYfz4sF/8+K5e/PajTvv1pVH7+KlY+/q7cfz5tGj8+bBe/fmwX/33q1n9+K5c/PepV/z5rFv8+rhs+/q6b/z6tmn8+rls/fitXf35tWb9+rZm/Pq4aP36tWT8+rlq+/q4aPv7wXP6/L5u+/zKg/z8xHr8+71t/Pq7bPz7vW/89ald/PWnWv34sGD8+bNj/PmwXvz6sV38+bJe/fiwXvz3qln8+Kxc/PqzY/z5sF/8+a5d/PeoVfv2rFz8+bxv/Pm5bfz4sGP89aJV/POcUPvynFH89KBW/PSeUvz3rF/8+bNj+/mxYPv7wHb8+7hp/Pq1Yvv6umr8+7hl/Pq1Yvz6tGL8+bdn/fmuW/z5tWT8+bho/fq6af37tmb8+rNi/PWjVP31plr89qda/fWkWPzzmk/89KBW/PamXPz2oFf89aBX+/WkXPv3ql/8+Ktc/PelU/34r1/896hV/PWkUP34tGn8+bNk/PmvXfz4rl38+KpX/PiqV/z2plP8+KlY/fepWf32plb996lZ/PevYvz5sGL7+K5g/PajU/z1qFj89aZV/PapWfz4r1/8+bNk/Pq8cvz7uW38+rBe/Pq2aPz4smL8+LJh/PiwX/z5smD8+bNi/fq6bfz6t2f8+bRi/PiuXPz3q1j89qdU/PakUPv4rVv7+rZn/PmzYvz4qVX8+adR/PqvWv36tGH8+rJh/Pq3avz6vnT8+rZo+/m0Zfz5s2T8+rpv/fmxYvz4s2T8+K1b/PmzYvz5tmb8+7ts/PzAcfv7vnD7/L1u+/zEePz8wnX8/MF1+/vBdPz7umv88ptR/POdT/z3qlv8+rVl/PmyX/z5rVj8+KxY/PeqV/33rFz8+K9f/PixYvz6tGP8+rJh/Pq8cPz7vXH7+bZm/PajVfvzoFb8851R/PSdUPz0olX89qhY/PivYPz6tmf8+rts+/u3Z/v7vG38+bdn+/q2ZPv8umX8+7dh/Pq2ZPz6uWj8+75y/fq6bfz6vXH8+rts/PmxXfz4q1j99qhX/fShU/32qV/896hc/fapXfz3p138+KZZ/PagUf30nE789aZa+/apW/z3qln896hX/fiwYPz5smD8+a5b/PitWvz5s2L896dS/PirV/z2qFT89aJP/PesXvz2rmD897Bj/PesX/z3rV789KRV/PWmVvz4sGD79qdW+/etYPv3qlr8965i+/vDfvz6wnv9+rhp/PmuWvz4qlX8+KxY/PesWP34sV78+rRk/fqzY/z6umr8+rpr/Pm0Y/z4rln89qdS/PerWPz4q1j8+KhU/PeoVPz4rFj8+LVl/PaqVv33qFT8+rJg/fu/dfz7v3X7+r50/Pq+d/z6v3X8+rNj/PizZvz4sWH89q1c/fWuYPz3r2D8+LFh/Pq6bPz6uGf8+75w/PvCdPz7umv8+7ho+/vFevz7vGr8+rtt/Pm2Z/z4sGP89aBT/PiqWvz5sGD8+rRj/Pq1ZPz3pVP99qZY/PitYP34tGj9+Ldp/fewYPz4qVT9+rZm/Pu3afz4q1z885pN+/CXSvzxmEr88pxO/PepWvz4rVz8+rVj/Pq0Yvz5sl/8+rdl/Pq1Y/z7wnT8+bdp+/GkXPvtnFb886xf/PzAbv36vG38+r5w/fu5avz6uGv8+bZn/PmzYv35sGH9+Kla/PeqW/z3plr8+K9k/fixZvz3pFr8+KRV/PekUfz3qFb896pa+/eoV/z4rVz8+bNl/Pm1Zvz5uWn8+bJe/PqyXvz3qVX99qRR/fWgTP32qVf8+K9f/PizZ/32qFr89qVU/PeoV/z3q1n8961c/PesW/z3qFf896pZ/PivXfz5s2T8+8N9/Py+dfz6r139+a5d/PirV/z3qVT8+K1Z/PeqVv35tWT9+rVj/fq2Zvz5vXD8+bRj/PiuW/z2qlX89qhU/PeqVvz3plD996ZS/PemU/z4qFT8+bZm/PixYP35s2L8/MmC/fzHgPz8zoz8+71y/PiwYfz4rFn7+K5e/PeuYPz3q1v89qtc/fWpWP36tGX8+7tu/Py/cvz6v3L8+r5w/Pu8bfz7v3D8/MN3/Pu/cvz6sWD8+a1c/fepWvz5tGr8+rhp/PmxYfz4qFn8+bNm/PipW/32pFj89Z1S/POaTv32qFr996lX/fesXPz4rl78+Kxa/PimUvz1n0z89aNT/PalVfz3q1r8+bFg+/mxX/z5tGL8+a9a/PqyXvz7tmL8+rhn/Pu2ZPzxpVf83XU0+950NvvdcDT812oy/O6gWPz8wHD8+rdn/fq1Y/z6uWj8+bZm/PmvX/z6t2r8+rlu/Pu9cvz7um/8+bRn/fmwYvz3rF/896tc/PmwXvz3plT8+LFi+/myZPz5sF/8+K5c/PivXfz5smD8+K5c/PerWPz3qlj996hW/PepWf33qVj89qhX/fWmVfz2qFf8969e/fivX/z5tWf8+K1d/Pm1Z/z6um38+axb/PmwYfz6t2b8+rVk/PmzYv34rlz8+KpX/Pq2Y/z7tmP9+rZk/fq0Yvz6t2X9+bZm/fqzYfz5sV78+K9b/PetWvz2qVb89qtZ/PeuXfz3q1n996tZ/PisW/z6s2L8+bBd/Pm0ZPz6wHb8+790/Pq2Zfz6u238+bFf/fesXPz3rV789aNQ/PSjUfz2qVn8+bRn/Pq7cPz7vXD8+8B0/Pq9b/z6u238+75x/Pu5aPz6uWj8+rdp/PeoVvz5rmL8+bFl/Pq5cfz6tWz896hY/fanWvz1plz88Z1V/PKaUPzxl03886JX/PWnWfz2q1v99qhY/PetXfz4rFr8+bNi+/ipVfz5rFj8+a1b/PmzYvz4q1n8+bJf/Pu3Yvz7tmP8+rdk/Pq3Zvz7vnD7/MV7/PW4c/zbeDn84Xo5++mDPvvnfz780WMw/OqRTfz8uGf89qlY/fesW/z3qVj8969h/Pi4cPz3rFz8+LRo/PesXPz3r1/8+a9d/fewYf31p1b8+K5d/PiyYfz4r2H8+bdr+/muXvz4rl3896tZ/PisWPz3q1f89aRQ/PasW/z5tGX99qdV/PapWfz3r2D8+K5f/Pi0Z/z4sGD8+bBc/Pq5avz6unD8+bVn/Pu8bvz7vXH9+bFh/Pm4bPz5uWz9+rhq/fmzYfz4sWD8+bdn/Pq5Z/z7vGz8+rZj/fq0Yf36s1/9+K9e/fiwXvz5sV78+KxY/PioVPz3qVX896pX/PeuXPz4rVz9+LBg/fmwXv35sV/9+7ts/Pm1Zfz3sGD8+LNl/Pq3avz4sGD89alW/fSnVfz3q1r8+bVo/PizZf36uWv8+rpt/Pu/c/z7vnD9+rls/fu/dPz7wHX8/Lts/fvBd/z6uGz896lZ/Pm4bvz4qVv8+bhx/PivZ/z3rmX88pdN/PSfU/zznlT8749G/PKbUP3ynVH99ahb/PexZPz2q1z8961c/Pm0Yvz6tGL8+7lo+/q4Z/v6tGH8+rJf/Pq8bPz6sFz8+rVi/Pu+bv38umf8+7pp/Pq9bfz6vG38/sZ4/OOLSvzUazL84X1A/NdrL/vIXir82HU1/PmoU/z2qln985xJ/PSeUPzxlUn88ptN/PSfUfz2rV/89aRV/PeoV/33rFr8+KxZ/PesWvz3rFr8+a9d/PiuXvz3rl38+bBi+/iyZfz5tGX8+bJh/PmxX/35sV78+K9e/PitW/z2p1T99aRR/PeqV/z3rV38+bBh/Pm1afz6um78+8J7/PrEgPz6wn38+rVk/Pq1Y/z6smH8+K9e/PipVfz6tmf8+rZo/Pq0ZP35tGT8+bRi/PmyX/35s2D9+LBe/fevXPz3sF38+bRm/PixYv34qVb896dV/PelVPz4qlj8+KtZ/PitW/z6smH9+rhr/Pq1ZPz5q1b8+rVi/firWPz1pVL89ahV/PiwX/33rVv8961b/PewYvz6tmj8+LZq/Pe2af35tWX8+rdo/Pq9cPz7umr9+7Vl/Pu7bfz5smP8+LBk/Pq2afz5rV78+bFk/Pm1aPz4q1/8+a1i/PWhVvz3qV3886BY/PWjWvzymEz89q5m/PesX/35tmn9+bNi/fmzYvz6t2j8+71s/Pu/bvz6uWf8+7xt/Pq7a/z5t2b8+bVi/Pq3ZPz7u2v8+79z/fu9bv36s1/8+r9w/Pm3Zv36t2X8+axX/PKbTvzhg0L82HU5/NZ5P/zljUj8+q1b/PiqWvz0oE/89Kdb/POeU/zzmEz89JtP/PahVPz2olP89qVV/PerWv32plL8+LFg/Pm2aPz3rV7896xb/PmzZPz4sGH8+LBj+/i1a/z4uGz8+rdp/Pu9cPz5sV/8+K1a/PanVvz5sWL89qhV/PayZ/z3rmD8+LFk/Pq9dvz6w3z8+bxx/Pq6a/z6v3P8+bFd/PepVPz3qFX8+bNl/Pq3afz7vnL8+rdn/Pq0Y/z5uGb9+rNf/fm0Yfz5tGL8+LFg/PeuXv33tmr9+K1f/PenWP32olL896dX/PiqW/z5s2P8+rFe/Pu8b/z7umv9/Lpr/Pu9cvz5rVn9+bNj/fiwX/z3rVv89qdU/PiuW/z4rlv8+rVl+/q1aPzgmlv83pha/fGpXfz6tmX8+7lo/Pu4aPz6tmb8+7dp/PqzY/z4rF38+LBj/PivYvz3q178+K5i/PirX/z4sWf8+K1g/PerX/z4q1/89q9o/PSfUf31olT8+bls/PmuXv34q1n8+bNj/fq4aP36u2v9+rhm/Pu5aPz7vWz9+7Vf/Pu3ZPz5s1/8+bNf/fq3ZP36tGL8+7xv/Pu4Z/z6tmP8+rpq/PiuXfz5sWP8+bRq/feqXfz6q1r7+q9Z/PuwWPz8sV/8+K1e/PamV/z2pFj99KVd/PKZUfz2pVr8+K9i/PisX/v2p1j8+rVo/fmwX/z6tWb8+7dn/Pm2aPz3rFz8+K9d/Pm1Zv36uW78+LBh/PepVvz5sWH896pY/PenUvz2o0/89adX/PiwYfz3r2L81o1V/MB4TPzrpF/8+7hq/Pe2afz4tmb8+bVj/fq1Yfz3plD896tX/fepVvz5tWb8+r50+/rAdvz6tGL9+bBc/fmxXfz6t2X8+rRh/fmzYf35sF/99qtc/fSjV/z1pFr89aBU/fOYS/z1p1v996ha/fmtXfz6sl/8+rRi/Pu2ZP37t2f8+7Vk/Pq1ZPz3q1n89qdW/PitWvz3rFr8+Kxa/Pu1ZPz7t2f7+7ts/Pq7b/zrpmP88Kxk/fmvYPz6uWr8+rVk/PmyYvz5tGj8+K9j/Pq0Zvz5tGb8+Kxc/PevYvz1pFb89qhc/PiqX/z4sGX8+a9g/finV/33qF3897Bi/PiwX/36sWD8+7Ri/PqyYf35tGT8+bZn/Pq5aPz5tWP8+rdk/Pq7a/z6t2P87qdc/OWbWPz1r2L9+7dm/Pq6bPz5tGP8+bdo/Pq5afz5r1z8+KhW/PmrWvz5rV38+bFj/PiwYvz1pVT896RR/PelU/z3qlr896hY/PaoXPz2olb99qVb/PWlW/z3p1n8+Kxd/PepWvz3rWD8965f/Pm0Yvz6um38+rFg/PizZfz3qln8+b1z/Pm8cP37vXH8+rpr/Pq2Zfz2pU/89qVS+/itW/z4qlb9961d/PisWfzxpFf8y4JO/MyASf30sWn9+75y/Pi0Zfz3q1j8+KtW/PmsV/z3qVX8+K5c/PivXvz5uGr8+bhp/PmuXPz4smL8+LJh/PmwW/z5r138+bFh/fiqW/z3qVz89aBS/fOdUvzzmE789JxR/fSeU/30o1j8+K9j/fq1Zfz6uWj8+rhp/PzDev38vW/8+rRk/PmuXP34rlz8+bRj/PmvXfz6sV38+7po/Pq4aPz7vGz8+7ho/PmxYfz5sF78+bBf/fiuXvz5rVv8+a9e/PiuXvz5tmn8+bVo/Pm0Zfz5vXX8+LJn/PisXPz3qFn8961g/Pq0Zvz5r2P89qFS/PafUfz2rmX8+atW/PmwXf35s2D8+rhp/Pq4afz5tWP9+LNh/Pm9bvz5sl79+K5a/PivWvz0qlv83pJV/NSESfzso1z8+rhp/PrAdfz5tWf8+LNk/Pq0ZPz6rlz8+bBh/fmwXv35sF/8+K1f/PWnV/z1pFf89qhc+/erYvvznVD89qpe/PWlWvz1pFj89qRU/Pi0aPz5rmD8+bRm/Pm2afz4smT8+LBi/Pq2Z/36uGr8+rdr+/iyY/v4tmj8+r1y/Pq2Zv37uGX9+rJe/PmqVPz3q1n896hW/PitXPz3rl3996lW/PitW/z6s2L8+a1Z/Pu7bfz7v3T8+rZm/PevXf33q1n8+bBe/Pm0Y/z6umr8+bRk/Pi0Zfz5tGX8+LNl/PanVfz5tWf8+bRk/PetXvz2oVH89aVY/POeUvz1olf885lN/fOZT/31nVL99Z9T/fSiV/z2pVr8+rJk/Pq8cvz6u2/8+bNj/fu5avz6sV78+KpY/PisW/z4sF/9+rdm/PmxYPv5tGP7+8R2+/u+b/v6tGT8+7pr/Pq3aPz5sWL8+bRl/fmyYfz5r138+rRk/Pu7bvz6t2j9+K5e/PmxYvz6t2r8+a5e/PmwX/z4r2D8+bJk/PivYPzznE789J9R/ParYPz2ql78+rRi/PmtWfz6uWn8+r1u+/q5avz5s2H8+bVi/Pm4Zvz2qFT89qlV/PamUPz5sF389q9i/fWxaPz5uW/8+LNk/Pq9cPz5rVv8+bFj/Pq0Z/z5tWn8+rlr/fmyYf33qln89aZW/PSkV/z2p1r896tg+/WhV/z0oFT89qZZ/PesYPz3rF/89qNR/PivX/z6t2r8+bNk/PiwYfz3rmD8+axa/Pq1afz4t2r8+bZm/Pm2aPv6um78+KxZ/firVPz5rlj8+KRK/PmwW/34rlv896pX/Pm1afz5smL9+LBf/PeqVvz5tGL8+blq/Pq9bvz5sF/896tZ/PamVP33smL9+rdm/Pq5avz5tWX8+bRk/PivXvz2qFT89aZS/Pm3bPz3qlz796lc+/mvZPz2nEz985xQ/POaT/zymE389Z9U/fajV/z2pVn9+K1i/PmtYvz4rmH8+bJm/PqzZPz5rl38+KpZ/PipV/z4rFv8+K1c/PmzYv36tWT9+rdm/Pq8bfz6u2z8+rlp/PmwX/v3qFj8+K9e/PmxYPz5sV/8+rZm/fq0ZP35tWb9+bZp/PiyZPz4r178+bFg/fmyZPz4rV/8+rNl/PqxYPz4q1z8+KZY/PSaSPz1rWP89qld/PObUPzymE78+bNg/PqzYPz6t2X8+7xs/Pu7a/z6umn8+bZk/fixX/z3rl/8+bRj/Pq2ZPz7vW78/MJy/P3Cdvz5s2T8+LJi/Pm0Zfz4rFr8+LFl/PiuYv34rmH9+LBj/PWeTvzzm038961h/PerXvz5rmL8+a9j/PalWfv2qFr8+bBj/PiqWfz2pFH896pZ/Pq8cvz6um/9+bZo/PeyZPz3rFr8+a1c/PiuXfz4sF78+LFh/Pm3avv5sF38+bho/fm1ZPz5r1v8+a9a/PmzYP35tGL9+bBd/PmyYfz5r1z9+KxY/Pi0Yvz4q1X8+K5a/PitXPz4sGH8+LNl/PirWvz4s2X8+rVl/PmxXvz5smH8+K1Z/PixX/z4sF78+bFg/PenVfz2oFL85pRT/NOES/zll1b99p9T/PSdUPz1p1799aBT/fajVf34qFr9+KRU/PimVfz5r1/8+Kxc/PeqWvz5r1/8+K1c/PmzY/z3qVn9+a1b/Pq1ZPz6uGn9+rps/fmyYP34rFr9+Kpb/PepWvz4q1z8+Kxa/fixX/z5smD8+rho/fu3Zvz5tGT9+LJk/PiuX/z7tmf8+rJh/PmuX/z3q1z896dY/PenV/z2pFX89qRW/PWkWfz1olX88pdM/PCTSvzwlkz8+bVj/fm1Y/z6vm/8+bJf/PmxX/z5tGP8+LBd/faqV/z5sF78+rhq/PrAdvz6vnP8+bpt/PmxXvz5tWf7+LBk+/elV/v1oVH885tM/POeUP31p1v896tg/PaqYvv1qWL79aRY/PakVfz4q17996dY/PelVPv4smP796dV+/epWPz5rVr7+a1c+/vFgPz6uGv9+KlX/fitXP34unP9+LJl/fi4a/z4tWb9+LBh/PiuXPz5um38+rdj/fmwWvz5sWD7+LRj/PiyYP35smH996pW/fepVf35smH8+bJg/PirV/z5r138+bRl/PixYvz3sWP8+LJj+/m1Zvv4smP8+LFh/Pm3Z/35tmX9+rts/fq3Z/z5sWD8+Kxe/PahUPzmk0/8wHlO/Lp1T/26cEb98ptP/PSgVPzzoVf896RY/fmyafz5rF39+bBg/fq3avz6tWb89qZU/feqWf36smL9+K1b/PepV/z2pVX9+bNj/fq7bP35tmb9+a9e/fqxYvz4rmH89qRX/fWkV/z2pFT8+bFf/fm0Y/36t2f9+rhp/fmyYfz5sWD8+K9f/fq0Zfz7uWn8+q9f/PeoWfz2qVv896pb/PiuYPz4sGP89qlf+/OWTPzylEj8749G++6RSfvzoFT8+LNi/Pq0Yvz6u2z8+bBd/Pm1Zfz4s2P8+LNi/PizY/z6uWn8+r1v/Pq5bPz5um/7969i/PemVvz2nk389Z1P+/OaTvz0m1D89J5T/PWgVPz1olj89aVd/PaoYPz2qmH896lc/PmvYP34rVz996lY/PitXPv4rlz796xd/PmzZvz6t2n8+sB7+/m9d/z5rFf996lX/PqzZfz4tWr8+K9f/Pq3Zfz6tWL8+bJf/PixXfz5uWz8+rZi/fmuWPz4rlv8961b/fmyYP35sF7996pW/fmuXP35sV/8+K1a/fmxYPz7u238+rtu/PitXPz4sWH896pY/PivXfz5s2H8+bRi/Pq4Z/z6umr8+7lp/PqyYPz5rVv896xd/PWpW/zqn1r8wHdK/L1yRfzfjEz8+Klc/PSiVvz0pVz8+a9j/fqzY/35sGH9+rdp/fm4bfz4q1r89qlY/fiyZPz5sWH996RR/fiuYP34rFv8+bRl/Pm1Zvz3pVX896ZW/PejU/30nlH99aFS/PWoW/33rWL8+rVm/fq4avz7t2f8+rdn/PmzY/35sF79+K1b/PqzYvz7s2P8+a9f+/irXfv4qFj7+LBh+/iwY/z4rmP89ZtQ/PKRRfzzmk788p1U+/WjWPv4rWD896xa/PepVvz5smD8+bRl/ParXPzzoVP89ahZ/Pi4bfz5tmr8+bZn/PitXvz0nU788pxT+/WhWPz1nVH89KBT/PKVR/z1o1j8+K9o/PetZvz4r2n89KRb/PWmWvz2p1j8+bZo/PiqVvz4rVr8+LFf/PiuXfz5sWD8+bBf/Pq8cfz6um78+rFh+/mtWvz5rlr9+bJf/Pq0Yvz6s2H9+7Zk/Pu7af37u2r9+rlp/Pq/c/z6uGj8+KxW/PesV/z4q1f8961c/PixYfz5sV/8+rdn/Pq1Zfz6smH9+rZp/frAd/z4qlb8+K1c/PmwYPz4rl789qta/PixXvz6s2D8+7tq/Pu9bvz7uWf8+7Zi/Pu3Zvz6smD8+LJi/PWnVvz5rVz89apf/POjWvz7r2D8+Kpa/fmsXv35sWP9+rNl/Pm1Z/z4smX8+LBg/PiwYfz4smT8965f/fivYP33qFf896ZW/Pq7cf34q138+KZX/PeoW/z1nlD89aBS/POXSPz3o1P9+ata/PmxYvz6tGf8+7xu/Pq2Zfz6vXD8+7lr/Pq5a/z6tWT8+KtX/PipV/35rFr8+a9f/PqzZvz6sWP8+a5g+/afU/vzmlD89JpP+/WcTvz3q1z89q5h/PepWvz3q1r8+K5c/PixYfzxmU788ZJI/fGUSfzymk789qlc/PizZvz3rF78+LJn/PWgVfz0l0z78ZRL+/GaU/z3olb89qFX/PahWPz2p1389aJX/fWhV/z1pFr89qlc/PitXvz3qlr8+Kxa/PirWP34r178+K1b/PisXPz6vXT8+KtZ/PmzY/z4qlX896tW/Pm0Y/z6tmX9+LFf/fmzYP35tGP9+rxu/PvBdv37vnH9+79z/Pq4Zv35tGP896ZP/PalT/z5u2/8+rRl/Pm3avz5tmj8+rlr/PmzYfz6t2j9+rhp/fiwX/z3rVz896pX/PeqVvz4sWH7+bBe/Pq1Y/37u2v9+7ln/Pu0Yfz6uGb8+75t/Py4Zvz6tWX896xd/PivYPz4rl78+a9e/Pu5a/z7vHH8+rZr/PqvX/z5rVv8+Kxb/PetXvz3rF38+LJj/Pm3avz5v3j896xf/PahT/z4qFj8+bFk/Pq0Z/z4qFn896BS/POcUPzzlkj89p9R/PKcUPzljEj85Y1L/PemVvz7tmb8+rVi/PmzYvz6uWv8+bNk/Pm1Zvz5s2T8+LBh/PmzZf34sGD9+Kpa/Pq3a/z4qFv885pO/POXTPz0m1H89J5R/PelVPz4r1/997Jj/PevXvz4sWD89aVZ/O+UTfzujEX89J1T/PelWPz6uW38+rlt/PauY/zzoVb88p9W/PWiWPzuikL785ZO+/OZUPz2pVj9+Kxg/PWhV/z2qF/89KBU/fSeUPz2plf8+LRm/PerW/z4q1v8+bJh/PqyYPz6uWr8+rNj/PmuXvz4s2P8+LRn+/mxYPz5umz9+71v/fmwXfz5sF38+bNh/fi1Zf35s2D8+7tq/Pq2Y/36uWn8+7ln/fq1Yfz5sFz8+bNh/Pq6bfz7wHf8+rRi/PrAePz5tmv8+7ps/Pq4aPz5sF78+K1b/PesWv34s2P9+bJg/fm0Y/z5tWX8+bRk/Pm3Zvz7uGX8+7hl/Pu2ZPz9vWv8+rhl/fmvXPz5r138+rVm/Pu2Z/z7um38+r1x/Pq0ZPz6tGP8+bFh/PmzY/z5tWf896pa/Pi1aPz4rmD8+Kxc/PiuYPz4qVv89J1O/PanXPz4tnH8+LBl/PWfUPz0nE/89aJW/PSdUPz1oFL8+Klb/POkWP3Wez/924NE/fisXPz7t2b9+rdm/Pq6bPz5tWX8+K5d/PesWvz4rlz9/Lpu/P25bPz4sGL89qha/PahUf3znVH98plN/PWfUfz2o1X8+Kxb/PmzYv35tWb8+LFh/PivXPz5tmb88ZpR/O6OR/v1pFj896ha/Pu5a/z6vXD896ha/PanXvzxm1X88JBH+/CSSPvzn1b8965k/PapXvz2olP89aFU/PSgVfz3qV389qdZ/PerWvz4r139+KxX/PqyX/z6uGv8+7xv/Pu1Y/z6tWX8+rZo/PmxYvz4r1/896pY/PeuXfz6t2f9+rRh/firVvz5tWX8+LBd/fiwXfz6umv9+7xr/fy9bPz6t2T8+bFc/fmtV/z6tWT8+r1y+/rGg/z6u2/8+8N6/Pq4a/z5s2j8+rtv/fqwXPz5rlv8+K5e/PixYfz4sWH8+bVl/Pq1Y/35uGn8+bZn/Pm0Yvz6tGD8+7pm+/vBdvzsrWv89rlx/fm1Zfz4rl38+bJh/Pu9b/z6vG/8+rhr/PqxYPv7vG38+a5d/PmvXvz4rFv996tc/Pm4bPz4rF/8+Kxg/PirXPv2olP896VW/PeuZPz3rWP89p9T/PWiV/z0n1P89aZb/PWlWvz2pVb896pX/PitWvz1r2T99rFm/fmxYP36t2X8+LJf/PetW/z4sGH7+rlt/Pq9dfz4t278359l/OCYXPz2ql/89qpd/PSgUfzxlUj99KBS/fiuXf35r138+rho/Pq7bfz4sGD9+K9e/Pi3Zvz3qlj8855S/ParX/z3p1f8+rtu/PqyZfz3plf89JpO/PKYTvzvjUT88ZpR+/GaUvv2rWL89aFT/PamWfz3p1j99q1i/POhU/31olL89aFP/PisWfz5sF38+LBe/fm4av36t2f8+7xu/PmtXPz6uGn8+LJf/faoVvz4sGH8+KhW/PixYf34q1f8+KxY/Pq6av37uWj9+7xs/Pq8bf36uWn8+rpq/fq4ZPz6s1/9+7Vj/fy6avz7wnf8+rtv/Pm3aPv5uGz8+7pu/Pm0Zvz5s2T8+a9e/PirWvz5sWH8+rdp/Pq4afz5smH8+bRj/PmvXP35s2L8+bBe+/u9bfz7vGz8+7pq/MiDUfuhWz782I9V/P68bvz5unD8+rtv/Pm2Zv32rV389qtd/PmwXvz6tWP8+apX/Pq1Zfz5s2X9+a1g/PeqXfz2olT89qVY/PWeT/z3p1n8+atd/PaiVfz2p1v8+Kle/PemWvzznVD8851Q/fiuYf35s2b8+bJh/PiyYPz6t2b9+r1y/PmzZPz6s2P8+K5f+/iuYfv6vnX8/MJ3/PO4c/zOjV38y35M+7RnPfzWhkf8+6lW/ParXvz2qFr896pb/PitXP34r1/8+7Rj/Pq2Z/34sWH9+a9b/PetW/z1pFP8+rdp/Pq8bf34qln9+blt/PWjV/z1plj89aFU/PaiVvv0o1r8+b1z/Pq0Z/z3rWL89KJV/PakWPz3qVz896tb/fevX/z3rl3897Bg/PiwXvz4tmr8+bx0/Pm4a/z5tmb8+bBd/PeoVvz4smX89qhV/PanVv31plX8961c/fiuW/z4smD9+LFg/fiwXv35s2D8+7Vg/fq3Zfz6uGf9+rZl/Pq6avz6uWj8+7tr/Pu/cv37wHX8+rZm/PmyYvz4sGD796lX+/muX/v5smT8+blv/PrAefz6t2r8+bNj/PmzYvz5tGT8+rNi/Pq0Y/35tGT8+rZm+/itWvz2pVD89KRU/NiLUfzRh1P876Vf/PuxYvz4rl7896tb/PiwYvz4r2H9+LFk/PizZfz5sWD7+bRm/Pq7bvz5tGb8+Ktc/PalWPz2o1b89ZxM/PevZfz6unL8+q1e/fmyaPz3pFf89qVY/PakVfz2qlv9+K9g/PixYvz4sGD8+rFh/Pq7bPz5smH8+bFh/PisW/v6vHT8+b12+/m+ePv5u3P8+qlS/OeURv2+dUf8w3pO/L1yRvzkkU3896FP/PetXfz5s2T8+K1d/fivXv34rl39+bNj/Pi0ZPz3qFT89KVT/POhT/z1p1b8+rlq/fq0Yv36tmb9+bdp/Pi1aPz3r2H8+bFh/Pq5bfz5uG7896xf/PatXfz2pVX8965i/PexZv34tGf8+bJg/PexYPz4uGv7961d+/epVfv3rl779aZW+/eqWvv4sGL8+bVn/Pq2Z/z0oFD8965i/PewYvz2pFP89qlX/PeqVv34r13896tZ/fmzYf34s2H9+LBc/fq1Yvz6t2X9+rdm/Pm5avz5uWr7+rho/PvCef35tGT8+rVl/Pq1Zfz4rV37965g+vezafr5vXf7+r52/Pq1Z/z4sF/8+LBg/fmyYfz5tGT8+a9e/PmwYPz5sWL89qRV/PSeT/z1pVb89p9O/PeeTfz6qVv8/Lpu/PmxZPz5s2f89q1j/PaoXPz2qVn897Bi/fq+cvz6t2j8+rNh/Pm6bPz2qlz8855P/Pi1a/34q1389qtg/PasYf34rmH89qpc/fajU/z4rF399aFP/farWv35s2P8+K1a/fesWfz4rl38+K1b/Pq3aPv6uGr7+bRn+/rDf/z4uXP89adY/PaxZPz5sWL8+a9f/PmuXvzqm1D84JNR/PClXfz6rV7897Fk/fm3avz5t2j8+Kxb/fevX/z2rF38+LNj/PatXPzzoE/786JT/PSrXfz1rmH8+LRk/PmyYfz4r1v8+rdl/PeoVvz2plb8+bJk+/q7bvz3rmH89aZY/PWoWvz3rF38+bls/Pm0Zf35s2H9+bNh/Pm0Zfv3rF379alY+/erWfv5uGr7+q5d+/itXvz0pVf89aNU/PelVvzznVD89aZY/PatYPz1qFn896lX/fetW/z2rFv9+LFg/fixX/34sV79+LFg/fmyXvz5tmT9+rhn/Pm2Zvz4smL8+rVj/PmzY/35sGD8+q1a/PizZPz4s2X7+siI+/m4b/v5tGX8+7hn/PmtWv34sF39+bNi/Pm0ZPz3q1v896dZ/PelV/z0n1L88ZVI/PWmXPz2o1j896NV/PeoWfz2plb89qBQ/PisXfz4rWD89aNX/ParYPz3q1z8+bVo/Pq2Zv35sWD8+LBd/fiwXfz4r1/8+bhr/Pq9cf37u2/9+790/fq5a/z5sWH8+LFi/fivX/35smH9+LBf/Pm0Zfz4sF/99qpZ/PesW/z5smH8+rFg/PmxYPv4t2v8+blv/Pi4cPz1ql379q9j+/ewYfz2rFz996hW/fesW/z6smD8+qdQ/Pq1Zfz4r179+bFh/Pm1Zvz4sWH89qpa/ParWvz3rV789qpa/PWkUvz0o1P89qRT+/axZvvzpVj89q9e/PexX/z5tWX776lf/OSYVv3fjUv886ZZ/PiwYPz1qVr8961d/PmwXvz6vnD8+rdl/PmzYPz4tGP8+bhp/PmzYvz3rmD89rJk/Pm1ZPz5smP76Z1V+++tZ/z0pVj88ZlK/PWlV/z2pFf89qtf/fauYfz1rF389ahX/fevXv33smH9+LRl/fmxYPz5uGj8+rNh/fm0ZP35tmX9+LJh/PavYfz1q1389qlX/PevYPz3sGP8+rpw/PvFgvz7w3z8+LFj+/muXPz6tmT8+bZl/PelUPz4sF7896hX/PagUPz2pFf89Z5R/PObUPzymE/89KBV/PejVv33pln896VY+/emWPz1nVD89adf/PanXPz1olb89aVa/PasX/z4sGD8+a9f/Pm4a/z5sF38+bNh/Pq4Zfz6umn8+rxs/Pu9bfz8v3H9+7pq/Pu4ZP36tGD8+bFd/fm0Yf34s2H9+rlp/PewX/34tGT896pX/PaoV/z3smX8+bJi/fm2aPz4um/8+bdr/PepV/z5uW78+btx+/euX/z1qlr89qpa/ParWfz4sV/8+LZn/PmzY/z5t2n9+LBf/PetXPz4s2X896ta/PevYPz3rmH89KdY/POjU/z0olH89qxe/PWnWvvulkn8"),
+"format": "RGBA8",
+"height": 56,
+"mipmaps": false,
+"width": 120
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_o1v0h"]
+image = SubResource("Image_gfpvo")
+
+[node name="BarrioBorder" type="Node2D" unique_id=746526578]
+z_index = -2
+script = ExtResource("1_qskof")
+
+[node name="GroundBackdrop" type="Polygon2D" parent="." unique_id=682988624]
+z_index = -2
+color = Color(0.40784314, 0.48235294, 0.2509804, 1)
+polygon = PackedVector2Array(-2476.8, 64, 128, -1238.4, 2732.8, 64, 128, 1366.4, -2476.8, 64)
+
+[node name="DecorativeForestFloor" type="TileMapLayer" parent="." unique_id=829847787]
+texture_filter = 2
+tile_map_data = PackedByteArray("AAD3//f/AAAAAAAAAAD3//j/AAAAAAAAAAD3//n/AAAAAAAAAAD3//r/AAAAAAAAAAD3//v/AAAAAAAAAAD3//z/AAAAAAAAAAD3//3/AAAAAAAAAAD3//7/AAAAAAAAAAD3////AAAAAAAAAAD3/wAAAAAAAAAAAAD3/wEAAAAAAAAAAAD3/wIAAAAAAAAAAAD3/wMAAAAAAAAAAAD3/wQAAAAAAAAAAAD3/wUAAAAAAAAAAAD3/wYAAAAAAAAAAAD3/wcAAAAAAAAAAAD3/wgAAAAAAAAAAAD3/wkAAAAAAAAAAAD4//f/AAAAAAAAAAD4//j/AAAAAAAAAAD4//n/AAAAAAAAAAD4//r/AAAAAAAAAAD4//v/AAAAAAAAAAD4//z/AAAAAAAAAAD4//3/AAAAAAAAAAD4//7/AAAAAAAAAAD4////AAAAAAAAAAD4/wAAAAAAAAAAAAD4/wEAAAAAAAAAAAD4/wIAAAAAAAAAAAD4/wMAAAAAAAAAAAD4/wQAAAAAAAAAAAD4/wUAAAAAAAAAAAD4/wYAAAAAAAAAAAD4/wcAAAAAAAAAAAD4/wgAAAAAAAAAAAD4/wkAAAAAAAAAAAD5//f/AAAAAAAAAAD5//j/AAAAAAAAAAD5//n/AAAAAAAAAAD5//r/AAAAAAAAAAD5//v/AAAAAAAAAAD5//z/AAAAAAAAAAD5//3/AAAAAAAAAAD5//7/AAAAAAAAAAD5////AAAAAAAAAAD5/wAAAAAAAAAAAAD5/wEAAAAAAAAAAAD5/wIAAAAAAAAAAAD5/wMAAAAAAAAAAAD5/wQAAAAAAAAAAAD5/wUAAAAAAAAAAAD5/wYAAAAAAAAAAAD5/wcAAAAAAAAAAAD5/wgAAAAAAAAAAAD5/wkAAAAAAAAAAAD6//f/AAAAAAAAAAD6//j/AAAAAAAAAAD6//n/AAAAAAAAAAD6//r/AAAAAAAAAAD6//v/AAAAAAAAAAD6//z/AAAAAAAAAAD6//3/AAAAAAAAAAD6//7/AAAAAAAAAAD6////AAAAAAAAAAD6/wAAAAAAAAAAAAD6/wEAAAAAAAAAAAD6/wIAAAAAAAAAAAD6/wMAAAAAAAAAAAD6/wQAAAAAAAAAAAD6/wUAAAAAAAAAAAD6/wYAAAAAAAAAAAD6/wcAAAAAAAAAAAD6/wgAAAAAAAAAAAD6/wkAAAAAAAAAAAD7//f/AAAAAAAAAAD7//j/AAAAAAAAAAD7//n/AAAAAAAAAAD7//r/AAAAAAAAAAD7/wYAAAAAAAAAAAD7/wcAAAAAAAAAAAD7/wgAAAAAAAAAAAD7/wkAAAAAAAAAAAD8//f/AAAAAAAAAAD8//j/AAAAAAAAAAD8//n/AAAAAAAAAAD8//r/AAAAAAAAAAD8/wYAAAAAAAAAAAD8/wcAAAAAAAAAAAD8/wgAAAAAAAAAAAD8/wkAAAAAAAAAAAD9//f/AAAAAAAAAAD9//j/AAAAAAAAAAD9//n/AAAAAAAAAAD9//r/AAAAAAAAAAD9/wYAAAAAAAAAAAD9/wcAAAAAAAAAAAD9/wgAAAAAAAAAAAD9/wkAAAAAAAAAAAD+//f/AAAAAAAAAAD+//j/AAAAAAAAAAD+//n/AAAAAAAAAAD+//r/AAAAAAAAAAD+/wYAAAAAAAAAAAD+/wcAAAAAAAAAAAD+/wgAAAAAAAAAAAD+/wkAAAAAAAAAAAD///f/AAAAAAAAAAD///j/AAAAAAAAAAD///n/AAAAAAAAAAD///r/AAAAAAAAAAD//wYAAAAAAAAAAAD//wcAAAAAAAAAAAD//wgAAAAAAAAAAAD//wkAAAAAAAAAAAAAAPf/AAAAAAAAAAAAAPj/AAAAAAAAAAAAAPn/AAAAAAAAAAAAAPr/AAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAABAPf/AAAAAAAAAAABAPj/AAAAAAAAAAABAPn/AAAAAAAAAAABAPr/AAAAAAAAAAABAAYAAAAAAAAAAAABAAcAAAAAAAAAAAABAAgAAAAAAAAAAAABAAkAAAAAAAAAAAACAPf/AAAAAAAAAAACAPj/AAAAAAAAAAACAPn/AAAAAAAAAAACAPr/AAAAAAAAAAACAAYAAAAAAAAAAAACAAcAAAAAAAAAAAACAAgAAAAAAAAAAAACAAkAAAAAAAAAAAADAPf/AAAAAAAAAAADAPj/AAAAAAAAAAADAPn/AAAAAAAAAAADAPr/AAAAAAAAAAADAAYAAAAAAAAAAAADAAcAAAAAAAAAAAADAAgAAAAAAAAAAAADAAkAAAAAAAAAAAAEAPf/AAAAAAAAAAAEAPj/AAAAAAAAAAAEAPn/AAAAAAAAAAAEAPr/AAAAAAAAAAAEAAYAAAAAAAAAAAAEAAcAAAAAAAAAAAAEAAgAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAPf/AAAAAAAAAAAFAPj/AAAAAAAAAAAFAPn/AAAAAAAAAAAFAPr/AAAAAAAAAAAFAAYAAAAAAAAAAAAFAAcAAAAAAAAAAAAFAAgAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAPf/AAAAAAAAAAAGAPj/AAAAAAAAAAAGAPn/AAAAAAAAAAAGAPr/AAAAAAAAAAAGAPv/AAAAAAAAAAAGAPz/AAAAAAAAAAAGAP3/AAAAAAAAAAAGAP7/AAAAAAAAAAAGAP//AAAAAAAAAAAGAAAAAAAAAAAAAAAGAAEAAAAAAAAAAAAGAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAGAAQAAAAAAAAAAAAGAAUAAAAAAAAAAAAGAAYAAAAAAAAAAAAGAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAPf/AAAAAAAAAAAHAPj/AAAAAAAAAAAHAPn/AAAAAAAAAAAHAPr/AAAAAAAAAAAHAPv/AAAAAAAAAAAHAPz/AAAAAAAAAAAHAP3/AAAAAAAAAAAHAP7/AAAAAAAAAAAHAP//AAAAAAAAAAAHAAAAAAAAAAAAAAAHAAEAAAAAAAAAAAAHAAIAAAAAAAAAAAAHAAMAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAHAAcAAAAAAAAAAAAHAAgAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAPf/AAAAAAAAAAAIAPj/AAAAAAAAAAAIAPn/AAAAAAAAAAAIAPr/AAAAAAAAAAAIAPv/AAAAAAAAAAAIAPz/AAAAAAAAAAAIAP3/AAAAAAAAAAAIAP7/AAAAAAAAAAAIAP//AAAAAAAAAAAIAAAAAAAAAAAAAAAIAAEAAAAAAAAAAAAIAAIAAAAAAAAAAAAIAAMAAAAAAAAAAAAIAAQAAAAAAAAAAAAIAAUAAAAAAAAAAAAIAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAIAAgAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAPf/AAAAAAAAAAAJAPj/AAAAAAAAAAAJAPn/AAAAAAAAAAAJAPr/AAAAAAAAAAAJAPv/AAAAAAAAAAAJAPz/AAAAAAAAAAAJAP3/AAAAAAAAAAAJAP7/AAAAAAAAAAAJAP//AAAAAAAAAAAJAAAAAAAAAAAAAAAJAAEAAAAAAAAAAAAJAAIAAAAAAAAAAAAJAAMAAAAAAAAAAAAJAAQAAAAAAAAAAAAJAAUAAAAAAAAAAAAJAAYAAAAAAAAAAAAJAAcAAAAAAAAAAAAJAAgAAAAAAAAAAAAJAAkAAAAAAAAAAAA=")
+tile_set = SubResource("TileSet_onwev")
+
+[node name="EarthBanks" type="Node2D" parent="." unique_id=1272853475]
+
+[node name="BankLine_0" type="Line2D" parent="EarthBanks" unique_id=590244075]
+points = PackedVector2Array(-1280, 64, 128, -640)
+width = 13.0
+default_color = Color(0.50980395, 0.3882353, 0.24705882, 1)
+
+[node name="BankLine_1" type="Line2D" parent="EarthBanks" unique_id=1339081955]
+points = PackedVector2Array(128, -640, 1536, 64)
+width = 13.0
+default_color = Color(0.50980395, 0.3882353, 0.24705882, 1)
+
+[node name="BankLine_3" type="Line2D" parent="EarthBanks" unique_id=665839069]
+points = PackedVector2Array(128, 768, -1280, 64)
+width = 13.0
+default_color = Color(0.50980395, 0.3882353, 0.24705882, 1)
+
+[node name="ForestSprites" type="Node2D" parent="." unique_id=1139658882]
+z_index = 2
+y_sort_enabled = true
+
+[node name="BorderTree_1" type="Sprite2D" parent="ForestSprites" unique_id=606639827]
+position = Vector2(-1292.7659, 23.675243)
+scale = Vector2(0.7615768, 0.7615768)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_1" type="Sprite2D" parent="ForestSprites" unique_id=1379924362]
+position = Vector2(-1206.6931, -6.9918137)
+scale = Vector2(1.0221868, 1.0221868)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_2" type="Sprite2D" parent="ForestSprites" unique_id=1693574264]
+position = Vector2(-1125.1334, -55.54168)
+scale = Vector2(0.7863226, 0.7863226)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_3" type="Sprite2D" parent="ForestSprites" unique_id=1421338180]
+position = Vector2(-1017.4092, -102.754715)
+scale = Vector2(0.99827564, 0.99827564)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_4" type="Sprite2D" parent="ForestSprites" unique_id=1253196378]
+position = Vector2(-947.20905, -129.36891)
+scale = Vector2(0.7925956, 0.7925956)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_5" type="Sprite2D" parent="ForestSprites" unique_id=713474927]
+position = Vector2(-863.7743, -177.44397)
+scale = Vector2(0.96828765, 0.96828765)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_6" type="Sprite2D" parent="ForestSprites" unique_id=1242381887]
+position = Vector2(-775.4995, -222.79974)
+scale = Vector2(0.84134877, 0.84134877)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_7" type="Sprite2D" parent="ForestSprites" unique_id=929988253]
+position = Vector2(-674.6512, -274.32867)
+scale = Vector2(0.9004608, 0.9004608)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_8" type="Sprite2D" parent="ForestSprites" unique_id=1032487730]
+position = Vector2(-583.50977, -328.84692)
+scale = Vector2(0.9238709, 0.9238709)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_2" type="Sprite2D" parent="ForestSprites" unique_id=989195433]
+position = Vector2(-494.13977, -364.02017)
+scale = Vector2(0.89502203, 0.89502203)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_3" type="Sprite2D" parent="ForestSprites" unique_id=385647810]
+position = Vector2(-425.756, -401.929)
+scale = Vector2(0.82392466, 0.82392466)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_9" type="Sprite2D" parent="ForestSprites" unique_id=1643088894]
+position = Vector2(-334.57117, -446.41357)
+scale = Vector2(0.9738174, 0.9738174)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_10" type="Sprite2D" parent="ForestSprites" unique_id=1475060680]
+position = Vector2(-241.73912, -500.84085)
+scale = Vector2(0.7649127, 0.7649127)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_11" type="Sprite2D" parent="ForestSprites" unique_id=1359589271]
+position = Vector2(-139.74042, -543.1954)
+scale = Vector2(1.0460029, 1.0460029)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_12" type="Sprite2D" parent="ForestSprites" unique_id=1141064853]
+position = Vector2(-57.769062, -578.2792)
+scale = Vector2(0.83257914, 0.83257914)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_13" type="Sprite2D" parent="ForestSprites" unique_id=2071547923]
+position = Vector2(20.460403, -611.2303)
+scale = Vector2(1.043405, 1.043405)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_14" type="Sprite2D" parent="ForestSprites" unique_id=656649010]
+position = Vector2(110.17696, -660.9744)
+scale = Vector2(0.91062206, 0.91062206)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_4" type="Sprite2D" parent="ForestSprites" unique_id=351136377]
+position = Vector2(-1302.4656, -8.238892)
+scale = Vector2(0.85158247, 0.85158247)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_5" type="Sprite2D" parent="ForestSprites" unique_id=2057764442]
+position = Vector2(-1222.1804, -55.01298)
+scale = Vector2(0.8022558, 0.8022558)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_6" type="Sprite2D" parent="ForestSprites" unique_id=542686222]
+position = Vector2(-1124.9458, -90.88792)
+scale = Vector2(0.8563948, 0.8563948)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_7" type="Sprite2D" parent="ForestSprites" unique_id=1011639640]
+position = Vector2(-1048.5862, -139.10344)
+scale = Vector2(0.9120688, 0.9120688)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_8" type="Sprite2D" parent="ForestSprites" unique_id=2147214206]
+position = Vector2(-961.95013, -182.60538)
+scale = Vector2(0.9178003, 0.9178003)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_9" type="Sprite2D" parent="ForestSprites" unique_id=2030223641]
+position = Vector2(-868.7105, -219.94907)
+scale = Vector2(0.78195775, 0.78195775)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_10" type="Sprite2D" parent="ForestSprites" unique_id=428523388]
+position = Vector2(-772.60974, -272.036)
+scale = Vector2(0.7495077, 0.7495077)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_11" type="Sprite2D" parent="ForestSprites" unique_id=1195677114]
+position = Vector2(-712.09064, -308.91794)
+scale = Vector2(0.7483705, 0.7483705)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_12" type="Sprite2D" parent="ForestSprites" unique_id=1625729492]
+position = Vector2(-610.4958, -357.1612)
+scale = Vector2(0.8374625, 0.8374625)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_13" type="Sprite2D" parent="ForestSprites" unique_id=379221839]
+position = Vector2(-528.0471, -393.73978)
+scale = Vector2(0.8615269, 0.8615269)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_14" type="Sprite2D" parent="ForestSprites" unique_id=1955533753]
+position = Vector2(-441.54803, -441.3893)
+scale = Vector2(0.9290443, 0.9290443)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_15" type="Sprite2D" parent="ForestSprites" unique_id=741964693]
+position = Vector2(-342.99686, -490.9198)
+scale = Vector2(0.755721, 0.755721)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_16" type="Sprite2D" parent="ForestSprites" unique_id=2005609440]
+position = Vector2(-261.30862, -536.31195)
+scale = Vector2(0.842346, 0.842346)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_17" type="Sprite2D" parent="ForestSprites" unique_id=222511136]
+position = Vector2(-179.34279, -573.3916)
+scale = Vector2(0.7705393, 0.7705393)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_18" type="Sprite2D" parent="ForestSprites" unique_id=81084880]
+position = Vector2(-81.90359, -627.7381)
+scale = Vector2(0.8954371, 0.8954371)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_19" type="Sprite2D" parent="ForestSprites" unique_id=1462056396]
+position = Vector2(-6.0701485, -655.3199)
+scale = Vector2(0.7258622, 0.7258622)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_20" type="Sprite2D" parent="ForestSprites" unique_id=758545011]
+position = Vector2(94.05904, -707.8819)
+scale = Vector2(0.90021265, 0.90021265)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_21" type="Sprite2D" parent="ForestSprites" unique_id=1633545785]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1337.9417, -68.8047)
+scale = Vector2(0.8385341, 0.8385341)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_22" type="Sprite2D" parent="ForestSprites" unique_id=1069066178]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1246.3271, -111.20283)
+scale = Vector2(0.84165895, 0.84165895)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_23" type="Sprite2D" parent="ForestSprites" unique_id=939373984]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1174.9735, -134.53894)
+scale = Vector2(0.75572973, 0.75572973)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_24" type="Sprite2D" parent="ForestSprites" unique_id=1470115776]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1075.3628, -202.57813)
+scale = Vector2(0.8044966, 0.8044966)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_25" type="Sprite2D" parent="ForestSprites" unique_id=1588358617]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-987.88904, -245.01997)
+scale = Vector2(0.8619945, 0.8619945)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_26" type="Sprite2D" parent="ForestSprites" unique_id=636970960]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-895.0666, -289.29022)
+scale = Vector2(0.8234565, 0.8234565)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_27" type="Sprite2D" parent="ForestSprites" unique_id=95273539]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-823.0365, -318.32224)
+scale = Vector2(0.81092143, 0.81092143)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_28" type="Sprite2D" parent="ForestSprites" unique_id=272786111]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-733.1604, -353.9061)
+scale = Vector2(0.87922204, 0.87922204)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_29" type="Sprite2D" parent="ForestSprites" unique_id=88557204]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-632.59796, -407.83536)
+scale = Vector2(0.9017451, 0.9017451)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_30" type="Sprite2D" parent="ForestSprites" unique_id=1384571798]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-556.2077, -452.0177)
+scale = Vector2(0.8244669, 0.8244669)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_31" type="Sprite2D" parent="ForestSprites" unique_id=446760447]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-462.80786, -491.33527)
+scale = Vector2(0.76364434, 0.76364434)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_32" type="Sprite2D" parent="ForestSprites" unique_id=350868388]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-367.7409, -557.23376)
+scale = Vector2(0.8361404, 0.8361404)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_33" type="Sprite2D" parent="ForestSprites" unique_id=1295830686]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-276.8338, -583.1582)
+scale = Vector2(0.7569607, 0.7569607)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_34" type="Sprite2D" parent="ForestSprites" unique_id=1174614995]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-197.20068, -642.66394)
+scale = Vector2(0.8479675, 0.8479675)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_35" type="Sprite2D" parent="ForestSprites" unique_id=2021912094]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-116.97808, -663.39276)
+scale = Vector2(0.93492264, 0.93492264)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_36" type="Sprite2D" parent="ForestSprites" unique_id=247735203]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-29.664219, -711.43164)
+scale = Vector2(0.86425745, 0.86425745)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_37" type="Sprite2D" parent="ForestSprites" unique_id=70610638]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(54.9308, -769.7346)
+scale = Vector2(0.73204905, 0.73204905)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_15" type="Sprite2D" parent="ForestSprites" unique_id=726911458]
+position = Vector2(139.13898, -662.27795)
+scale = Vector2(0.8038203, 0.8038203)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_38" type="Sprite2D" parent="ForestSprites" unique_id=900594076]
+position = Vector2(228.92154, -618.48096)
+scale = Vector2(0.84184146, 0.84184146)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_16" type="Sprite2D" parent="ForestSprites" unique_id=243250388]
+position = Vector2(329.72403, -576.8257)
+scale = Vector2(0.7841518, 0.7841518)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_39" type="Sprite2D" parent="ForestSprites" unique_id=1975870541]
+position = Vector2(409.86392, -542.8148)
+scale = Vector2(0.8879457, 0.8879457)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_40" type="Sprite2D" parent="ForestSprites" unique_id=1866283723]
+position = Vector2(507.9013, -490.88174)
+scale = Vector2(0.73574185, 0.73574185)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_17" type="Sprite2D" parent="ForestSprites" unique_id=614247351]
+position = Vector2(596.4274, -444.6167)
+scale = Vector2(0.88552547, 0.88552547)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_18" type="Sprite2D" parent="ForestSprites" unique_id=652461345]
+position = Vector2(658.704, -402.38336)
+scale = Vector2(0.7888294, 0.7888294)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_41" type="Sprite2D" parent="ForestSprites" unique_id=813668612]
+position = Vector2(774.32733, -362.89456)
+scale = Vector2(0.88399655, 0.88399655)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_19" type="Sprite2D" parent="ForestSprites" unique_id=1009192357]
+position = Vector2(847.24274, -318.97708)
+scale = Vector2(1.0214367, 1.0214367)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_42" type="Sprite2D" parent="ForestSprites" unique_id=1370709070]
+position = Vector2(929.654, -281.18427)
+scale = Vector2(0.75115055, 0.75115055)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_43" type="Sprite2D" parent="ForestSprites" unique_id=1474997608]
+position = Vector2(1013.94904, -239.6118)
+scale = Vector2(0.92263836, 0.92263836)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_44" type="Sprite2D" parent="ForestSprites" unique_id=1048109721]
+position = Vector2(1108.91, -188.75336)
+scale = Vector2(0.8641864, 0.8641864)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_45" type="Sprite2D" parent="ForestSprites" unique_id=877430397]
+position = Vector2(1208.7333, -136.04054)
+scale = Vector2(0.8866687, 0.8866687)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_20" type="Sprite2D" parent="ForestSprites" unique_id=68288288]
+position = Vector2(1295.5994, -93.38953)
+scale = Vector2(0.9530217, 0.9530217)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_21" type="Sprite2D" parent="ForestSprites" unique_id=1462749774]
+position = Vector2(1378.11, -59.15407)
+scale = Vector2(0.8630052, 0.8630052)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_22" type="Sprite2D" parent="ForestSprites" unique_id=608492505]
+position = Vector2(1463.2189, -3.0978622)
+scale = Vector2(0.9821633, 0.9821633)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderTree_46" type="Sprite2D" parent="ForestSprites" unique_id=640591538]
+position = Vector2(1549.4429, 37.11416)
+scale = Vector2(0.82169735, 0.82169735)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_47" type="Sprite2D" parent="ForestSprites" unique_id=1600175631]
+position = Vector2(166.64178, -717.28357)
+scale = Vector2(0.72334975, 0.72334975)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_48" type="Sprite2D" parent="ForestSprites" unique_id=1433579283]
+position = Vector2(255.77446, -660.8828)
+scale = Vector2(0.75688607, 0.75688607)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_49" type="Sprite2D" parent="ForestSprites" unique_id=1087768687]
+position = Vector2(327.2486, -631.3221)
+scale = Vector2(0.8484835, 0.8484835)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_50" type="Sprite2D" parent="ForestSprites" unique_id=461476878]
+position = Vector2(436.2241, -580.00696)
+scale = Vector2(0.89767474, 0.89767474)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_51" type="Sprite2D" parent="ForestSprites" unique_id=983927453]
+position = Vector2(510.4785, -544.2994)
+scale = Vector2(0.9304495, 0.9304495)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_52" type="Sprite2D" parent="ForestSprites" unique_id=1941595592]
+position = Vector2(610.5289, -482.1691)
+scale = Vector2(0.7570861, 0.7570861)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_53" type="Sprite2D" parent="ForestSprites" unique_id=563165887]
+position = Vector2(698.2311, -436.45462)
+scale = Vector2(0.8006815, 0.8006815)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_54" type="Sprite2D" parent="ForestSprites" unique_id=2097632292]
+position = Vector2(771.56396, -399.87805)
+scale = Vector2(0.7492405, 0.7492405)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_55" type="Sprite2D" parent="ForestSprites" unique_id=221404119]
+position = Vector2(972.03876, -316.2035)
+scale = Vector2(0.93765175, 0.93765175)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_56" type="Sprite2D" parent="ForestSprites" unique_id=1556047481]
+position = Vector2(1047.963, -260.85477)
+scale = Vector2(0.7639958, 0.7639958)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_57" type="Sprite2D" parent="ForestSprites" unique_id=1725754544]
+position = Vector2(1137.3715, -233.77826)
+scale = Vector2(0.8463839, 0.8463839)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_58" type="Sprite2D" parent="ForestSprites" unique_id=2040760539]
+position = Vector2(1226.1511, -168.54196)
+scale = Vector2(0.90586084, 0.90586084)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_59" type="Sprite2D" parent="ForestSprites" unique_id=89302973]
+position = Vector2(1293.348, -139.88693)
+scale = Vector2(0.8192748, 0.8192748)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_60" type="Sprite2D" parent="ForestSprites" unique_id=268035355]
+position = Vector2(1405.4169, -81.867065)
+scale = Vector2(0.7719596, 0.7719596)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_61" type="Sprite2D" parent="ForestSprites" unique_id=1711557630]
+position = Vector2(1474.8698, -60.832367)
+scale = Vector2(0.9183718, 0.9183718)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_62" type="Sprite2D" parent="ForestSprites" unique_id=168174903]
+position = Vector2(1565.485, -1.0429916)
+scale = Vector2(0.7848432, 0.7848432)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_63" type="Sprite2D" parent="ForestSprites" unique_id=1679105895]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(201.52846, -763.1752)
+scale = Vector2(0.9298428, 0.9298428)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_64" type="Sprite2D" parent="ForestSprites" unique_id=1738958174]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(285.008, -721.10645)
+scale = Vector2(0.879036, 0.879036)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_65" type="Sprite2D" parent="ForestSprites" unique_id=1898280741]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(365.38596, -680.78955)
+scale = Vector2(0.739262, 0.739262)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_66" type="Sprite2D" parent="ForestSprites" unique_id=678807894]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(464.3657, -629.7882)
+scale = Vector2(0.878063, 0.878063)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_67" type="Sprite2D" parent="ForestSprites" unique_id=658795920]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(534.45056, -585.8219)
+scale = Vector2(0.91431123, 0.91431123)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_68" type="Sprite2D" parent="ForestSprites" unique_id=77093216]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(641.27905, -538.17194)
+scale = Vector2(0.93978083, 0.93978083)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_69" type="Sprite2D" parent="ForestSprites" unique_id=1295833046]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(711.4889, -500.00653)
+scale = Vector2(0.82672495, 0.82672495)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_70" type="Sprite2D" parent="ForestSprites" unique_id=2031869036]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(805.89966, -450.91748)
+scale = Vector2(0.8357631, 0.8357631)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_71" type="Sprite2D" parent="ForestSprites" unique_id=1216171847]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(980.2215, -366.42172)
+scale = Vector2(0.93028617, 0.93028617)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_72" type="Sprite2D" parent="ForestSprites" unique_id=1871460599]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1060.8247, -332.76447)
+scale = Vector2(0.8383444, 0.8383444)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_73" type="Sprite2D" parent="ForestSprites" unique_id=2072230934]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1148.4459, -284.16873)
+scale = Vector2(0.8444193, 0.8444193)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_74" type="Sprite2D" parent="ForestSprites" unique_id=1186039669]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1238.5016, -236.23378)
+scale = Vector2(0.7531934, 0.7531934)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_75" type="Sprite2D" parent="ForestSprites" unique_id=1642277484]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1339.2103, -198.8184)
+scale = Vector2(0.91163605, 0.91163605)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_76" type="Sprite2D" parent="ForestSprites" unique_id=1964112249]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1410.296, -155.6217)
+scale = Vector2(0.8753135, 0.8753135)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_77" type="Sprite2D" parent="ForestSprites" unique_id=1262281023]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1498.0243, -105.71164)
+scale = Vector2(0.873228, 0.873228)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_78" type="Sprite2D" parent="ForestSprites" unique_id=761984796]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(1595.1152, -54.230415)
+scale = Vector2(0.87604254, 0.87604254)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="CreekScatter_23" type="Sprite2D" parent="ForestSprites" unique_id=804763725]
+position = Vector2(1596.9504, 185.90088)
+scale = Vector2(0.43229893, 0.43229893)
+texture = ExtResource("6_553ex")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_24" type="Sprite2D" parent="ForestSprites" unique_id=1559094132]
+position = Vector2(1545.0048, 207.72388)
+scale = Vector2(0.36917534, 0.36917534)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_25" type="Sprite2D" parent="ForestSprites" unique_id=1154525624]
+position = Vector2(1491.9333, 227.29526)
+scale = Vector2(0.3583489, 0.3583489)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_26" type="Sprite2D" parent="ForestSprites" unique_id=1673508370]
+position = Vector2(1446.0293, 261.20148)
+scale = Vector2(0.3964553, 0.3964553)
+texture = ExtResource("6_553ex")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_27" type="Sprite2D" parent="ForestSprites" unique_id=1800058350]
+position = Vector2(1393.8572, 282.57153)
+scale = Vector2(0.41754287, 0.41754287)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_28" type="Sprite2D" parent="ForestSprites" unique_id=1248977303]
+position = Vector2(1344.8583, 310.28796)
+scale = Vector2(0.4231837, 0.4231837)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_29" type="Sprite2D" parent="ForestSprites" unique_id=441481875]
+position = Vector2(1291.2922, 328.87036)
+scale = Vector2(0.4028341, 0.4028341)
+texture = ExtResource("6_553ex")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_30" type="Sprite2D" parent="ForestSprites" unique_id=376337748]
+position = Vector2(1245.2075, 362.41498)
+scale = Vector2(0.32673797, 0.32673797)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_31" type="Sprite2D" parent="ForestSprites" unique_id=456528371]
+position = Vector2(1192.8224, 383.35925)
+scale = Vector2(0.44074053, 0.44074053)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_32" type="Sprite2D" parent="ForestSprites" unique_id=312565758]
+position = Vector2(1143.1233, 409.6752)
+scale = Vector2(0.45818287, 0.45818287)
+texture = ExtResource("6_553ex")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_33" type="Sprite2D" parent="ForestSprites" unique_id=1664609427]
+position = Vector2(1090.4376, 430.01822)
+scale = Vector2(0.32994023, 0.32994023)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_34" type="Sprite2D" parent="ForestSprites" unique_id=1342152935]
+position = Vector2(1043.56, 461.97714)
+scale = Vector2(0.3826548, 0.3826548)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_35" type="Sprite2D" parent="ForestSprites" unique_id=1944417971]
+position = Vector2(987.5955, 475.76254)
+scale = Vector2(0.45596048, 0.45596048)
+texture = ExtResource("6_553ex")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_36" type="Sprite2D" parent="ForestSprites" unique_id=1449303848]
+position = Vector2(942.6113, 511.50833)
+scale = Vector2(0.41594282, 0.41594282)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_37" type="Sprite2D" parent="ForestSprites" unique_id=360807314]
+position = Vector2(891.771, 535.54193)
+scale = Vector2(0.39252996, 0.39252996)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_38" type="Sprite2D" parent="ForestSprites" unique_id=1229086216]
+position = Vector2(842.24677, 562.2078)
+scale = Vector2(0.32729432, 0.32729432)
+texture = ExtResource("6_553ex")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_39" type="Sprite2D" parent="ForestSprites" unique_id=1778028578]
+position = Vector2(787.6759, 578.78046)
+scale = Vector2(0.3273543, 0.3273543)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_40" type="Sprite2D" parent="ForestSprites" unique_id=1956253017]
+position = Vector2(738.09924, 605.34143)
+scale = Vector2(0.3921893, 0.3921893)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_41" type="Sprite2D" parent="ForestSprites" unique_id=1403584961]
+position = Vector2(687.65265, 630.1623)
+scale = Vector2(0.38928187, 0.38928187)
+texture = ExtResource("6_553ex")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_42" type="Sprite2D" parent="ForestSprites" unique_id=496413642]
+position = Vector2(638.2681, 657.1076)
+scale = Vector2(0.41602185, 0.41602185)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_43" type="Sprite2D" parent="ForestSprites" unique_id=1487393765]
+position = Vector2(586.2666, 678.81903)
+scale = Vector2(0.4005961, 0.4005961)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_44" type="Sprite2D" parent="ForestSprites" unique_id=193558965]
+position = Vector2(539.5321, 711.06415)
+scale = Vector2(0.40623137, 0.40623137)
+texture = ExtResource("6_553ex")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_45" type="Sprite2D" parent="ForestSprites" unique_id=1215599465]
+position = Vector2(486.08463, 729.88336)
+scale = Vector2(0.39681453, 0.39681453)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_46" type="Sprite2D" parent="ForestSprites" unique_id=1808032966]
+position = Vector2(435.0387, 753.5059)
+scale = Vector2(0.3611575, 0.3611575)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_47" type="Sprite2D" parent="ForestSprites" unique_id=1459894626]
+position = Vector2(386.55325, 782.24945)
+scale = Vector2(0.4280017, 0.4280017)
+texture = ExtResource("6_553ex")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_48" type="Sprite2D" parent="ForestSprites" unique_id=1054832496]
+position = Vector2(337.9382, 810.73346)
+scale = Vector2(0.44038957, 0.44038957)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_49" type="Sprite2D" parent="ForestSprites" unique_id=708248452]
+position = Vector2(288.07813, 836.7277)
+scale = Vector2(0.36670408, 0.36670408)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="CreekScatter_50" type="Sprite2D" parent="ForestSprites" unique_id=1651364372]
+position = Vector2(238.82697, 863.9398)
+scale = Vector2(0.357265, 0.357265)
+texture = ExtResource("6_553ex")
+offset = Vector2(0, -19.2)
+
+[node name="CreekScatter_51" type="Sprite2D" parent="ForestSprites" unique_id=169398090]
+position = Vector2(187.47003, 886.94006)
+scale = Vector2(0.3297865, 0.3297865)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -43.2)
+
+[node name="BorderTree_79" type="Sprite2D" parent="ForestSprites" unique_id=185303835]
+position = Vector2(105.1318, 800.9636)
+scale = Vector2(0.7619407, 0.7619407)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderBush_52" type="Sprite2D" parent="ForestSprites" unique_id=200444684]
+position = Vector2(21.49186, 746.89044)
+scale = Vector2(1.0362499, 1.0362499)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_53" type="Sprite2D" parent="ForestSprites" unique_id=2139804011]
+position = Vector2(-61.38702, 715.6265)
+scale = Vector2(0.9824712, 0.9824712)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_80" type="Sprite2D" parent="ForestSprites" unique_id=1318601282]
+position = Vector2(-145.12312, 666.8707)
+scale = Vector2(0.8693265, 0.8693265)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_54" type="Sprite2D" parent="ForestSprites" unique_id=115514056]
+position = Vector2(-245.40858, 606.376)
+scale = Vector2(0.98341227, 0.98341227)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderBush_55" type="Sprite2D" parent="ForestSprites" unique_id=1596611756]
+position = Vector2(-315.77686, 587.56885)
+scale = Vector2(0.7804166, 0.7804166)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+
+[node name="BorderBush_56" type="Sprite2D" parent="ForestSprites" unique_id=353558921]
+position = Vector2(-409.24628, 525.13416)
+scale = Vector2(0.8542022, 0.8542022)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_81" type="Sprite2D" parent="ForestSprites" unique_id=347233660]
+position = Vector2(-495.12543, 497.84277)
+scale = Vector2(0.88147724, 0.88147724)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_82" type="Sprite2D" parent="ForestSprites" unique_id=531197010]
+position = Vector2(-600.03265, 444.63858)
+scale = Vector2(0.9213231, 0.9213231)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_83" type="Sprite2D" parent="ForestSprites" unique_id=1947682818]
+position = Vector2(-670.71686, 412.1997)
+scale = Vector2(0.7362602, 0.7362602)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_57" type="Sprite2D" parent="ForestSprites" unique_id=454414870]
+position = Vector2(-776.19727, 352.09814)
+scale = Vector2(0.9319954, 0.9319954)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_84" type="Sprite2D" parent="ForestSprites" unique_id=778690518]
+position = Vector2(-860.71344, 316.90048)
+scale = Vector2(0.84460694, 0.84460694)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_58" type="Sprite2D" parent="ForestSprites" unique_id=794589542]
+position = Vector2(-936.0947, 274.3675)
+scale = Vector2(0.94015044, 0.94015044)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_85" type="Sprite2D" parent="ForestSprites" unique_id=339513047]
+position = Vector2(-1025.811, 226.09659)
+scale = Vector2(0.84935504, 0.84935504)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderBush_59" type="Sprite2D" parent="ForestSprites" unique_id=1881162075]
+position = Vector2(-1126.9346, 171.77548)
+scale = Vector2(1.0042818, 1.0042818)
+texture = ExtResource("5_8ndl6")
+offset = Vector2(0, -57.6)
+flip_h = true
+
+[node name="BorderTree_86" type="Sprite2D" parent="ForestSprites" unique_id=1900949082]
+position = Vector2(-1205.9563, 144.84723)
+scale = Vector2(0.9131799, 0.9131799)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_87" type="Sprite2D" parent="ForestSprites" unique_id=374288206]
+position = Vector2(-1295.5748, 95.14972)
+scale = Vector2(0.9089364, 0.9089364)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_88" type="Sprite2D" parent="ForestSprites" unique_id=765113856]
+position = Vector2(91.10869, 841.7826)
+scale = Vector2(0.86611646, 0.86611646)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_89" type="Sprite2D" parent="ForestSprites" unique_id=981028980]
+position = Vector2(2.4484367, 803.3491)
+scale = Vector2(0.8596091, 0.8596091)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_90" type="Sprite2D" parent="ForestSprites" unique_id=1663567132]
+position = Vector2(-85.1284, 739.5103)
+scale = Vector2(0.7774664, 0.7774664)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_91" type="Sprite2D" parent="ForestSprites" unique_id=1013232384]
+position = Vector2(-174.56055, 716.0993)
+scale = Vector2(0.8873842, 0.8873842)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_92" type="Sprite2D" parent="ForestSprites" unique_id=542848729]
+position = Vector2(-249.01003, 657.2364)
+scale = Vector2(0.74633664, 0.74633664)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_93" type="Sprite2D" parent="ForestSprites" unique_id=690853398]
+position = Vector2(-343.6255, 611.69324)
+scale = Vector2(0.80884933, 0.80884933)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_94" type="Sprite2D" parent="ForestSprites" unique_id=180047501]
+position = Vector2(-447.24966, 575.38806)
+scale = Vector2(0.80261254, 0.80261254)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_95" type="Sprite2D" parent="ForestSprites" unique_id=1282518525]
+position = Vector2(-529.4933, 516.91327)
+scale = Vector2(0.9018097, 0.9018097)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_96" type="Sprite2D" parent="ForestSprites" unique_id=1435548862]
+position = Vector2(-625.5232, 483.38385)
+scale = Vector2(0.92960376, 0.92960376)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_97" type="Sprite2D" parent="ForestSprites" unique_id=575146259]
+position = Vector2(-696.57294, 446.77444)
+scale = Vector2(0.7616537, 0.7616537)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_98" type="Sprite2D" parent="ForestSprites" unique_id=281601144]
+position = Vector2(-786.1191, 406.8315)
+scale = Vector2(0.8754027, 0.8754027)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_99" type="Sprite2D" parent="ForestSprites" unique_id=522076006]
+position = Vector2(-876.1734, 355.04443)
+scale = Vector2(0.90391076, 0.90391076)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_100" type="Sprite2D" parent="ForestSprites" unique_id=1368808639]
+position = Vector2(-959.5462, 307.6225)
+scale = Vector2(0.8831986, 0.8831986)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_101" type="Sprite2D" parent="ForestSprites" unique_id=699999664]
+position = Vector2(-1051.649, 266.208)
+scale = Vector2(0.91921043, 0.91921043)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_102" type="Sprite2D" parent="ForestSprites" unique_id=1156393489]
+position = Vector2(-1136.3728, 221.51144)
+scale = Vector2(0.75654125, 0.75654125)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_103" type="Sprite2D" parent="ForestSprites" unique_id=1127138531]
+position = Vector2(-1218.5537, 188.13153)
+scale = Vector2(0.7432566, 0.7432566)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_104" type="Sprite2D" parent="ForestSprites" unique_id=1967699692]
+position = Vector2(-1317.3618, 138.72374)
+scale = Vector2(0.84646153, 0.84646153)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_105" type="Sprite2D" parent="ForestSprites" unique_id=64972327]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(62.236458, 899.5271)
+scale = Vector2(0.90495664, 0.90495664)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_106" type="Sprite2D" parent="ForestSprites" unique_id=1082158893]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-28.758198, 849.1065)
+scale = Vector2(0.8109213, 0.8109213)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_107" type="Sprite2D" parent="ForestSprites" unique_id=1645745162]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-108.179276, 808.01965)
+scale = Vector2(0.7588898, 0.7588898)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_108" type="Sprite2D" parent="ForestSprites" unique_id=1702003934]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-185.63266, 759.2635)
+scale = Vector2(0.85210776, 0.85210776)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_109" type="Sprite2D" parent="ForestSprites" unique_id=1070170052]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-289.54382, 724.5647)
+scale = Vector2(0.9241835, 0.9241835)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_110" type="Sprite2D" parent="ForestSprites" unique_id=998321652]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-374.71283, 678.077)
+scale = Vector2(0.8727252, 0.8727252)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_111" type="Sprite2D" parent="ForestSprites" unique_id=460095509]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-458.5401, 629.78564)
+scale = Vector2(0.9386307, 0.9386307)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_112" type="Sprite2D" parent="ForestSprites" unique_id=395469988]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-538.913, 586.7428)
+scale = Vector2(0.7222609, 0.7222609)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_113" type="Sprite2D" parent="ForestSprites" unique_id=1582869447]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-626.1127, 547.20526)
+scale = Vector2(0.88926476, 0.88926476)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_114" type="Sprite2D" parent="ForestSprites" unique_id=926780916]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-740.4463, 497.93472)
+scale = Vector2(0.8092258, 0.8092258)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_115" type="Sprite2D" parent="ForestSprites" unique_id=1051949751]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-819.8369, 454.16748)
+scale = Vector2(0.7681429, 0.7681429)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_116" type="Sprite2D" parent="ForestSprites" unique_id=1577027228]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-912.1726, 413.86996)
+scale = Vector2(0.88912773, 0.88912773)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_117" type="Sprite2D" parent="ForestSprites" unique_id=1911008941]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1005.2615, 366.47888)
+scale = Vector2(0.81679976, 0.81679976)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_118" type="Sprite2D" parent="ForestSprites" unique_id=1658336230]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1077.6133, 313.35522)
+scale = Vector2(0.7638191, 0.7638191)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_119" type="Sprite2D" parent="ForestSprites" unique_id=1242660904]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1167.8499, 278.54745)
+scale = Vector2(0.86079115, 0.86079115)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="BorderTree_120" type="Sprite2D" parent="ForestSprites" unique_id=298432421]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1269.4568, 234.77332)
+scale = Vector2(0.79901993, 0.79901993)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+
+[node name="BorderTree_121" type="Sprite2D" parent="ForestSprites" unique_id=1394054964]
+modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+position = Vector2(-1342.0889, 188.17767)
+scale = Vector2(0.91021556, 0.91021556)
+texture = ExtResource("4_evnah")
+offset = Vector2(0, -172.8)
+flip_h = true
+
+[node name="Creek" type="Node2D" parent="." unique_id=1257831019]
+
+[node name="Water" type="Polygon2D" parent="Creek" unique_id=1676155934]
+material = SubResource("ShaderMaterial_4xwu7")
+color = Color(0.4, 0.5529412, 0.54901963, 1)
+polygon = PackedVector2Array(1536, 64, 128, 768, 179.42957, 870.85913, 1587.4296, 166.85913)
+uv = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
+
+[node name="BankInner" type="Line2D" parent="Creek" unique_id=997533333]
+points = PackedVector2Array(1536, 64, 128, 768)
+width = 16.0
+default_color = Color(0.59607846, 0.4509804, 0.2784314, 1)
+
+[node name="BankOuter" type="Line2D" parent="Creek" unique_id=479788410]
+points = PackedVector2Array(1587.4296, 166.85913, 179.42957, 870.85913)
+width = 16.0
+default_color = Color(0.59607846, 0.4509804, 0.2784314, 1)
+
+[node name="Ripples" type="Node2D" parent="Creek" unique_id=112436080]
+
+[node name="Ripple_1" type="Line2D" parent="Creek/Ripples" unique_id=671992440]
+points = PackedVector2Array(1471.2551, 154.51021, 1489.2551, 145.51021, 1507.2551, 145.51021)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_2" type="Line2D" parent="Creek/Ripples" unique_id=1173340445]
+points = PackedVector2Array(1393.9883, 219.97647, 1411.9883, 210.97647, 1429.9883, 210.97647)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_3" type="Line2D" parent="Creek/Ripples" unique_id=474539759]
+points = PackedVector2Array(1284.522, 221.04396, 1302.522, 212.04396, 1320.522, 212.04396)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_4" type="Line2D" parent="Creek/Ripples" unique_id=1895520596]
+points = PackedVector2Array(1207.2551, 286.51022, 1225.2551, 277.51022, 1243.2551, 277.51022)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_5" type="Line2D" parent="Creek/Ripples" unique_id=1886764819]
+points = PackedVector2Array(1129.9883, 351.97647, 1147.9883, 342.97647, 1165.9883, 342.97647)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_6" type="Line2D" parent="Creek/Ripples" unique_id=238448837]
+points = PackedVector2Array(1020.522, 353.04395, 1038.522, 344.04395, 1056.522, 344.04395)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_7" type="Line2D" parent="Creek/Ripples" unique_id=1273778321]
+points = PackedVector2Array(943.2551, 418.51022, 961.2551, 409.51022, 979.2551, 409.51022)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_8" type="Line2D" parent="Creek/Ripples" unique_id=139628638]
+points = PackedVector2Array(865.9882, 483.97647, 883.9882, 474.97647, 901.9882, 474.97647)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_9" type="Line2D" parent="Creek/Ripples" unique_id=634332495]
+points = PackedVector2Array(756.522, 485.04395, 774.522, 476.04395, 792.522, 476.04395)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_10" type="Line2D" parent="Creek/Ripples" unique_id=1572893175]
+points = PackedVector2Array(679.2551, 550.5102, 697.2551, 541.5102, 715.2551, 541.5102)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_11" type="Line2D" parent="Creek/Ripples" unique_id=809295802]
+points = PackedVector2Array(601.9882, 615.97644, 619.9882, 606.97644, 637.9882, 606.97644)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_12" type="Line2D" parent="Creek/Ripples" unique_id=1188484765]
+points = PackedVector2Array(492.52197, 617.04395, 510.52197, 608.04395, 528.522, 608.04395)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_13" type="Line2D" parent="Creek/Ripples" unique_id=1153244143]
+points = PackedVector2Array(415.2551, 682.5102, 433.2551, 673.5102, 451.2551, 673.5102)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_14" type="Line2D" parent="Creek/Ripples" unique_id=1636046067]
+points = PackedVector2Array(337.98822, 747.97644, 355.98822, 738.97644, 373.98822, 738.97644)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="Ripple_15" type="Line2D" parent="Creek/Ripples" unique_id=1639775972]
+points = PackedVector2Array(228.52197, 749.04395, 246.52197, 740.04395, 264.52197, 740.04395)
+width = 2.0
+default_color = Color(0.73, 0.82, 0.72, 0.4)
+
+[node name="ForestTrail" type="Line2D" parent="." unique_id=1413559681]
+texture_repeat = 2
+points = PackedVector2Array(650, -60, 750, -200, 880, -380, 1020, -520)
+width = 68.0
+texture = SubResource("ImageTexture_o1v0h")
+texture_mode = 1
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
