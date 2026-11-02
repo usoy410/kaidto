@@ -27,6 +27,8 @@ func run():
 	player.set_flashlight_on(true)
 	player.flashlight_on = true
 	check(player.flashlight_ctrl.locked and not player.is_flashlight_on() and not player.flashlight.enabled, "Counting blocks toggle, setter and light output")
+	player.get_node("HeldFlashlight").sync_pose()
+	check(not player.get_node("HeldFlashlight").visible, "Counting hides the held flashlight")
 	coord._begin_seeking_phase()
 	player.set_flashlight_on(true)
 	check(not player.flashlight_ctrl.locked and player.is_flashlight_on(), "Seeking unlocks flashlight")
