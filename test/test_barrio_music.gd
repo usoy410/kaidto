@@ -38,11 +38,14 @@ func run():
 	music.music_volume_db = -30.0
 	music._process(0.0)
 	check(is_equal_approx(music.day_player.volume_db,-30.0), "Music level is adjustable independently")
-	music.day_player.seek(music.day_player.stream.get_length()-0.05)
-	music.night_player.seek(music.night_player.stream.get_length()-0.05)
-	await create_timer(0.3).timeout
-	check(music.day_player.playing and music.night_player.playing, "Playback continues beyond track ends")
-	check(music.day_player.get_playback_position() < 1.0 and music.night_player.get_playback_position() < 1.0, "Both tracks wrap back to their start")
+	# Exercise decoding directly: the headless dummy mixer can virtualize muted voices.
+	for player in [music.day_player, music.night_player]:
+		var playback: AudioStreamPlayback = player.stream.instantiate_playback()
+		playback.start(player.stream.get_length() - 0.05)
+		var samples := playback.mix_audio(1.0, 22050)
+		check(samples.size() == 22050 and playback.is_playing(), "Decoder continues past track end")
+		check(playback.get_loop_count() > 0, "Decoder wraps the track")
+		playback.stop()
 	map.free()
 	await process_frame
 	check(not is_instance_valid(music), "Music is removed with the map")
