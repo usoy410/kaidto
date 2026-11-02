@@ -5,6 +5,9 @@ var crickets: AudioStreamPlayer
 var clock: DayNightCycle
 
 func _ready() -> void:
+	var music := BarrioMusic.new()
+	music.name = "Music"
+	add_child(music)
 	clock = NodeUtils.find_day_night_cycle(self)
 	creek = AudioStreamPlayer2D.new()
 	creek.stream = _loop("res://assets/audio/environment/creek_v001.wav")
