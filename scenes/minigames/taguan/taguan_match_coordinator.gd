@@ -48,6 +48,7 @@ var roster: TaguanRosterManager = TaguanRosterManager.new()
 var seeker_ai: TaguanSeekerAI = TaguanSeekerAI.new()
 var hiding_planner: TaguanHidingPlanner = TaguanHidingPlanner.new()
 var hider_visibility := TaguanHiderVisibility.new()
+var identification := TaguanIdentification.new()
 
 @export_group("Match Settings")
 @export var counting_duration: int:
@@ -121,6 +122,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	identification.coordinator = self
 	add_to_group("taguan_coordinators")
 	_ensure_hud()
 	var dnc := _get_day_night_cycle()
@@ -137,6 +139,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	identification.cooldown = maxf(0.0, identification.cooldown - delta)
 	match phase:
 		MatchPhase.COUNTING:
 			_process_counting_cadence(delta)
@@ -150,10 +153,11 @@ func _physics_process(delta: float) -> void:
 func _update_hider_visibility() -> void:
 	var player := _find_player()
 	var restricted := player != null and taya == player and phase in [MatchPhase.COUNTING, MatchPhase.SEEKING]
-	hider_visibility.update(player, hiders, restricted, phase == MatchPhase.COUNTING)
+	hider_visibility.update(player, hiders, restricted, phase == MatchPhase.COUNTING, identification.identified)
 
 
 func _exit_tree() -> void:
+	_lock_counting_flashlight(false)
 	_set_menu_lock(false)
 	hider_visibility.restore_all()
 
@@ -162,6 +166,8 @@ func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D])
 	if base == null or chosen_taya == null or participants.is_empty():
 		return
 
+	identification.reset(self)
+	_lock_counting_flashlight(false)
 	_selection_version += 1
 	_set_menu_lock(false)
 	active_base = base
@@ -197,6 +203,7 @@ func start_match(base: Area2D, chosen_taya: Node2D, participants: Array[Node2D])
 		var dnc := _get_day_night_cycle()
 		if dnc != null:
 			dnc.ambient_color_override = Color(0.0, 0.0, 0.0, 1.0)
+		_lock_counting_flashlight(true)
 		if taya.has_method("set_flashlight_on"):
 			taya.set_flashlight_on(false)
 		if hud != null and hud.has_method("set_closed_eyes_mode"):
@@ -237,6 +244,7 @@ func _process_counting_boundary(delta: float) -> void:
 
 
 func _begin_seeking_phase() -> void:
+	_lock_counting_flashlight(false)
 	phase = MatchPhase.SEEKING
 	seeker_ai.reset()
 
@@ -340,6 +348,7 @@ func _seeker_can_see(target: Node2D) -> bool:
 
 
 func _on_taya_spotted_target(target: Node2D) -> void:
+	if taya == _find_player() and not identification.identified.has(target): return
 	if phase != MatchPhase.SEEKING or target == taya or spotted_hiders.has(target):
 		return
 	if not _seeker_can_see(target):
@@ -371,6 +380,7 @@ func _on_taya_spotted_target(target: Node2D) -> void:
 
 ## Directly tags and catches a hider via physical touch or [E] interaction.
 func tag_hider_directly(hider: Node2D) -> void:
+	if taya == _find_player() and not identification.identified.has(hider): return
 	if phase != MatchPhase.SEEKING or hider == null:
 		return
 	if not hiders.has(hider) or saved_hiders.has(hider) or caught_hiders.has(hider):
@@ -434,6 +444,7 @@ func _check_round_end_condition() -> void:
 
 
 func _conclude_round() -> void:
+	_lock_counting_flashlight(false)
 	if phase == MatchPhase.ROUND_OVER: return
 	hider_visibility.restore_all()
 	phase = MatchPhase.ROUND_OVER
@@ -465,6 +476,8 @@ func _conclude_round() -> void:
 
 ## Cancels an outing without presenting an unfinished match as a win or loss.
 func cancel_match() -> void:
+	_lock_counting_flashlight(false)
+	identification.reset(self)
 	match_cancelled.emit()
 	_set_menu_lock(false)
 	hider_visibility.restore_all()
@@ -925,3 +938,8 @@ func _set_gameplay_ui_visible(is_shown: bool) -> void:
 	for h in hud_nodes:
 		if h is CanvasLayer or h is Control:
 			h.visible = is_shown
+
+
+func _lock_counting_flashlight(locked: bool) -> void:
+	var player := _find_player() as Player
+	if is_instance_valid(player): player.flashlight_ctrl.locked = locked

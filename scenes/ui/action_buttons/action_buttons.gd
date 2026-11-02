@@ -126,3 +126,9 @@ func _on_player_running_toggled(is_running: bool) -> void:
 func _on_player_interacted() -> void:
 	if interact_button != null:
 		interact_button.bounce()
+
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(player) and flashlight_button != null:
+		flashlight_button.disabled = player.flashlight_ctrl.locked
+		flashlight_button.tooltip_text = "Bawal sumilip habang nagbibilang" if flashlight_button.disabled else "Flashlight (F)"

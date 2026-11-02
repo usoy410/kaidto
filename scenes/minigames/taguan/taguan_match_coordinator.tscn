@@ -8,6 +8,8 @@
 
 [ext_resource type="Script" path="res://scenes/minigames/taguan/components/taguan_feedback.gd" id="5_feedback"]
 
+[ext_resource type="Script" path="res://scenes/minigames/taguan/taguan_identify_control.gd" id="6_identify"]
+
 [node name="TaguanMatchCoordinator" type="Node2D" unique_id=712948102]
 script = ExtResource("1_coordinator_script")
 
@@ -23,3 +25,6 @@ script = ExtResource("4_series")
 
 [node name="Feedback" type="Node" parent="."]
 script = ExtResource("5_feedback")
+
+[node name="IdentifyControl" type="Control" parent="CanvasLayer"]
+script = ExtResource("6_identify")

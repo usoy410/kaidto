@@ -105,6 +105,16 @@ func _init() -> void:
 	assert(junjun.has_target == true, "Jun-jun should travel with player when player moves ahead (>80px)")
 	assert(junjun.target_position.x > junjun.global_position.x, "Jun-jun travel target should follow towards player")
 
+	assert(not junjun.is_sprinting, "Ordinary following does not sprint")
+	junjun.wander_controller._peer_check_timer = 100.0
+	player.position = junjun.position + Vector2(300,0)
+	player.velocity = Vector2(200,0)
+	junjun.wander_controller._process_invited_behavior(0.016)
+	assert(junjun.is_sprinting, "Catch-up sprint only when player is running far ahead")
+	player.velocity = Vector2.ZERO
+	junjun.wander_controller._process_invited_behavior(0.016)
+	assert(not junjun.is_sprinting, "Companions stop sprinting when player stops")
+
 	# Test C: Invited playmate halts movement when close to player (<50px) to not crowd
 	player.global_position = junjun.global_position + Vector2(30.0, 0.0)
 	player.position = player.global_position
@@ -118,7 +128,8 @@ func _init() -> void:
 	assert(invite_peer_success == true, "try_invite_peer should successfully target an uninvited friend")
 	assert(junjun.wander_controller._is_inviting_peer == true, "Playmate should enter inviting peer mode")
 	assert(junjun.wander_controller._peer_target != null, "A peer target should be selected")
-	print("[PASS] Test 5: Peer-to-peer invitation triggers autonomous sprint toward uninvited friend")
+	assert(not junjun.is_sprinting, "Fetching a friend should use walking speed")
+	print("[PASS] Test 5: Peer-to-peer invitation walks toward uninvited friend")
 
 	# Base Tree
 	var base_scene: PackedScene = load("res://scenes/objects/taguan/taguan_base_spot.tscn")

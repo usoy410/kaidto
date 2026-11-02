@@ -10,7 +10,7 @@ var _tweens: Dictionary = {}
 
 
 ## Hiding is immediate; revealing fades in without leaving a silhouette behind.
-func update(player: Node2D, hiders: Array[Node2D], restricted: bool, counting: bool) -> void:
+func update(player: Node2D, hiders: Array[Node2D], restricted: bool, counting: bool, identified: Array[Node2D] = []) -> void:
 	for previous in _originals.keys():
 		if not restricted or not hiders.has(previous):
 			_restore(previous)
@@ -20,7 +20,8 @@ func update(player: Node2D, hiders: Array[Node2D], restricted: bool, counting: b
 		if not is_instance_valid(hider) or hider == player:
 			continue
 		if not _originals.has(hider):
-			_originals[hider] = {"visible": hider.visible, "alpha": hider.modulate.a}
+			_originals[hider] = {"visible": hider.visible, "alpha": hider.modulate.a, "nametag": hider.get_node("Nametag").visible if hider.has_node("Nametag") else false}
+		if hider.has_node("Nametag"): hider.get_node("Nametag").visible = _originals[hider].nametag and identified.has(hider)
 		var revealed := not counting and Sight.can_see(player, hider)
 		if _revealed.has(hider) and _revealed[hider] == revealed:
 			continue
@@ -47,6 +48,7 @@ func _restore(hider) -> void:
 	if is_instance_valid(hider):
 		hider.visible = _originals[hider].visible
 		hider.modulate.a = _originals[hider].alpha
+		if hider.has_node("Nametag"): hider.get_node("Nametag").visible = _originals[hider].nametag
 	_originals.erase(hider)
 	_revealed.erase(hider)
 

@@ -81,7 +81,7 @@ func _process_invited_behavior(delta: float) -> void:
 		if _is_inspecting_prop and dist > 130.0 and _banter_timer <= 0.0:
 			_shout_dialogue(PlaymateKidBehavior.get_catchup_banter(playmate.get("playmate_name"))); _banter_timer = randf_range(16.0, 26.0)
 		_is_inspecting_prop = false
-		playmate.move_to(_get_pos(player) + PlaymateKidBehavior.get_archetype_offset(playmate, to_p) + PlaymateKidBehavior.get_barkada_flocking(playmate, player, _get_peer_playmates()), dist > 140.0)
+		playmate.move_to(_get_pos(player) + PlaymateKidBehavior.get_archetype_offset(playmate, to_p) + PlaymateKidBehavior.get_barkada_flocking(playmate, player, _get_peer_playmates()), player.velocity.length() > player.speed + 10.0 and dist > 240.0)
 	elif not playmate.has_target:
 		is_paused_near_player = false; _process_lingering_curiosity(delta, _get_pos(player))
 
@@ -118,7 +118,7 @@ func try_invite_peer() -> bool:
 	uninvited.sort_custom(func(a: Node2D, b: Node2D) -> bool: return my_pos.distance_squared_to(_get_pos(a)) < my_pos.distance_squared_to(_get_pos(b)))
 	_peer_target = uninvited[0]; _is_inviting_peer = true
 	var fname: String = _peer_target.get("playmate_name") if _peer_target.get("playmate_name") != null else _peer_target.name
-	_shout_dialogue("Yayain ko si %s!" % [fname]); playmate.move_to(_get_pos(_peer_target) + Vector2(28.0, 0.0), true)
+	_shout_dialogue("Yayain ko si %s!" % [fname]); playmate.move_to(_get_pos(_peer_target) + Vector2(28.0, 0.0), false)
 	return true
 
 func _process_peer_invitation() -> void:
