@@ -65,7 +65,8 @@ func _init() -> void:
 	# 4. Forest Sprites container
 	var forest := Node2D.new()
 	forest.name = "ForestSprites"
-	forest.z_index = 2
+	# z_index = 3 relative to border_root (-2) sets net Z = 1 (matching village props)
+	forest.z_index = 3
 	forest.y_sort_enabled = true
 	border_root.add_child(forest)
 	forest.owner = border_root
@@ -140,6 +141,7 @@ func _init() -> void:
 				rock.position = at + outward * (creek_width + rng.randf_range(8.0, 22.0))
 				rock.scale = Vector2.ONE * rng.randf_range(0.32, 0.46)
 				rock.offset.y = -rock.texture.get_height() * 0.3
+				rock.z_index = 0
 				forest.add_child(rock)
 				rock.owner = border_root
 
@@ -204,6 +206,9 @@ func _init() -> void:
 
 					sprite.flip_h = k % 2 == 0
 					sprite.position = pos
+					# Northern trees (outward.y <= 0) render behind village props (effective Z = 0)
+					# Southern trees (outward.y > 0) render in front of village props (effective Z = 1)
+					sprite.z_index = -1 if outward.y <= 0.0 else 0
 					forest.add_child(sprite)
 					sprite.owner = border_root
 

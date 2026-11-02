@@ -41,1123 +41,1223 @@ data = {
 [sub_resource type="ImageTexture" id="ImageTexture_o1v0h"]
 image = SubResource("Image_gfpvo")
 
-[node name="BarrioBorder" type="Node2D" unique_id=746526578]
+[node name="BarrioBorder" type="Node2D" unique_id=1750359923]
 z_index = -2
 script = ExtResource("1_qskof")
 
-[node name="GroundBackdrop" type="Polygon2D" parent="." unique_id=682988624]
+[node name="GroundBackdrop" type="Polygon2D" parent="." unique_id=1346084519]
 z_index = -2
 color = Color(0.40784314, 0.48235294, 0.2509804, 1)
 polygon = PackedVector2Array(-2476.8, 64, 128, -1238.4, 2732.8, 64, 128, 1366.4, -2476.8, 64)
 
-[node name="DecorativeForestFloor" type="TileMapLayer" parent="." unique_id=829847787]
+[node name="DecorativeForestFloor" type="TileMapLayer" parent="." unique_id=1305894591]
 texture_filter = 2
 tile_map_data = PackedByteArray("AAD3//f/AAAAAAAAAAD3//j/AAAAAAAAAAD3//n/AAAAAAAAAAD3//r/AAAAAAAAAAD3//v/AAAAAAAAAAD3//z/AAAAAAAAAAD3//3/AAAAAAAAAAD3//7/AAAAAAAAAAD3////AAAAAAAAAAD3/wAAAAAAAAAAAAD3/wEAAAAAAAAAAAD3/wIAAAAAAAAAAAD3/wMAAAAAAAAAAAD3/wQAAAAAAAAAAAD3/wUAAAAAAAAAAAD3/wYAAAAAAAAAAAD3/wcAAAAAAAAAAAD3/wgAAAAAAAAAAAD3/wkAAAAAAAAAAAD4//f/AAAAAAAAAAD4//j/AAAAAAAAAAD4//n/AAAAAAAAAAD4//r/AAAAAAAAAAD4//v/AAAAAAAAAAD4//z/AAAAAAAAAAD4//3/AAAAAAAAAAD4//7/AAAAAAAAAAD4////AAAAAAAAAAD4/wAAAAAAAAAAAAD4/wEAAAAAAAAAAAD4/wIAAAAAAAAAAAD4/wMAAAAAAAAAAAD4/wQAAAAAAAAAAAD4/wUAAAAAAAAAAAD4/wYAAAAAAAAAAAD4/wcAAAAAAAAAAAD4/wgAAAAAAAAAAAD4/wkAAAAAAAAAAAD5//f/AAAAAAAAAAD5//j/AAAAAAAAAAD5//n/AAAAAAAAAAD5//r/AAAAAAAAAAD5//v/AAAAAAAAAAD5//z/AAAAAAAAAAD5//3/AAAAAAAAAAD5//7/AAAAAAAAAAD5////AAAAAAAAAAD5/wAAAAAAAAAAAAD5/wEAAAAAAAAAAAD5/wIAAAAAAAAAAAD5/wMAAAAAAAAAAAD5/wQAAAAAAAAAAAD5/wUAAAAAAAAAAAD5/wYAAAAAAAAAAAD5/wcAAAAAAAAAAAD5/wgAAAAAAAAAAAD5/wkAAAAAAAAAAAD6//f/AAAAAAAAAAD6//j/AAAAAAAAAAD6//n/AAAAAAAAAAD6//r/AAAAAAAAAAD6//v/AAAAAAAAAAD6//z/AAAAAAAAAAD6//3/AAAAAAAAAAD6//7/AAAAAAAAAAD6////AAAAAAAAAAD6/wAAAAAAAAAAAAD6/wEAAAAAAAAAAAD6/wIAAAAAAAAAAAD6/wMAAAAAAAAAAAD6/wQAAAAAAAAAAAD6/wUAAAAAAAAAAAD6/wYAAAAAAAAAAAD6/wcAAAAAAAAAAAD6/wgAAAAAAAAAAAD6/wkAAAAAAAAAAAD7//f/AAAAAAAAAAD7//j/AAAAAAAAAAD7//n/AAAAAAAAAAD7//r/AAAAAAAAAAD7/wYAAAAAAAAAAAD7/wcAAAAAAAAAAAD7/wgAAAAAAAAAAAD7/wkAAAAAAAAAAAD8//f/AAAAAAAAAAD8//j/AAAAAAAAAAD8//n/AAAAAAAAAAD8//r/AAAAAAAAAAD8/wYAAAAAAAAAAAD8/wcAAAAAAAAAAAD8/wgAAAAAAAAAAAD8/wkAAAAAAAAAAAD9//f/AAAAAAAAAAD9//j/AAAAAAAAAAD9//n/AAAAAAAAAAD9//r/AAAAAAAAAAD9/wYAAAAAAAAAAAD9/wcAAAAAAAAAAAD9/wgAAAAAAAAAAAD9/wkAAAAAAAAAAAD+//f/AAAAAAAAAAD+//j/AAAAAAAAAAD+//n/AAAAAAAAAAD+//r/AAAAAAAAAAD+/wYAAAAAAAAAAAD+/wcAAAAAAAAAAAD+/wgAAAAAAAAAAAD+/wkAAAAAAAAAAAD///f/AAAAAAAAAAD///j/AAAAAAAAAAD///n/AAAAAAAAAAD///r/AAAAAAAAAAD//wYAAAAAAAAAAAD//wcAAAAAAAAAAAD//wgAAAAAAAAAAAD//wkAAAAAAAAAAAAAAPf/AAAAAAAAAAAAAPj/AAAAAAAAAAAAAPn/AAAAAAAAAAAAAPr/AAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAABAPf/AAAAAAAAAAABAPj/AAAAAAAAAAABAPn/AAAAAAAAAAABAPr/AAAAAAAAAAABAAYAAAAAAAAAAAABAAcAAAAAAAAAAAABAAgAAAAAAAAAAAABAAkAAAAAAAAAAAACAPf/AAAAAAAAAAACAPj/AAAAAAAAAAACAPn/AAAAAAAAAAACAPr/AAAAAAAAAAACAAYAAAAAAAAAAAACAAcAAAAAAAAAAAACAAgAAAAAAAAAAAACAAkAAAAAAAAAAAADAPf/AAAAAAAAAAADAPj/AAAAAAAAAAADAPn/AAAAAAAAAAADAPr/AAAAAAAAAAADAAYAAAAAAAAAAAADAAcAAAAAAAAAAAADAAgAAAAAAAAAAAADAAkAAAAAAAAAAAAEAPf/AAAAAAAAAAAEAPj/AAAAAAAAAAAEAPn/AAAAAAAAAAAEAPr/AAAAAAAAAAAEAAYAAAAAAAAAAAAEAAcAAAAAAAAAAAAEAAgAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAPf/AAAAAAAAAAAFAPj/AAAAAAAAAAAFAPn/AAAAAAAAAAAFAPr/AAAAAAAAAAAFAAYAAAAAAAAAAAAFAAcAAAAAAAAAAAAFAAgAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAPf/AAAAAAAAAAAGAPj/AAAAAAAAAAAGAPn/AAAAAAAAAAAGAPr/AAAAAAAAAAAGAPv/AAAAAAAAAAAGAPz/AAAAAAAAAAAGAP3/AAAAAAAAAAAGAP7/AAAAAAAAAAAGAP//AAAAAAAAAAAGAAAAAAAAAAAAAAAGAAEAAAAAAAAAAAAGAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAGAAQAAAAAAAAAAAAGAAUAAAAAAAAAAAAGAAYAAAAAAAAAAAAGAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAPf/AAAAAAAAAAAHAPj/AAAAAAAAAAAHAPn/AAAAAAAAAAAHAPr/AAAAAAAAAAAHAPv/AAAAAAAAAAAHAPz/AAAAAAAAAAAHAP3/AAAAAAAAAAAHAP7/AAAAAAAAAAAHAP//AAAAAAAAAAAHAAAAAAAAAAAAAAAHAAEAAAAAAAAAAAAHAAIAAAAAAAAAAAAHAAMAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAHAAcAAAAAAAAAAAAHAAgAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAPf/AAAAAAAAAAAIAPj/AAAAAAAAAAAIAPn/AAAAAAAAAAAIAPr/AAAAAAAAAAAIAPv/AAAAAAAAAAAIAPz/AAAAAAAAAAAIAP3/AAAAAAAAAAAIAP7/AAAAAAAAAAAIAP//AAAAAAAAAAAIAAAAAAAAAAAAAAAIAAEAAAAAAAAAAAAIAAIAAAAAAAAAAAAIAAMAAAAAAAAAAAAIAAQAAAAAAAAAAAAIAAUAAAAAAAAAAAAIAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAIAAgAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAPf/AAAAAAAAAAAJAPj/AAAAAAAAAAAJAPn/AAAAAAAAAAAJAPr/AAAAAAAAAAAJAPv/AAAAAAAAAAAJAPz/AAAAAAAAAAAJAP3/AAAAAAAAAAAJAP7/AAAAAAAAAAAJAP//AAAAAAAAAAAJAAAAAAAAAAAAAAAJAAEAAAAAAAAAAAAJAAIAAAAAAAAAAAAJAAMAAAAAAAAAAAAJAAQAAAAAAAAAAAAJAAUAAAAAAAAAAAAJAAYAAAAAAAAAAAAJAAcAAAAAAAAAAAAJAAgAAAAAAAAAAAAJAAkAAAAAAAAAAAA=")
 tile_set = SubResource("TileSet_onwev")
 
-[node name="EarthBanks" type="Node2D" parent="." unique_id=1272853475]
+[node name="EarthBanks" type="Node2D" parent="." unique_id=262576890]
 
-[node name="BankLine_0" type="Line2D" parent="EarthBanks" unique_id=590244075]
+[node name="BankLine_0" type="Line2D" parent="EarthBanks" unique_id=1516842879]
 points = PackedVector2Array(-1280, 64, 128, -640)
 width = 13.0
 default_color = Color(0.50980395, 0.3882353, 0.24705882, 1)
 
-[node name="BankLine_1" type="Line2D" parent="EarthBanks" unique_id=1339081955]
+[node name="BankLine_1" type="Line2D" parent="EarthBanks" unique_id=998576361]
 points = PackedVector2Array(128, -640, 1536, 64)
 width = 13.0
 default_color = Color(0.50980395, 0.3882353, 0.24705882, 1)
 
-[node name="BankLine_3" type="Line2D" parent="EarthBanks" unique_id=665839069]
+[node name="BankLine_3" type="Line2D" parent="EarthBanks" unique_id=1018052208]
 points = PackedVector2Array(128, 768, -1280, 64)
 width = 13.0
 default_color = Color(0.50980395, 0.3882353, 0.24705882, 1)
 
-[node name="ForestSprites" type="Node2D" parent="." unique_id=1139658882]
-z_index = 2
+[node name="ForestSprites" type="Node2D" parent="." unique_id=980005234]
+z_index = 3
 y_sort_enabled = true
 
-[node name="BorderTree_1" type="Sprite2D" parent="ForestSprites" unique_id=606639827]
+[node name="BorderTree_1" type="Sprite2D" parent="ForestSprites" unique_id=1058655517]
+z_index = -1
 position = Vector2(-1292.7659, 23.675243)
 scale = Vector2(0.7615768, 0.7615768)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderBush_1" type="Sprite2D" parent="ForestSprites" unique_id=1379924362]
+[node name="BorderBush_1" type="Sprite2D" parent="ForestSprites" unique_id=2061141383]
+z_index = -1
 position = Vector2(-1206.6931, -6.9918137)
 scale = Vector2(1.0221868, 1.0221868)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_2" type="Sprite2D" parent="ForestSprites" unique_id=1693574264]
+[node name="BorderBush_2" type="Sprite2D" parent="ForestSprites" unique_id=1003587108]
+z_index = -1
 position = Vector2(-1125.1334, -55.54168)
 scale = Vector2(0.7863226, 0.7863226)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderBush_3" type="Sprite2D" parent="ForestSprites" unique_id=1421338180]
+[node name="BorderBush_3" type="Sprite2D" parent="ForestSprites" unique_id=1230008300]
+z_index = -1
 position = Vector2(-1017.4092, -102.754715)
 scale = Vector2(0.99827564, 0.99827564)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_4" type="Sprite2D" parent="ForestSprites" unique_id=1253196378]
+[node name="BorderBush_4" type="Sprite2D" parent="ForestSprites" unique_id=428539967]
+z_index = -1
 position = Vector2(-947.20905, -129.36891)
 scale = Vector2(0.7925956, 0.7925956)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderBush_5" type="Sprite2D" parent="ForestSprites" unique_id=713474927]
+[node name="BorderBush_5" type="Sprite2D" parent="ForestSprites" unique_id=851028717]
+z_index = -1
 position = Vector2(-863.7743, -177.44397)
 scale = Vector2(0.96828765, 0.96828765)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_6" type="Sprite2D" parent="ForestSprites" unique_id=1242381887]
+[node name="BorderBush_6" type="Sprite2D" parent="ForestSprites" unique_id=943167702]
+z_index = -1
 position = Vector2(-775.4995, -222.79974)
 scale = Vector2(0.84134877, 0.84134877)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderBush_7" type="Sprite2D" parent="ForestSprites" unique_id=929988253]
+[node name="BorderBush_7" type="Sprite2D" parent="ForestSprites" unique_id=1906549607]
+z_index = -1
 position = Vector2(-674.6512, -274.32867)
 scale = Vector2(0.9004608, 0.9004608)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_8" type="Sprite2D" parent="ForestSprites" unique_id=1032487730]
+[node name="BorderBush_8" type="Sprite2D" parent="ForestSprites" unique_id=1463905090]
+z_index = -1
 position = Vector2(-583.50977, -328.84692)
 scale = Vector2(0.9238709, 0.9238709)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_2" type="Sprite2D" parent="ForestSprites" unique_id=989195433]
+[node name="BorderTree_2" type="Sprite2D" parent="ForestSprites" unique_id=904133269]
+z_index = -1
 position = Vector2(-494.13977, -364.02017)
 scale = Vector2(0.89502203, 0.89502203)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_3" type="Sprite2D" parent="ForestSprites" unique_id=385647810]
+[node name="BorderTree_3" type="Sprite2D" parent="ForestSprites" unique_id=1087660272]
+z_index = -1
 position = Vector2(-425.756, -401.929)
 scale = Vector2(0.82392466, 0.82392466)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderBush_9" type="Sprite2D" parent="ForestSprites" unique_id=1643088894]
+[node name="BorderBush_9" type="Sprite2D" parent="ForestSprites" unique_id=2013082201]
+z_index = -1
 position = Vector2(-334.57117, -446.41357)
 scale = Vector2(0.9738174, 0.9738174)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_10" type="Sprite2D" parent="ForestSprites" unique_id=1475060680]
+[node name="BorderBush_10" type="Sprite2D" parent="ForestSprites" unique_id=390542559]
+z_index = -1
 position = Vector2(-241.73912, -500.84085)
 scale = Vector2(0.7649127, 0.7649127)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderBush_11" type="Sprite2D" parent="ForestSprites" unique_id=1359589271]
+[node name="BorderBush_11" type="Sprite2D" parent="ForestSprites" unique_id=174516179]
+z_index = -1
 position = Vector2(-139.74042, -543.1954)
 scale = Vector2(1.0460029, 1.0460029)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_12" type="Sprite2D" parent="ForestSprites" unique_id=1141064853]
+[node name="BorderBush_12" type="Sprite2D" parent="ForestSprites" unique_id=2013185571]
+z_index = -1
 position = Vector2(-57.769062, -578.2792)
 scale = Vector2(0.83257914, 0.83257914)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderBush_13" type="Sprite2D" parent="ForestSprites" unique_id=2071547923]
+[node name="BorderBush_13" type="Sprite2D" parent="ForestSprites" unique_id=471196901]
+z_index = -1
 position = Vector2(20.460403, -611.2303)
 scale = Vector2(1.043405, 1.043405)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_14" type="Sprite2D" parent="ForestSprites" unique_id=656649010]
+[node name="BorderBush_14" type="Sprite2D" parent="ForestSprites" unique_id=213629535]
+z_index = -1
 position = Vector2(110.17696, -660.9744)
 scale = Vector2(0.91062206, 0.91062206)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_4" type="Sprite2D" parent="ForestSprites" unique_id=351136377]
+[node name="BorderTree_4" type="Sprite2D" parent="ForestSprites" unique_id=1165905914]
+z_index = -1
 position = Vector2(-1302.4656, -8.238892)
 scale = Vector2(0.85158247, 0.85158247)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_5" type="Sprite2D" parent="ForestSprites" unique_id=2057764442]
+[node name="BorderTree_5" type="Sprite2D" parent="ForestSprites" unique_id=685154253]
+z_index = -1
 position = Vector2(-1222.1804, -55.01298)
 scale = Vector2(0.8022558, 0.8022558)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_6" type="Sprite2D" parent="ForestSprites" unique_id=542686222]
+[node name="BorderTree_6" type="Sprite2D" parent="ForestSprites" unique_id=553892509]
+z_index = -1
 position = Vector2(-1124.9458, -90.88792)
 scale = Vector2(0.8563948, 0.8563948)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_7" type="Sprite2D" parent="ForestSprites" unique_id=1011639640]
+[node name="BorderTree_7" type="Sprite2D" parent="ForestSprites" unique_id=1463255329]
+z_index = -1
 position = Vector2(-1048.5862, -139.10344)
 scale = Vector2(0.9120688, 0.9120688)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_8" type="Sprite2D" parent="ForestSprites" unique_id=2147214206]
+[node name="BorderTree_8" type="Sprite2D" parent="ForestSprites" unique_id=1403416547]
+z_index = -1
 position = Vector2(-961.95013, -182.60538)
 scale = Vector2(0.9178003, 0.9178003)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_9" type="Sprite2D" parent="ForestSprites" unique_id=2030223641]
+[node name="BorderTree_9" type="Sprite2D" parent="ForestSprites" unique_id=1791962071]
+z_index = -1
 position = Vector2(-868.7105, -219.94907)
 scale = Vector2(0.78195775, 0.78195775)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_10" type="Sprite2D" parent="ForestSprites" unique_id=428523388]
+[node name="BorderTree_10" type="Sprite2D" parent="ForestSprites" unique_id=1245942518]
+z_index = -1
 position = Vector2(-772.60974, -272.036)
 scale = Vector2(0.7495077, 0.7495077)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_11" type="Sprite2D" parent="ForestSprites" unique_id=1195677114]
+[node name="BorderTree_11" type="Sprite2D" parent="ForestSprites" unique_id=996420563]
+z_index = -1
 position = Vector2(-712.09064, -308.91794)
 scale = Vector2(0.7483705, 0.7483705)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_12" type="Sprite2D" parent="ForestSprites" unique_id=1625729492]
+[node name="BorderTree_12" type="Sprite2D" parent="ForestSprites" unique_id=1809389068]
+z_index = -1
 position = Vector2(-610.4958, -357.1612)
 scale = Vector2(0.8374625, 0.8374625)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_13" type="Sprite2D" parent="ForestSprites" unique_id=379221839]
+[node name="BorderTree_13" type="Sprite2D" parent="ForestSprites" unique_id=2131614076]
+z_index = -1
 position = Vector2(-528.0471, -393.73978)
 scale = Vector2(0.8615269, 0.8615269)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_14" type="Sprite2D" parent="ForestSprites" unique_id=1955533753]
+[node name="BorderTree_14" type="Sprite2D" parent="ForestSprites" unique_id=1667664504]
+z_index = -1
 position = Vector2(-441.54803, -441.3893)
 scale = Vector2(0.9290443, 0.9290443)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_15" type="Sprite2D" parent="ForestSprites" unique_id=741964693]
+[node name="BorderTree_15" type="Sprite2D" parent="ForestSprites" unique_id=314704779]
+z_index = -1
 position = Vector2(-342.99686, -490.9198)
 scale = Vector2(0.755721, 0.755721)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_16" type="Sprite2D" parent="ForestSprites" unique_id=2005609440]
+[node name="BorderTree_16" type="Sprite2D" parent="ForestSprites" unique_id=1360987267]
+z_index = -1
 position = Vector2(-261.30862, -536.31195)
 scale = Vector2(0.842346, 0.842346)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_17" type="Sprite2D" parent="ForestSprites" unique_id=222511136]
+[node name="BorderTree_17" type="Sprite2D" parent="ForestSprites" unique_id=432372824]
+z_index = -1
 position = Vector2(-179.34279, -573.3916)
 scale = Vector2(0.7705393, 0.7705393)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_18" type="Sprite2D" parent="ForestSprites" unique_id=81084880]
+[node name="BorderTree_18" type="Sprite2D" parent="ForestSprites" unique_id=467783159]
+z_index = -1
 position = Vector2(-81.90359, -627.7381)
 scale = Vector2(0.8954371, 0.8954371)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_19" type="Sprite2D" parent="ForestSprites" unique_id=1462056396]
+[node name="BorderTree_19" type="Sprite2D" parent="ForestSprites" unique_id=1499474101]
+z_index = -1
 position = Vector2(-6.0701485, -655.3199)
 scale = Vector2(0.7258622, 0.7258622)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_20" type="Sprite2D" parent="ForestSprites" unique_id=758545011]
+[node name="BorderTree_20" type="Sprite2D" parent="ForestSprites" unique_id=242264738]
+z_index = -1
 position = Vector2(94.05904, -707.8819)
 scale = Vector2(0.90021265, 0.90021265)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_21" type="Sprite2D" parent="ForestSprites" unique_id=1633545785]
+[node name="BorderTree_21" type="Sprite2D" parent="ForestSprites" unique_id=1794708006]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-1337.9417, -68.8047)
 scale = Vector2(0.8385341, 0.8385341)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_22" type="Sprite2D" parent="ForestSprites" unique_id=1069066178]
+[node name="BorderTree_22" type="Sprite2D" parent="ForestSprites" unique_id=1818890798]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-1246.3271, -111.20283)
 scale = Vector2(0.84165895, 0.84165895)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_23" type="Sprite2D" parent="ForestSprites" unique_id=939373984]
+[node name="BorderTree_23" type="Sprite2D" parent="ForestSprites" unique_id=850138983]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-1174.9735, -134.53894)
 scale = Vector2(0.75572973, 0.75572973)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_24" type="Sprite2D" parent="ForestSprites" unique_id=1470115776]
+[node name="BorderTree_24" type="Sprite2D" parent="ForestSprites" unique_id=1632051770]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-1075.3628, -202.57813)
 scale = Vector2(0.8044966, 0.8044966)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_25" type="Sprite2D" parent="ForestSprites" unique_id=1588358617]
+[node name="BorderTree_25" type="Sprite2D" parent="ForestSprites" unique_id=232664683]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-987.88904, -245.01997)
 scale = Vector2(0.8619945, 0.8619945)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_26" type="Sprite2D" parent="ForestSprites" unique_id=636970960]
+[node name="BorderTree_26" type="Sprite2D" parent="ForestSprites" unique_id=1835625297]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-895.0666, -289.29022)
 scale = Vector2(0.8234565, 0.8234565)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_27" type="Sprite2D" parent="ForestSprites" unique_id=95273539]
+[node name="BorderTree_27" type="Sprite2D" parent="ForestSprites" unique_id=164589616]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-823.0365, -318.32224)
 scale = Vector2(0.81092143, 0.81092143)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_28" type="Sprite2D" parent="ForestSprites" unique_id=272786111]
+[node name="BorderTree_28" type="Sprite2D" parent="ForestSprites" unique_id=1164578140]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-733.1604, -353.9061)
 scale = Vector2(0.87922204, 0.87922204)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_29" type="Sprite2D" parent="ForestSprites" unique_id=88557204]
+[node name="BorderTree_29" type="Sprite2D" parent="ForestSprites" unique_id=1696225261]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-632.59796, -407.83536)
 scale = Vector2(0.9017451, 0.9017451)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_30" type="Sprite2D" parent="ForestSprites" unique_id=1384571798]
+[node name="BorderTree_30" type="Sprite2D" parent="ForestSprites" unique_id=977938135]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-556.2077, -452.0177)
 scale = Vector2(0.8244669, 0.8244669)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_31" type="Sprite2D" parent="ForestSprites" unique_id=446760447]
+[node name="BorderTree_31" type="Sprite2D" parent="ForestSprites" unique_id=2126037571]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-462.80786, -491.33527)
 scale = Vector2(0.76364434, 0.76364434)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_32" type="Sprite2D" parent="ForestSprites" unique_id=350868388]
+[node name="BorderTree_32" type="Sprite2D" parent="ForestSprites" unique_id=1979806272]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-367.7409, -557.23376)
 scale = Vector2(0.8361404, 0.8361404)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_33" type="Sprite2D" parent="ForestSprites" unique_id=1295830686]
+[node name="BorderTree_33" type="Sprite2D" parent="ForestSprites" unique_id=1958876757]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-276.8338, -583.1582)
 scale = Vector2(0.7569607, 0.7569607)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_34" type="Sprite2D" parent="ForestSprites" unique_id=1174614995]
+[node name="BorderTree_34" type="Sprite2D" parent="ForestSprites" unique_id=2126183274]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-197.20068, -642.66394)
 scale = Vector2(0.8479675, 0.8479675)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_35" type="Sprite2D" parent="ForestSprites" unique_id=2021912094]
+[node name="BorderTree_35" type="Sprite2D" parent="ForestSprites" unique_id=348419600]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-116.97808, -663.39276)
 scale = Vector2(0.93492264, 0.93492264)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_36" type="Sprite2D" parent="ForestSprites" unique_id=247735203]
+[node name="BorderTree_36" type="Sprite2D" parent="ForestSprites" unique_id=499885677]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(-29.664219, -711.43164)
 scale = Vector2(0.86425745, 0.86425745)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_37" type="Sprite2D" parent="ForestSprites" unique_id=70610638]
+[node name="BorderTree_37" type="Sprite2D" parent="ForestSprites" unique_id=337350654]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(54.9308, -769.7346)
 scale = Vector2(0.73204905, 0.73204905)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderBush_15" type="Sprite2D" parent="ForestSprites" unique_id=726911458]
+[node name="BorderBush_15" type="Sprite2D" parent="ForestSprites" unique_id=1312742382]
+z_index = -1
 position = Vector2(139.13898, -662.27795)
 scale = Vector2(0.8038203, 0.8038203)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_38" type="Sprite2D" parent="ForestSprites" unique_id=900594076]
+[node name="BorderTree_38" type="Sprite2D" parent="ForestSprites" unique_id=1834654282]
+z_index = -1
 position = Vector2(228.92154, -618.48096)
 scale = Vector2(0.84184146, 0.84184146)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderBush_16" type="Sprite2D" parent="ForestSprites" unique_id=243250388]
+[node name="BorderBush_16" type="Sprite2D" parent="ForestSprites" unique_id=432334737]
+z_index = -1
 position = Vector2(329.72403, -576.8257)
 scale = Vector2(0.7841518, 0.7841518)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_39" type="Sprite2D" parent="ForestSprites" unique_id=1975870541]
+[node name="BorderTree_39" type="Sprite2D" parent="ForestSprites" unique_id=81031250]
+z_index = -1
 position = Vector2(409.86392, -542.8148)
 scale = Vector2(0.8879457, 0.8879457)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_40" type="Sprite2D" parent="ForestSprites" unique_id=1866283723]
+[node name="BorderTree_40" type="Sprite2D" parent="ForestSprites" unique_id=360881342]
+z_index = -1
 position = Vector2(507.9013, -490.88174)
 scale = Vector2(0.73574185, 0.73574185)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderBush_17" type="Sprite2D" parent="ForestSprites" unique_id=614247351]
+[node name="BorderBush_17" type="Sprite2D" parent="ForestSprites" unique_id=1982588653]
+z_index = -1
 position = Vector2(596.4274, -444.6167)
 scale = Vector2(0.88552547, 0.88552547)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_18" type="Sprite2D" parent="ForestSprites" unique_id=652461345]
+[node name="BorderBush_18" type="Sprite2D" parent="ForestSprites" unique_id=561944007]
+z_index = -1
 position = Vector2(658.704, -402.38336)
 scale = Vector2(0.7888294, 0.7888294)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_41" type="Sprite2D" parent="ForestSprites" unique_id=813668612]
+[node name="BorderTree_41" type="Sprite2D" parent="ForestSprites" unique_id=1869134918]
+z_index = -1
 position = Vector2(774.32733, -362.89456)
 scale = Vector2(0.88399655, 0.88399655)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderBush_19" type="Sprite2D" parent="ForestSprites" unique_id=1009192357]
+[node name="BorderBush_19" type="Sprite2D" parent="ForestSprites" unique_id=2014609985]
+z_index = -1
 position = Vector2(847.24274, -318.97708)
 scale = Vector2(1.0214367, 1.0214367)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_42" type="Sprite2D" parent="ForestSprites" unique_id=1370709070]
+[node name="BorderTree_42" type="Sprite2D" parent="ForestSprites" unique_id=1988063623]
+z_index = -1
 position = Vector2(929.654, -281.18427)
 scale = Vector2(0.75115055, 0.75115055)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_43" type="Sprite2D" parent="ForestSprites" unique_id=1474997608]
+[node name="BorderTree_43" type="Sprite2D" parent="ForestSprites" unique_id=524770455]
+z_index = -1
 position = Vector2(1013.94904, -239.6118)
 scale = Vector2(0.92263836, 0.92263836)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_44" type="Sprite2D" parent="ForestSprites" unique_id=1048109721]
+[node name="BorderTree_44" type="Sprite2D" parent="ForestSprites" unique_id=1955143973]
+z_index = -1
 position = Vector2(1108.91, -188.75336)
 scale = Vector2(0.8641864, 0.8641864)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_45" type="Sprite2D" parent="ForestSprites" unique_id=877430397]
+[node name="BorderTree_45" type="Sprite2D" parent="ForestSprites" unique_id=1242722772]
+z_index = -1
 position = Vector2(1208.7333, -136.04054)
 scale = Vector2(0.8866687, 0.8866687)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderBush_20" type="Sprite2D" parent="ForestSprites" unique_id=68288288]
+[node name="BorderBush_20" type="Sprite2D" parent="ForestSprites" unique_id=1449186843]
+z_index = -1
 position = Vector2(1295.5994, -93.38953)
 scale = Vector2(0.9530217, 0.9530217)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_21" type="Sprite2D" parent="ForestSprites" unique_id=1462749774]
+[node name="BorderBush_21" type="Sprite2D" parent="ForestSprites" unique_id=1740423783]
+z_index = -1
 position = Vector2(1378.11, -59.15407)
 scale = Vector2(0.8630052, 0.8630052)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderBush_22" type="Sprite2D" parent="ForestSprites" unique_id=608492505]
+[node name="BorderBush_22" type="Sprite2D" parent="ForestSprites" unique_id=276887904]
+z_index = -1
 position = Vector2(1463.2189, -3.0978622)
 scale = Vector2(0.9821633, 0.9821633)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderTree_46" type="Sprite2D" parent="ForestSprites" unique_id=640591538]
+[node name="BorderTree_46" type="Sprite2D" parent="ForestSprites" unique_id=1350580068]
+z_index = -1
 position = Vector2(1549.4429, 37.11416)
 scale = Vector2(0.82169735, 0.82169735)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_47" type="Sprite2D" parent="ForestSprites" unique_id=1600175631]
+[node name="BorderTree_47" type="Sprite2D" parent="ForestSprites" unique_id=1820497038]
+z_index = -1
 position = Vector2(166.64178, -717.28357)
 scale = Vector2(0.72334975, 0.72334975)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_48" type="Sprite2D" parent="ForestSprites" unique_id=1433579283]
+[node name="BorderTree_48" type="Sprite2D" parent="ForestSprites" unique_id=1824102829]
+z_index = -1
 position = Vector2(255.77446, -660.8828)
 scale = Vector2(0.75688607, 0.75688607)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_49" type="Sprite2D" parent="ForestSprites" unique_id=1087768687]
+[node name="BorderTree_49" type="Sprite2D" parent="ForestSprites" unique_id=257562608]
+z_index = -1
 position = Vector2(327.2486, -631.3221)
 scale = Vector2(0.8484835, 0.8484835)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_50" type="Sprite2D" parent="ForestSprites" unique_id=461476878]
+[node name="BorderTree_50" type="Sprite2D" parent="ForestSprites" unique_id=1087780197]
+z_index = -1
 position = Vector2(436.2241, -580.00696)
 scale = Vector2(0.89767474, 0.89767474)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_51" type="Sprite2D" parent="ForestSprites" unique_id=983927453]
+[node name="BorderTree_51" type="Sprite2D" parent="ForestSprites" unique_id=1043001099]
+z_index = -1
 position = Vector2(510.4785, -544.2994)
 scale = Vector2(0.9304495, 0.9304495)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_52" type="Sprite2D" parent="ForestSprites" unique_id=1941595592]
+[node name="BorderTree_52" type="Sprite2D" parent="ForestSprites" unique_id=1031784136]
+z_index = -1
 position = Vector2(610.5289, -482.1691)
 scale = Vector2(0.7570861, 0.7570861)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_53" type="Sprite2D" parent="ForestSprites" unique_id=563165887]
+[node name="BorderTree_53" type="Sprite2D" parent="ForestSprites" unique_id=1341869617]
+z_index = -1
 position = Vector2(698.2311, -436.45462)
 scale = Vector2(0.8006815, 0.8006815)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_54" type="Sprite2D" parent="ForestSprites" unique_id=2097632292]
+[node name="BorderTree_54" type="Sprite2D" parent="ForestSprites" unique_id=88232603]
+z_index = -1
 position = Vector2(771.56396, -399.87805)
 scale = Vector2(0.7492405, 0.7492405)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_55" type="Sprite2D" parent="ForestSprites" unique_id=221404119]
+[node name="BorderTree_55" type="Sprite2D" parent="ForestSprites" unique_id=1757753162]
+z_index = -1
 position = Vector2(972.03876, -316.2035)
 scale = Vector2(0.93765175, 0.93765175)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_56" type="Sprite2D" parent="ForestSprites" unique_id=1556047481]
+[node name="BorderTree_56" type="Sprite2D" parent="ForestSprites" unique_id=1006283490]
+z_index = -1
 position = Vector2(1047.963, -260.85477)
 scale = Vector2(0.7639958, 0.7639958)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_57" type="Sprite2D" parent="ForestSprites" unique_id=1725754544]
+[node name="BorderTree_57" type="Sprite2D" parent="ForestSprites" unique_id=1963968457]
+z_index = -1
 position = Vector2(1137.3715, -233.77826)
 scale = Vector2(0.8463839, 0.8463839)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_58" type="Sprite2D" parent="ForestSprites" unique_id=2040760539]
+[node name="BorderTree_58" type="Sprite2D" parent="ForestSprites" unique_id=2086875838]
+z_index = -1
 position = Vector2(1226.1511, -168.54196)
 scale = Vector2(0.90586084, 0.90586084)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_59" type="Sprite2D" parent="ForestSprites" unique_id=89302973]
+[node name="BorderTree_59" type="Sprite2D" parent="ForestSprites" unique_id=1749754939]
+z_index = -1
 position = Vector2(1293.348, -139.88693)
 scale = Vector2(0.8192748, 0.8192748)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_60" type="Sprite2D" parent="ForestSprites" unique_id=268035355]
+[node name="BorderTree_60" type="Sprite2D" parent="ForestSprites" unique_id=2089225713]
+z_index = -1
 position = Vector2(1405.4169, -81.867065)
 scale = Vector2(0.7719596, 0.7719596)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_61" type="Sprite2D" parent="ForestSprites" unique_id=1711557630]
+[node name="BorderTree_61" type="Sprite2D" parent="ForestSprites" unique_id=40881995]
+z_index = -1
 position = Vector2(1474.8698, -60.832367)
 scale = Vector2(0.9183718, 0.9183718)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_62" type="Sprite2D" parent="ForestSprites" unique_id=168174903]
+[node name="BorderTree_62" type="Sprite2D" parent="ForestSprites" unique_id=35293961]
+z_index = -1
 position = Vector2(1565.485, -1.0429916)
 scale = Vector2(0.7848432, 0.7848432)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_63" type="Sprite2D" parent="ForestSprites" unique_id=1679105895]
+[node name="BorderTree_63" type="Sprite2D" parent="ForestSprites" unique_id=1855498049]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(201.52846, -763.1752)
 scale = Vector2(0.9298428, 0.9298428)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_64" type="Sprite2D" parent="ForestSprites" unique_id=1738958174]
+[node name="BorderTree_64" type="Sprite2D" parent="ForestSprites" unique_id=1221847193]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(285.008, -721.10645)
 scale = Vector2(0.879036, 0.879036)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_65" type="Sprite2D" parent="ForestSprites" unique_id=1898280741]
+[node name="BorderTree_65" type="Sprite2D" parent="ForestSprites" unique_id=1601149968]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(365.38596, -680.78955)
 scale = Vector2(0.739262, 0.739262)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_66" type="Sprite2D" parent="ForestSprites" unique_id=678807894]
+[node name="BorderTree_66" type="Sprite2D" parent="ForestSprites" unique_id=295165712]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(464.3657, -629.7882)
 scale = Vector2(0.878063, 0.878063)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_67" type="Sprite2D" parent="ForestSprites" unique_id=658795920]
+[node name="BorderTree_67" type="Sprite2D" parent="ForestSprites" unique_id=300696628]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(534.45056, -585.8219)
 scale = Vector2(0.91431123, 0.91431123)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_68" type="Sprite2D" parent="ForestSprites" unique_id=77093216]
+[node name="BorderTree_68" type="Sprite2D" parent="ForestSprites" unique_id=814338106]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(641.27905, -538.17194)
 scale = Vector2(0.93978083, 0.93978083)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_69" type="Sprite2D" parent="ForestSprites" unique_id=1295833046]
+[node name="BorderTree_69" type="Sprite2D" parent="ForestSprites" unique_id=404442900]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(711.4889, -500.00653)
 scale = Vector2(0.82672495, 0.82672495)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_70" type="Sprite2D" parent="ForestSprites" unique_id=2031869036]
+[node name="BorderTree_70" type="Sprite2D" parent="ForestSprites" unique_id=1486323483]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(805.89966, -450.91748)
 scale = Vector2(0.8357631, 0.8357631)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_71" type="Sprite2D" parent="ForestSprites" unique_id=1216171847]
+[node name="BorderTree_71" type="Sprite2D" parent="ForestSprites" unique_id=1714382868]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(980.2215, -366.42172)
 scale = Vector2(0.93028617, 0.93028617)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_72" type="Sprite2D" parent="ForestSprites" unique_id=1871460599]
+[node name="BorderTree_72" type="Sprite2D" parent="ForestSprites" unique_id=542730483]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(1060.8247, -332.76447)
 scale = Vector2(0.8383444, 0.8383444)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_73" type="Sprite2D" parent="ForestSprites" unique_id=2072230934]
+[node name="BorderTree_73" type="Sprite2D" parent="ForestSprites" unique_id=717390711]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(1148.4459, -284.16873)
 scale = Vector2(0.8444193, 0.8444193)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_74" type="Sprite2D" parent="ForestSprites" unique_id=1186039669]
+[node name="BorderTree_74" type="Sprite2D" parent="ForestSprites" unique_id=189032406]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(1238.5016, -236.23378)
 scale = Vector2(0.7531934, 0.7531934)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_75" type="Sprite2D" parent="ForestSprites" unique_id=1642277484]
+[node name="BorderTree_75" type="Sprite2D" parent="ForestSprites" unique_id=449373540]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(1339.2103, -198.8184)
 scale = Vector2(0.91163605, 0.91163605)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_76" type="Sprite2D" parent="ForestSprites" unique_id=1964112249]
+[node name="BorderTree_76" type="Sprite2D" parent="ForestSprites" unique_id=1785834616]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(1410.296, -155.6217)
 scale = Vector2(0.8753135, 0.8753135)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_77" type="Sprite2D" parent="ForestSprites" unique_id=1262281023]
+[node name="BorderTree_77" type="Sprite2D" parent="ForestSprites" unique_id=1088467573]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(1498.0243, -105.71164)
 scale = Vector2(0.873228, 0.873228)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_78" type="Sprite2D" parent="ForestSprites" unique_id=761984796]
+[node name="BorderTree_78" type="Sprite2D" parent="ForestSprites" unique_id=67664733]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
+z_index = -1
 position = Vector2(1595.1152, -54.230415)
 scale = Vector2(0.87604254, 0.87604254)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="CreekScatter_23" type="Sprite2D" parent="ForestSprites" unique_id=804763725]
+[node name="CreekScatter_23" type="Sprite2D" parent="ForestSprites" unique_id=219197032]
 position = Vector2(1596.9504, 185.90088)
 scale = Vector2(0.43229893, 0.43229893)
 texture = ExtResource("6_553ex")
 offset = Vector2(0, -19.2)
 
-[node name="CreekScatter_24" type="Sprite2D" parent="ForestSprites" unique_id=1559094132]
+[node name="CreekScatter_24" type="Sprite2D" parent="ForestSprites" unique_id=1579316686]
 position = Vector2(1545.0048, 207.72388)
 scale = Vector2(0.36917534, 0.36917534)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_25" type="Sprite2D" parent="ForestSprites" unique_id=1154525624]
+[node name="CreekScatter_25" type="Sprite2D" parent="ForestSprites" unique_id=1155742623]
 position = Vector2(1491.9333, 227.29526)
 scale = Vector2(0.3583489, 0.3583489)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_26" type="Sprite2D" parent="ForestSprites" unique_id=1673508370]
+[node name="CreekScatter_26" type="Sprite2D" parent="ForestSprites" unique_id=109121782]
 position = Vector2(1446.0293, 261.20148)
 scale = Vector2(0.3964553, 0.3964553)
 texture = ExtResource("6_553ex")
 offset = Vector2(0, -19.2)
 
-[node name="CreekScatter_27" type="Sprite2D" parent="ForestSprites" unique_id=1800058350]
+[node name="CreekScatter_27" type="Sprite2D" parent="ForestSprites" unique_id=1089091711]
 position = Vector2(1393.8572, 282.57153)
 scale = Vector2(0.41754287, 0.41754287)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_28" type="Sprite2D" parent="ForestSprites" unique_id=1248977303]
+[node name="CreekScatter_28" type="Sprite2D" parent="ForestSprites" unique_id=2093484431]
 position = Vector2(1344.8583, 310.28796)
 scale = Vector2(0.4231837, 0.4231837)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_29" type="Sprite2D" parent="ForestSprites" unique_id=441481875]
+[node name="CreekScatter_29" type="Sprite2D" parent="ForestSprites" unique_id=578796636]
 position = Vector2(1291.2922, 328.87036)
 scale = Vector2(0.4028341, 0.4028341)
 texture = ExtResource("6_553ex")
 offset = Vector2(0, -19.2)
 
-[node name="CreekScatter_30" type="Sprite2D" parent="ForestSprites" unique_id=376337748]
+[node name="CreekScatter_30" type="Sprite2D" parent="ForestSprites" unique_id=820008459]
 position = Vector2(1245.2075, 362.41498)
 scale = Vector2(0.32673797, 0.32673797)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_31" type="Sprite2D" parent="ForestSprites" unique_id=456528371]
+[node name="CreekScatter_31" type="Sprite2D" parent="ForestSprites" unique_id=1591224405]
 position = Vector2(1192.8224, 383.35925)
 scale = Vector2(0.44074053, 0.44074053)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_32" type="Sprite2D" parent="ForestSprites" unique_id=312565758]
+[node name="CreekScatter_32" type="Sprite2D" parent="ForestSprites" unique_id=1115108207]
 position = Vector2(1143.1233, 409.6752)
 scale = Vector2(0.45818287, 0.45818287)
 texture = ExtResource("6_553ex")
 offset = Vector2(0, -19.2)
 
-[node name="CreekScatter_33" type="Sprite2D" parent="ForestSprites" unique_id=1664609427]
+[node name="CreekScatter_33" type="Sprite2D" parent="ForestSprites" unique_id=1216797374]
 position = Vector2(1090.4376, 430.01822)
 scale = Vector2(0.32994023, 0.32994023)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_34" type="Sprite2D" parent="ForestSprites" unique_id=1342152935]
+[node name="CreekScatter_34" type="Sprite2D" parent="ForestSprites" unique_id=2137762526]
 position = Vector2(1043.56, 461.97714)
 scale = Vector2(0.3826548, 0.3826548)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_35" type="Sprite2D" parent="ForestSprites" unique_id=1944417971]
+[node name="CreekScatter_35" type="Sprite2D" parent="ForestSprites" unique_id=799715697]
 position = Vector2(987.5955, 475.76254)
 scale = Vector2(0.45596048, 0.45596048)
 texture = ExtResource("6_553ex")
 offset = Vector2(0, -19.2)
 
-[node name="CreekScatter_36" type="Sprite2D" parent="ForestSprites" unique_id=1449303848]
+[node name="CreekScatter_36" type="Sprite2D" parent="ForestSprites" unique_id=915120456]
 position = Vector2(942.6113, 511.50833)
 scale = Vector2(0.41594282, 0.41594282)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_37" type="Sprite2D" parent="ForestSprites" unique_id=360807314]
+[node name="CreekScatter_37" type="Sprite2D" parent="ForestSprites" unique_id=428489713]
 position = Vector2(891.771, 535.54193)
 scale = Vector2(0.39252996, 0.39252996)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_38" type="Sprite2D" parent="ForestSprites" unique_id=1229086216]
+[node name="CreekScatter_38" type="Sprite2D" parent="ForestSprites" unique_id=756825671]
 position = Vector2(842.24677, 562.2078)
 scale = Vector2(0.32729432, 0.32729432)
 texture = ExtResource("6_553ex")
 offset = Vector2(0, -19.2)
 
-[node name="CreekScatter_39" type="Sprite2D" parent="ForestSprites" unique_id=1778028578]
+[node name="CreekScatter_39" type="Sprite2D" parent="ForestSprites" unique_id=2053568350]
 position = Vector2(787.6759, 578.78046)
 scale = Vector2(0.3273543, 0.3273543)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_40" type="Sprite2D" parent="ForestSprites" unique_id=1956253017]
+[node name="CreekScatter_40" type="Sprite2D" parent="ForestSprites" unique_id=1559709351]
 position = Vector2(738.09924, 605.34143)
 scale = Vector2(0.3921893, 0.3921893)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_41" type="Sprite2D" parent="ForestSprites" unique_id=1403584961]
+[node name="CreekScatter_41" type="Sprite2D" parent="ForestSprites" unique_id=974377592]
 position = Vector2(687.65265, 630.1623)
 scale = Vector2(0.38928187, 0.38928187)
 texture = ExtResource("6_553ex")
 offset = Vector2(0, -19.2)
 
-[node name="CreekScatter_42" type="Sprite2D" parent="ForestSprites" unique_id=496413642]
+[node name="CreekScatter_42" type="Sprite2D" parent="ForestSprites" unique_id=121374023]
 position = Vector2(638.2681, 657.1076)
 scale = Vector2(0.41602185, 0.41602185)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_43" type="Sprite2D" parent="ForestSprites" unique_id=1487393765]
+[node name="CreekScatter_43" type="Sprite2D" parent="ForestSprites" unique_id=1617660270]
 position = Vector2(586.2666, 678.81903)
 scale = Vector2(0.4005961, 0.4005961)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_44" type="Sprite2D" parent="ForestSprites" unique_id=193558965]
+[node name="CreekScatter_44" type="Sprite2D" parent="ForestSprites" unique_id=1522661353]
 position = Vector2(539.5321, 711.06415)
 scale = Vector2(0.40623137, 0.40623137)
 texture = ExtResource("6_553ex")
 offset = Vector2(0, -19.2)
 
-[node name="CreekScatter_45" type="Sprite2D" parent="ForestSprites" unique_id=1215599465]
+[node name="CreekScatter_45" type="Sprite2D" parent="ForestSprites" unique_id=1900070585]
 position = Vector2(486.08463, 729.88336)
 scale = Vector2(0.39681453, 0.39681453)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_46" type="Sprite2D" parent="ForestSprites" unique_id=1808032966]
+[node name="CreekScatter_46" type="Sprite2D" parent="ForestSprites" unique_id=1410122097]
 position = Vector2(435.0387, 753.5059)
 scale = Vector2(0.3611575, 0.3611575)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_47" type="Sprite2D" parent="ForestSprites" unique_id=1459894626]
+[node name="CreekScatter_47" type="Sprite2D" parent="ForestSprites" unique_id=1953764721]
 position = Vector2(386.55325, 782.24945)
 scale = Vector2(0.4280017, 0.4280017)
 texture = ExtResource("6_553ex")
 offset = Vector2(0, -19.2)
 
-[node name="CreekScatter_48" type="Sprite2D" parent="ForestSprites" unique_id=1054832496]
+[node name="CreekScatter_48" type="Sprite2D" parent="ForestSprites" unique_id=779172487]
 position = Vector2(337.9382, 810.73346)
 scale = Vector2(0.44038957, 0.44038957)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_49" type="Sprite2D" parent="ForestSprites" unique_id=708248452]
+[node name="CreekScatter_49" type="Sprite2D" parent="ForestSprites" unique_id=1877525935]
 position = Vector2(288.07813, 836.7277)
 scale = Vector2(0.36670408, 0.36670408)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="CreekScatter_50" type="Sprite2D" parent="ForestSprites" unique_id=1651364372]
+[node name="CreekScatter_50" type="Sprite2D" parent="ForestSprites" unique_id=461913162]
 position = Vector2(238.82697, 863.9398)
 scale = Vector2(0.357265, 0.357265)
 texture = ExtResource("6_553ex")
 offset = Vector2(0, -19.2)
 
-[node name="CreekScatter_51" type="Sprite2D" parent="ForestSprites" unique_id=169398090]
+[node name="CreekScatter_51" type="Sprite2D" parent="ForestSprites" unique_id=1280549782]
 position = Vector2(187.47003, 886.94006)
 scale = Vector2(0.3297865, 0.3297865)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -43.2)
 
-[node name="BorderTree_79" type="Sprite2D" parent="ForestSprites" unique_id=185303835]
+[node name="BorderTree_79" type="Sprite2D" parent="ForestSprites" unique_id=1377506504]
 position = Vector2(105.1318, 800.9636)
 scale = Vector2(0.7619407, 0.7619407)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderBush_52" type="Sprite2D" parent="ForestSprites" unique_id=200444684]
+[node name="BorderBush_52" type="Sprite2D" parent="ForestSprites" unique_id=2117142349]
 position = Vector2(21.49186, 746.89044)
 scale = Vector2(1.0362499, 1.0362499)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_53" type="Sprite2D" parent="ForestSprites" unique_id=2139804011]
+[node name="BorderBush_53" type="Sprite2D" parent="ForestSprites" unique_id=356861133]
 position = Vector2(-61.38702, 715.6265)
 scale = Vector2(0.9824712, 0.9824712)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_80" type="Sprite2D" parent="ForestSprites" unique_id=1318601282]
+[node name="BorderTree_80" type="Sprite2D" parent="ForestSprites" unique_id=176184270]
 position = Vector2(-145.12312, 666.8707)
 scale = Vector2(0.8693265, 0.8693265)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderBush_54" type="Sprite2D" parent="ForestSprites" unique_id=115514056]
+[node name="BorderBush_54" type="Sprite2D" parent="ForestSprites" unique_id=1044450786]
 position = Vector2(-245.40858, 606.376)
 scale = Vector2(0.98341227, 0.98341227)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderBush_55" type="Sprite2D" parent="ForestSprites" unique_id=1596611756]
+[node name="BorderBush_55" type="Sprite2D" parent="ForestSprites" unique_id=1679621704]
 position = Vector2(-315.77686, 587.56885)
 scale = Vector2(0.7804166, 0.7804166)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 
-[node name="BorderBush_56" type="Sprite2D" parent="ForestSprites" unique_id=353558921]
+[node name="BorderBush_56" type="Sprite2D" parent="ForestSprites" unique_id=1787874095]
 position = Vector2(-409.24628, 525.13416)
 scale = Vector2(0.8542022, 0.8542022)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_81" type="Sprite2D" parent="ForestSprites" unique_id=347233660]
+[node name="BorderTree_81" type="Sprite2D" parent="ForestSprites" unique_id=1300442529]
 position = Vector2(-495.12543, 497.84277)
 scale = Vector2(0.88147724, 0.88147724)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_82" type="Sprite2D" parent="ForestSprites" unique_id=531197010]
+[node name="BorderTree_82" type="Sprite2D" parent="ForestSprites" unique_id=1063920126]
 position = Vector2(-600.03265, 444.63858)
 scale = Vector2(0.9213231, 0.9213231)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_83" type="Sprite2D" parent="ForestSprites" unique_id=1947682818]
+[node name="BorderTree_83" type="Sprite2D" parent="ForestSprites" unique_id=1746739058]
 position = Vector2(-670.71686, 412.1997)
 scale = Vector2(0.7362602, 0.7362602)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderBush_57" type="Sprite2D" parent="ForestSprites" unique_id=454414870]
+[node name="BorderBush_57" type="Sprite2D" parent="ForestSprites" unique_id=659028670]
 position = Vector2(-776.19727, 352.09814)
 scale = Vector2(0.9319954, 0.9319954)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_84" type="Sprite2D" parent="ForestSprites" unique_id=778690518]
+[node name="BorderTree_84" type="Sprite2D" parent="ForestSprites" unique_id=1232719602]
 position = Vector2(-860.71344, 316.90048)
 scale = Vector2(0.84460694, 0.84460694)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderBush_58" type="Sprite2D" parent="ForestSprites" unique_id=794589542]
+[node name="BorderBush_58" type="Sprite2D" parent="ForestSprites" unique_id=1631550093]
 position = Vector2(-936.0947, 274.3675)
 scale = Vector2(0.94015044, 0.94015044)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_85" type="Sprite2D" parent="ForestSprites" unique_id=339513047]
+[node name="BorderTree_85" type="Sprite2D" parent="ForestSprites" unique_id=2027200145]
 position = Vector2(-1025.811, 226.09659)
 scale = Vector2(0.84935504, 0.84935504)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderBush_59" type="Sprite2D" parent="ForestSprites" unique_id=1881162075]
+[node name="BorderBush_59" type="Sprite2D" parent="ForestSprites" unique_id=400477446]
 position = Vector2(-1126.9346, 171.77548)
 scale = Vector2(1.0042818, 1.0042818)
 texture = ExtResource("5_8ndl6")
 offset = Vector2(0, -57.6)
 flip_h = true
 
-[node name="BorderTree_86" type="Sprite2D" parent="ForestSprites" unique_id=1900949082]
+[node name="BorderTree_86" type="Sprite2D" parent="ForestSprites" unique_id=1931383956]
 position = Vector2(-1205.9563, 144.84723)
 scale = Vector2(0.9131799, 0.9131799)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_87" type="Sprite2D" parent="ForestSprites" unique_id=374288206]
+[node name="BorderTree_87" type="Sprite2D" parent="ForestSprites" unique_id=873981270]
 position = Vector2(-1295.5748, 95.14972)
 scale = Vector2(0.9089364, 0.9089364)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_88" type="Sprite2D" parent="ForestSprites" unique_id=765113856]
+[node name="BorderTree_88" type="Sprite2D" parent="ForestSprites" unique_id=1864083239]
 position = Vector2(91.10869, 841.7826)
 scale = Vector2(0.86611646, 0.86611646)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_89" type="Sprite2D" parent="ForestSprites" unique_id=981028980]
+[node name="BorderTree_89" type="Sprite2D" parent="ForestSprites" unique_id=2081973442]
 position = Vector2(2.4484367, 803.3491)
 scale = Vector2(0.8596091, 0.8596091)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_90" type="Sprite2D" parent="ForestSprites" unique_id=1663567132]
+[node name="BorderTree_90" type="Sprite2D" parent="ForestSprites" unique_id=1719926758]
 position = Vector2(-85.1284, 739.5103)
 scale = Vector2(0.7774664, 0.7774664)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_91" type="Sprite2D" parent="ForestSprites" unique_id=1013232384]
+[node name="BorderTree_91" type="Sprite2D" parent="ForestSprites" unique_id=2067852840]
 position = Vector2(-174.56055, 716.0993)
 scale = Vector2(0.8873842, 0.8873842)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_92" type="Sprite2D" parent="ForestSprites" unique_id=542848729]
+[node name="BorderTree_92" type="Sprite2D" parent="ForestSprites" unique_id=151599989]
 position = Vector2(-249.01003, 657.2364)
 scale = Vector2(0.74633664, 0.74633664)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_93" type="Sprite2D" parent="ForestSprites" unique_id=690853398]
+[node name="BorderTree_93" type="Sprite2D" parent="ForestSprites" unique_id=1057498123]
 position = Vector2(-343.6255, 611.69324)
 scale = Vector2(0.80884933, 0.80884933)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_94" type="Sprite2D" parent="ForestSprites" unique_id=180047501]
+[node name="BorderTree_94" type="Sprite2D" parent="ForestSprites" unique_id=1313884879]
 position = Vector2(-447.24966, 575.38806)
 scale = Vector2(0.80261254, 0.80261254)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_95" type="Sprite2D" parent="ForestSprites" unique_id=1282518525]
+[node name="BorderTree_95" type="Sprite2D" parent="ForestSprites" unique_id=526423750]
 position = Vector2(-529.4933, 516.91327)
 scale = Vector2(0.9018097, 0.9018097)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_96" type="Sprite2D" parent="ForestSprites" unique_id=1435548862]
+[node name="BorderTree_96" type="Sprite2D" parent="ForestSprites" unique_id=1285551814]
 position = Vector2(-625.5232, 483.38385)
 scale = Vector2(0.92960376, 0.92960376)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_97" type="Sprite2D" parent="ForestSprites" unique_id=575146259]
+[node name="BorderTree_97" type="Sprite2D" parent="ForestSprites" unique_id=846665417]
 position = Vector2(-696.57294, 446.77444)
 scale = Vector2(0.7616537, 0.7616537)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_98" type="Sprite2D" parent="ForestSprites" unique_id=281601144]
+[node name="BorderTree_98" type="Sprite2D" parent="ForestSprites" unique_id=758702487]
 position = Vector2(-786.1191, 406.8315)
 scale = Vector2(0.8754027, 0.8754027)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_99" type="Sprite2D" parent="ForestSprites" unique_id=522076006]
+[node name="BorderTree_99" type="Sprite2D" parent="ForestSprites" unique_id=169296297]
 position = Vector2(-876.1734, 355.04443)
 scale = Vector2(0.90391076, 0.90391076)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_100" type="Sprite2D" parent="ForestSprites" unique_id=1368808639]
+[node name="BorderTree_100" type="Sprite2D" parent="ForestSprites" unique_id=1359716789]
 position = Vector2(-959.5462, 307.6225)
 scale = Vector2(0.8831986, 0.8831986)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_101" type="Sprite2D" parent="ForestSprites" unique_id=699999664]
+[node name="BorderTree_101" type="Sprite2D" parent="ForestSprites" unique_id=1914220494]
 position = Vector2(-1051.649, 266.208)
 scale = Vector2(0.91921043, 0.91921043)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_102" type="Sprite2D" parent="ForestSprites" unique_id=1156393489]
+[node name="BorderTree_102" type="Sprite2D" parent="ForestSprites" unique_id=741862038]
 position = Vector2(-1136.3728, 221.51144)
 scale = Vector2(0.75654125, 0.75654125)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_103" type="Sprite2D" parent="ForestSprites" unique_id=1127138531]
+[node name="BorderTree_103" type="Sprite2D" parent="ForestSprites" unique_id=1925260526]
 position = Vector2(-1218.5537, 188.13153)
 scale = Vector2(0.7432566, 0.7432566)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_104" type="Sprite2D" parent="ForestSprites" unique_id=1967699692]
+[node name="BorderTree_104" type="Sprite2D" parent="ForestSprites" unique_id=1463107254]
 position = Vector2(-1317.3618, 138.72374)
 scale = Vector2(0.84646153, 0.84646153)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_105" type="Sprite2D" parent="ForestSprites" unique_id=64972327]
+[node name="BorderTree_105" type="Sprite2D" parent="ForestSprites" unique_id=1296837482]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(62.236458, 899.5271)
 scale = Vector2(0.90495664, 0.90495664)
@@ -1165,14 +1265,14 @@ texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_106" type="Sprite2D" parent="ForestSprites" unique_id=1082158893]
+[node name="BorderTree_106" type="Sprite2D" parent="ForestSprites" unique_id=1011759749]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-28.758198, 849.1065)
 scale = Vector2(0.8109213, 0.8109213)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_107" type="Sprite2D" parent="ForestSprites" unique_id=1645745162]
+[node name="BorderTree_107" type="Sprite2D" parent="ForestSprites" unique_id=1513853955]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-108.179276, 808.01965)
 scale = Vector2(0.7588898, 0.7588898)
@@ -1180,14 +1280,14 @@ texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_108" type="Sprite2D" parent="ForestSprites" unique_id=1702003934]
+[node name="BorderTree_108" type="Sprite2D" parent="ForestSprites" unique_id=249060286]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-185.63266, 759.2635)
 scale = Vector2(0.85210776, 0.85210776)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_109" type="Sprite2D" parent="ForestSprites" unique_id=1070170052]
+[node name="BorderTree_109" type="Sprite2D" parent="ForestSprites" unique_id=63362953]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-289.54382, 724.5647)
 scale = Vector2(0.9241835, 0.9241835)
@@ -1195,14 +1295,14 @@ texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_110" type="Sprite2D" parent="ForestSprites" unique_id=998321652]
+[node name="BorderTree_110" type="Sprite2D" parent="ForestSprites" unique_id=1718293506]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-374.71283, 678.077)
 scale = Vector2(0.8727252, 0.8727252)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_111" type="Sprite2D" parent="ForestSprites" unique_id=460095509]
+[node name="BorderTree_111" type="Sprite2D" parent="ForestSprites" unique_id=1102288670]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-458.5401, 629.78564)
 scale = Vector2(0.9386307, 0.9386307)
@@ -1210,14 +1310,14 @@ texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_112" type="Sprite2D" parent="ForestSprites" unique_id=395469988]
+[node name="BorderTree_112" type="Sprite2D" parent="ForestSprites" unique_id=604475953]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-538.913, 586.7428)
 scale = Vector2(0.7222609, 0.7222609)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_113" type="Sprite2D" parent="ForestSprites" unique_id=1582869447]
+[node name="BorderTree_113" type="Sprite2D" parent="ForestSprites" unique_id=735301175]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-626.1127, 547.20526)
 scale = Vector2(0.88926476, 0.88926476)
@@ -1225,14 +1325,14 @@ texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_114" type="Sprite2D" parent="ForestSprites" unique_id=926780916]
+[node name="BorderTree_114" type="Sprite2D" parent="ForestSprites" unique_id=740255520]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-740.4463, 497.93472)
 scale = Vector2(0.8092258, 0.8092258)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_115" type="Sprite2D" parent="ForestSprites" unique_id=1051949751]
+[node name="BorderTree_115" type="Sprite2D" parent="ForestSprites" unique_id=1120685611]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-819.8369, 454.16748)
 scale = Vector2(0.7681429, 0.7681429)
@@ -1240,14 +1340,14 @@ texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_116" type="Sprite2D" parent="ForestSprites" unique_id=1577027228]
+[node name="BorderTree_116" type="Sprite2D" parent="ForestSprites" unique_id=629808041]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-912.1726, 413.86996)
 scale = Vector2(0.88912773, 0.88912773)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_117" type="Sprite2D" parent="ForestSprites" unique_id=1911008941]
+[node name="BorderTree_117" type="Sprite2D" parent="ForestSprites" unique_id=1408005377]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-1005.2615, 366.47888)
 scale = Vector2(0.81679976, 0.81679976)
@@ -1255,14 +1355,14 @@ texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_118" type="Sprite2D" parent="ForestSprites" unique_id=1658336230]
+[node name="BorderTree_118" type="Sprite2D" parent="ForestSprites" unique_id=807563496]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-1077.6133, 313.35522)
 scale = Vector2(0.7638191, 0.7638191)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_119" type="Sprite2D" parent="ForestSprites" unique_id=1242660904]
+[node name="BorderTree_119" type="Sprite2D" parent="ForestSprites" unique_id=1183354045]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-1167.8499, 278.54745)
 scale = Vector2(0.86079115, 0.86079115)
@@ -1270,14 +1370,14 @@ texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="BorderTree_120" type="Sprite2D" parent="ForestSprites" unique_id=298432421]
+[node name="BorderTree_120" type="Sprite2D" parent="ForestSprites" unique_id=1497780119]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-1269.4568, 234.77332)
 scale = Vector2(0.79901993, 0.79901993)
 texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 
-[node name="BorderTree_121" type="Sprite2D" parent="ForestSprites" unique_id=1394054964]
+[node name="BorderTree_121" type="Sprite2D" parent="ForestSprites" unique_id=54335000]
 modulate = Color(0.6627451, 0.73333335, 0.5137255, 1)
 position = Vector2(-1342.0889, 188.17767)
 scale = Vector2(0.91021556, 0.91021556)
@@ -1285,102 +1385,102 @@ texture = ExtResource("4_evnah")
 offset = Vector2(0, -172.8)
 flip_h = true
 
-[node name="Creek" type="Node2D" parent="." unique_id=1257831019]
+[node name="Creek" type="Node2D" parent="." unique_id=1821155847]
 
-[node name="Water" type="Polygon2D" parent="Creek" unique_id=1676155934]
+[node name="Water" type="Polygon2D" parent="Creek" unique_id=74112585]
 material = SubResource("ShaderMaterial_4xwu7")
 color = Color(0.4, 0.5529412, 0.54901963, 1)
 polygon = PackedVector2Array(1536, 64, 128, 768, 179.42957, 870.85913, 1587.4296, 166.85913)
 uv = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
 
-[node name="BankInner" type="Line2D" parent="Creek" unique_id=997533333]
+[node name="BankInner" type="Line2D" parent="Creek" unique_id=408589825]
 points = PackedVector2Array(1536, 64, 128, 768)
 width = 16.0
 default_color = Color(0.59607846, 0.4509804, 0.2784314, 1)
 
-[node name="BankOuter" type="Line2D" parent="Creek" unique_id=479788410]
+[node name="BankOuter" type="Line2D" parent="Creek" unique_id=1400770095]
 points = PackedVector2Array(1587.4296, 166.85913, 179.42957, 870.85913)
 width = 16.0
 default_color = Color(0.59607846, 0.4509804, 0.2784314, 1)
 
-[node name="Ripples" type="Node2D" parent="Creek" unique_id=112436080]
+[node name="Ripples" type="Node2D" parent="Creek" unique_id=1572313004]
 
-[node name="Ripple_1" type="Line2D" parent="Creek/Ripples" unique_id=671992440]
+[node name="Ripple_1" type="Line2D" parent="Creek/Ripples" unique_id=1757416045]
 points = PackedVector2Array(1471.2551, 154.51021, 1489.2551, 145.51021, 1507.2551, 145.51021)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_2" type="Line2D" parent="Creek/Ripples" unique_id=1173340445]
+[node name="Ripple_2" type="Line2D" parent="Creek/Ripples" unique_id=1520100755]
 points = PackedVector2Array(1393.9883, 219.97647, 1411.9883, 210.97647, 1429.9883, 210.97647)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_3" type="Line2D" parent="Creek/Ripples" unique_id=474539759]
+[node name="Ripple_3" type="Line2D" parent="Creek/Ripples" unique_id=819856854]
 points = PackedVector2Array(1284.522, 221.04396, 1302.522, 212.04396, 1320.522, 212.04396)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_4" type="Line2D" parent="Creek/Ripples" unique_id=1895520596]
+[node name="Ripple_4" type="Line2D" parent="Creek/Ripples" unique_id=2004178396]
 points = PackedVector2Array(1207.2551, 286.51022, 1225.2551, 277.51022, 1243.2551, 277.51022)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_5" type="Line2D" parent="Creek/Ripples" unique_id=1886764819]
+[node name="Ripple_5" type="Line2D" parent="Creek/Ripples" unique_id=633628774]
 points = PackedVector2Array(1129.9883, 351.97647, 1147.9883, 342.97647, 1165.9883, 342.97647)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_6" type="Line2D" parent="Creek/Ripples" unique_id=238448837]
+[node name="Ripple_6" type="Line2D" parent="Creek/Ripples" unique_id=862972550]
 points = PackedVector2Array(1020.522, 353.04395, 1038.522, 344.04395, 1056.522, 344.04395)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_7" type="Line2D" parent="Creek/Ripples" unique_id=1273778321]
+[node name="Ripple_7" type="Line2D" parent="Creek/Ripples" unique_id=1329650762]
 points = PackedVector2Array(943.2551, 418.51022, 961.2551, 409.51022, 979.2551, 409.51022)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_8" type="Line2D" parent="Creek/Ripples" unique_id=139628638]
+[node name="Ripple_8" type="Line2D" parent="Creek/Ripples" unique_id=1180063850]
 points = PackedVector2Array(865.9882, 483.97647, 883.9882, 474.97647, 901.9882, 474.97647)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_9" type="Line2D" parent="Creek/Ripples" unique_id=634332495]
+[node name="Ripple_9" type="Line2D" parent="Creek/Ripples" unique_id=1580470926]
 points = PackedVector2Array(756.522, 485.04395, 774.522, 476.04395, 792.522, 476.04395)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_10" type="Line2D" parent="Creek/Ripples" unique_id=1572893175]
+[node name="Ripple_10" type="Line2D" parent="Creek/Ripples" unique_id=888081831]
 points = PackedVector2Array(679.2551, 550.5102, 697.2551, 541.5102, 715.2551, 541.5102)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_11" type="Line2D" parent="Creek/Ripples" unique_id=809295802]
+[node name="Ripple_11" type="Line2D" parent="Creek/Ripples" unique_id=977789443]
 points = PackedVector2Array(601.9882, 615.97644, 619.9882, 606.97644, 637.9882, 606.97644)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_12" type="Line2D" parent="Creek/Ripples" unique_id=1188484765]
+[node name="Ripple_12" type="Line2D" parent="Creek/Ripples" unique_id=1580934631]
 points = PackedVector2Array(492.52197, 617.04395, 510.52197, 608.04395, 528.522, 608.04395)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_13" type="Line2D" parent="Creek/Ripples" unique_id=1153244143]
+[node name="Ripple_13" type="Line2D" parent="Creek/Ripples" unique_id=620348493]
 points = PackedVector2Array(415.2551, 682.5102, 433.2551, 673.5102, 451.2551, 673.5102)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_14" type="Line2D" parent="Creek/Ripples" unique_id=1636046067]
+[node name="Ripple_14" type="Line2D" parent="Creek/Ripples" unique_id=1186172433]
 points = PackedVector2Array(337.98822, 747.97644, 355.98822, 738.97644, 373.98822, 738.97644)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="Ripple_15" type="Line2D" parent="Creek/Ripples" unique_id=1639775972]
+[node name="Ripple_15" type="Line2D" parent="Creek/Ripples" unique_id=632772348]
 points = PackedVector2Array(228.52197, 749.04395, 246.52197, 740.04395, 264.52197, 740.04395)
 width = 2.0
 default_color = Color(0.73, 0.82, 0.72, 0.4)
 
-[node name="ForestTrail" type="Line2D" parent="." unique_id=1413559681]
+[node name="ForestTrail" type="Line2D" parent="." unique_id=2065349241]
 texture_repeat = 2
 points = PackedVector2Array(650, -60, 750, -200, 880, -380, 1020, -520)
 width = 68.0
