@@ -48,15 +48,15 @@ shape = SubResource("StepsFootprint")
 [node name="DoorLightOpening" type="Node2D" parent="."]
 script = ExtResource("house_opening")
 aperture = PackedVector2Array(166, 262, 206, 276, 206, 328, 166, 347)
-exit_position = Vector2(-75, 80)
-outward = Vector2(-0.894, 0.447)
+exit_position = Vector2(-74, 52)
+outward = Vector2(-0.65, 0.76)
 bulb_pixel = Vector2(183, 283)
 radius = 155.0
 
 [node name="WindowLightOpening" type="Node2D" parent="."]
 script = ExtResource("house_opening")
 aperture = PackedVector2Array(354, 313, 389, 299, 389, 331, 354, 346)
-exit_position = Vector2(140, 30)
-outward = Vector2(0.894, 0.447)
+exit_position = Vector2(76, 52)
+outward = Vector2(0.65, 0.76)
 bulb_pixel = Vector2(0, 0)
-radius = 125.0
+radius = 95.0

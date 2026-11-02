@@ -73,17 +73,25 @@ func set_blackout(blackout: bool) -> void:
 		glow.visible = not blackout and illumination > 0.001
 		core.visible = glow.visible
 
-## Reusable procedural mask: forward-only spill, matching exposure's 80° cone.
+## Reusable procedural mask: forward-only spill, with smooth cosine angular fade and soft falloff.
 static var _shared_spill: ImageTexture
 static func _spill_texture() -> ImageTexture:
 	if _shared_spill != null: return _shared_spill
 	var image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	var max_angle_rad := deg_to_rad(40.0)
 	for y in 256:
 		for x in 256:
 			var delta := Vector2(x - 128, y - 128)
-			var falloff := maxf(0.0, 1.0 - delta.length() / 128.0)
+			var dist := delta.length()
+			if dist > 128.0:
+				image.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			var t := dist / 128.0
+			var falloff := (1.0 - t) * (1.0 - t * 0.5)
 			var angle := absf(delta.angle())
-			var edge := 1.0 - smoothstep(deg_to_rad(28), deg_to_rad(40), angle)
+			var edge := 0.0
+			if angle < max_angle_rad:
+				edge = cos((angle / max_angle_rad) * (PI * 0.5))
 			image.set_pixel(x, y, Color(1, 1, 1, falloff * edge))
 	_shared_spill = ImageTexture.create_from_image(image)
 	return _shared_spill
