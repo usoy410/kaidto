@@ -21,6 +21,7 @@ func _ready() -> void:
 func _make_player(title: String, path: String) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.name = title
+	player.bus = "Music" if AudioServer.get_bus_index("Music") >= 0 else "Master"
 	var stream := load(path).duplicate() as AudioStreamMP3
 	stream.loop = true
 	player.stream = stream

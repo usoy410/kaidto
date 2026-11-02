@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="Kaidto"
-run/main_scene="res://scenes/world/barrio_map/barrio_map.tscn"
+run/main_scene="res://scenes/ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+GameSession="*res://scenes/session/game_session.gd"
 
 [display]
 
