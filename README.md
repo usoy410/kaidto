@@ -245,6 +245,14 @@ Project Kaidto utilizes Godot 4's 2D Y-Sorting engine to achieve natural depth p
   - Automatically handles unexpected character despawns / scene removals cleanly without getting stuck in semi-transparent state.
   - Automated headless test suite in `test/test_prop_occlusion_fade.gd` verifies opacity tweening on entry/exit across `TreeLarge`, `House`, and `HouseNipa`.
 - **TileSet Scene Collection**: `TileSet_w1d0y` includes a `TileSetScenesCollectionSource` containing the modular scenes, enabling level designers to paint trees, bushes, and rocks directly onto the map using the TileMap editor.
+- **Forest Perimeter & River Depth Sorting (`scenes/world/environment/barrio_border.tscn`)**:
+  - The border environment is authored as a dedicated subscene containing editable `Sprite2D` trees, an editable `Polygon2D` water creek with animated shaders, and a cleared forest trail.
+  - **Perspective Z-Layering**:
+    - Southern border trees and creek scatter (`outward.y > 0`) render at effective `z_index = 1` (on layer 1), ensuring foreground canopies correctly overlap and render in front of background village trees.
+    - Northern border trees (`outward.y <= 0`) render at effective `z_index = 0`, keeping them naturally behind village props and houses.
+    - Ground underlay, decorative forest tilemap floor, and creek water are placed at `z_index <= -1` to stay firmly beneath ground entities.
+- **Live In-Editor Previews (`@tool` WYSIWYG)**:
+  - `VillagePaths`, `BarrioLighting`, and `BarrioBorder` are active `@tool` scripts, rendering the textured dirt ribbon paths, wooden street lamps, and boundary forest live in the Godot 2D scene editor while cleanly isolating runtime-only HUD elements.
 
 ---
 
