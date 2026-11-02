@@ -21,6 +21,7 @@ func run():
 	clock.is_paused = true
 	check(residents.size() == 5, "All two adults and three chickens spawn")
 	for resident in residents:
+		if resident.chicken: resident.chicken_behavior.rng.seed = 100 + residents.find(resident)
 		var frames: SpriteFrames = resident.sprite.sprite_frames
 		for animation in frames.get_animation_names():
 			for index in frames.get_frame_count(animation):
