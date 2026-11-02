@@ -1,31 +1,36 @@
 class_name BarrioResident
 extends Node2D
 
-## Ambient residents are never playmates, colliders, hiding destinations or sound cues.
-var portrait: Texture2D
+## Ambient residents animate and navigate, but never join Taguan or block routes.
+var animation_frames: SpriteFrames
 var home := Vector2.ZERO
 var stops := PackedVector2Array()
 var chicken := false
 var greeting_name := "Aling Nena"
-var sprite: Sprite2D
+var sprite: AnimatedSprite2D
 var bubble: Label
 var route := PackedVector2Array()
 var stop_index := 0
 var pause := 2.0
 var speaking := 0.0
-var time := 0.0
-var was_night := false
+var was_resting := false
 var cycle: DayNightCycle
+var routine_offset := 0.0
+var _facing := Direction8.FacingDirection.SOUTH
+var _animator := PlayerAnimator.new()
 
 func _ready() -> void:
 	z_index = 1
 	cycle = NodeUtils.find_day_night_cycle(self)
-	sprite = Sprite2D.new()
-	sprite.texture = portrait
-	sprite.offset.y = -portrait.get_height() * 0.5 + 3.0
+	sprite = AnimatedSprite2D.new()
+	sprite.sprite_frames = animation_frames
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.offset.y = -17.0 if chicken else -60.0
 	add_child(sprite)
+	_animator.setup(sprite)
+	_set_pose(false)
 	bubble = Label.new()
-	bubble.position = Vector2(-135, -125)
+	bubble.position = Vector2(-135, -145)
 	bubble.size = Vector2(270, 60)
 	bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bubble.add_theme_font_size_override("font_size", 18)
@@ -35,36 +40,70 @@ func _ready() -> void:
 	bubble.hide()
 	add_child(bubble)
 
+func should_rest() -> bool:
+	if cycle == null: return false
+	return cycle.current_hour >= cycle.curfew_hour - 0.5 or cycle.current_hour < 6.0
+
 func _physics_process(delta: float) -> void:
-	time += delta
 	speaking = maxf(0.0, speaking - delta)
-	var night := cycle != null and cycle.is_night()
-	if night != was_night:
-		was_night = night
-		route = PlaymatePathPlanner.find_path(global_position, home, get_world_2d().direct_space_state)
+	var resting := should_rest()
+	if resting != was_resting:
+		was_resting = resting
+		route.clear()
 		pause = 0.0
-	if speaking > 0.0: return
-	pause -= delta
-	if route.is_empty():
-		sprite.position.y = 0.0
-		if pause > 0.0 or night or stops.is_empty(): return
-		var goal := stops[stop_index % stops.size()]
-		stop_index += 1
-		route = PlaymatePathPlanner.find_path(global_position, goal, get_world_2d().direct_space_state)
-		pause = 4.0 if chicken else 8.0
+	if speaking > 0.0:
+		_set_pose(false)
 		return
-	var step := global_position.move_toward(route[0], (18.0 if chicken else 28.0) * delta)
+	if route.is_empty():
+		_set_pose(false)
+		pause -= delta
+		if pause > 0.0: return
+		if resting:
+			if global_position.distance_to(home) < 2.0: return
+			# Retry a blocked return, rather than remaining stranded all night.
+			route = PlaymatePathPlanner.find_path(global_position, home, get_world_2d().direct_space_state)
+		else:
+			_plan_next_stop()
+		if route.is_empty(): pause = 1.0 + routine_offset
+		return
+	var speed := 26.0 if chicken else 28.0
+	var direction := global_position.direction_to(route[0])
+	var step := global_position.move_toward(route[0], speed * delta)
 	if not PlaymatePathPlanner.is_segment_clear(global_position, step, get_world_2d().direct_space_state):
 		route.clear()
-		pause = 2.0
+		pause = 1.0
+		_set_pose(false)
 		return
-	sprite.flip_h = step.x < global_position.x
 	global_position = step
-	sprite.position.y = -absf(sin(time * (9.0 if chicken else 6.0))) * 1.5
-	if global_position.distance_to(route[0]) < 2.0: route.remove_at(0)
+	_set_pose(true, direction)
+	if global_position.distance_to(route[0]) < 1.0:
+		route.remove_at(0)
+		if route.is_empty():
+			# Dwell starts after arrival; travel time never consumes the pause.
+			pause = (2.0 if chicken else 4.0) + routine_offset
+			_set_pose(false)
+
+func _plan_next_stop() -> void:
+	for _attempt in stops.size():
+		var goal := stops[stop_index % stops.size()]
+		stop_index += 1
+		if global_position.distance_to(goal) < 3.0: continue
+		route = PlaymatePathPlanner.find_path(global_position, goal, get_world_2d().direct_space_state)
+		if not route.is_empty(): return
+
+func _set_pose(moving: bool, direction := Vector2.ZERO) -> void:
+	if chicken:
+		if moving and absf(direction.x) > 0.05: sprite.flip_h = direction.x < 0.0
+		var pose := "east_walk" if moving else ("east_rest" if should_rest() else "east_peck")
+		if sprite.animation != pose or not sprite.is_playing(): sprite.play(pose)
+	else:
+		if moving: _facing = Direction8.from_vector(direction)
+		_animator.update_animation(_facing, moving, false, 28.0, 28.0)
+		if not sprite.is_playing(): sprite.play()
 
 func greet() -> void:
 	var hour := cycle.current_hour if cycle != null else 13.0
 	bubble.text = greeting_name + ":\n" + ("Gabi na, ingat sa pag-uwi!" if hour >= 18.0 or hour < 6.0 else ("Magandang hapon! Dahan-dahan sa laro." if hour >= 12.0 else "Magandang umaga! Ang ganda ng araw."))
 	speaking = 4.0
+	_set_pose(false)
 	bubble.show()
