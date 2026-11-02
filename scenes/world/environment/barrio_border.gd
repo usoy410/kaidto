@@ -1,7 +1,10 @@
+@tool
+class_name BarrioBorder
 extends Node2D
 
 ## Decoration is outside the existing collision perimeter, never a hiding/base node.
 ## Reuses the established crayon art rather than introducing a different forest style.
+## Runs in-editor (@tool) to provide accurate border/creek visibility in the 2D viewport.
 const TREE = preload("res://assets/sprites/environment/crayon/props/base_tree_v001.png")
 const BUSH = preload("res://assets/sprites/environment/crayon/props/hiding_bush_v001.png")
 var outline := PackedVector2Array()
@@ -15,12 +18,19 @@ var forest: Node2D
 func _ready() -> void:
 	z_index = -2
 	rng.seed = 1994
+	for child in get_children():
+		child.queue_free()
+	ripple_tweens.clear()
+
 	forest = Node2D.new()
 	forest.name = "ForestSprites"
 	forest.z_index = 2 # Border root -2 + 2 = 0, above ground -1.
 	forest.y_sort_enabled = true
 	add_child(forest)
-	var terrain: TileMapLayer = get_parent().get_node("isometric_base")
+	var parent := get_parent()
+	if parent == null: return
+	var terrain: TileMapLayer = parent.get_node_or_null("isometric_base")
+	if terrain == null: return
 	var corners := PackedVector2Array()
 	for cell in terrain.get_used_cells():
 		var center := terrain.map_to_local(cell)
@@ -113,10 +123,11 @@ func _add_creek(a: Vector2, b: Vector2, outward: Vector2) -> void:
 		ripple.width = 2.0
 		ripple.default_color = Color(0.73, 0.82, 0.72, 0.4)
 		add_child(ripple)
-		var tween := create_tween().set_loops()
-		ripple_tweens.append(tween)
-		tween.tween_property(ripple, "position", Vector2(10, -5), 2.0 + i * 0.07)
-		tween.tween_property(ripple, "position", Vector2.ZERO, 2.0 + i * 0.07)
+		if not Engine.is_editor_hint():
+			var tween := create_tween().set_loops()
+			ripple_tweens.append(tween)
+			tween.tween_property(ripple, "position", Vector2(10, -5), 2.0 + i * 0.07)
+			tween.tween_property(ripple, "position", Vector2.ZERO, 2.0 + i * 0.07)
 
 func _add_bank_scatter(a: Vector2, b: Vector2, outward: Vector2) -> void:
 	var count := int(a.distance_to(b) / 55.0)
@@ -129,6 +140,7 @@ func _add_bank_scatter(a: Vector2, b: Vector2, outward: Vector2) -> void:
 		forest.add_child(sprite)
 
 func _process(_delta: float) -> void:
+	if Engine.is_editor_hint(): return
 	var service := get_parent().get_node_or_null("BarrioLighting") as BarrioLighting
 	var gentle := service != null and service.reduced_effects
 	if water_material != null: water_material.set_shader_parameter("gentle", gentle)

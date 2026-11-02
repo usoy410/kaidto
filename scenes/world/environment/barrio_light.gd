@@ -1,3 +1,4 @@
+@tool
 class_name BarrioLight
 extends Node2D
 
@@ -46,6 +47,11 @@ func _ready() -> void:
 	lamp.range_item_cull_mask = 3
 	lamp.color = Color(1.0, 0.77, 0.43)
 	lamp.shadow_filter = Light2D.SHADOW_FILTER_PCF5
+	if Engine.is_editor_hint():
+		lamp.enabled = false
+		if glow != null:
+			glow.visible = false
+			core.visible = false
 	add_child(lamp)
 
 func exposure_at(point: Vector2) -> float:

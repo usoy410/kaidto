@@ -60,7 +60,7 @@ The assertion fails because `junjun.wander_controller.assigned_house` evaluates 
 
 ### ISSUE-002: Barrio Map Editor Viewport Discrepancy (WYSIWYG Mismatch with Runtime Procedural Environment)
 
-- **Status**: Open
+- **Status**: Resolved
 - **Priority**: Medium
 - **Category**: Level Design / Tooling / Environment
 - **Branch**: `main`
@@ -70,7 +70,9 @@ The assertion fails because `junjun.wander_controller.assigned_house` evaluates 
   - [`scenes/world/environment/village_paths.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/village_paths.gd)
   - [`scenes/world/environment/barrio_border.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/barrio_border.gd)
   - [`scenes/world/environment/barrio_lighting.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/barrio_lighting.gd)
-  - [`scenes/world/environment/barrio_atmosphere.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/barrio_atmosphere.gd)
+  - [`scenes/world/environment/barrio_light.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/barrio_light.gd)
+  - [`scenes/objects/house/house.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/objects/house/house.gd)
+  - [`tools/art/build_barrio_ground.gd`](file:///home/usoy/Documents/GameProjects/kaidto/tools/art/build_barrio_ground.gd)
 
 #### Problem Description
 When opening `scenes/world/barrio_map/barrio_map.tscn` in the Godot 2D scene editor, developers see:
@@ -90,23 +92,24 @@ However, when launching the game (or running tests/previews), the rendered scene
 #### Root Cause Analysis
 1. **Procedural Generation at Runtime**:
    The intended visual layout is created purely in GDScript during `_ready()` calls when the game executes:
-   - [`scenes/world/environment/village_paths.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/village_paths.gd) erases all dirt cells from `isometric_base` at runtime (`for cell in ground.get_used_cells(): ground.set_cell(cell, 0, Vector2i.ZERO)`) and procedurally instantiates `Line2D` nodes for the village loop and house approaches.
-   - [`scenes/world/environment/barrio_border.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/barrio_border.gd) dynamically generates the extended background polygon, decorative forest floor tilemap, perimeter trees, and water shader creek.
-   - [`scenes/world/environment/barrio_lighting.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/barrio_lighting.gd) dynamically spawns lamp posts (`lane_pole_v001.png`) and kerosene lanterns at runtime.
-   - [`scenes/world/environment/barrio_atmosphere.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/barrio_atmosphere.gd) dynamically adds drop shadows and particle leaves at runtime.
+   - [`scenes/world/environment/village_paths.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/village_paths.gd) erased all dirt cells from `isometric_base` at runtime (`for cell in ground.get_used_cells(): ground.set_cell(cell, 0, Vector2i.ZERO)`) and procedurally instantiated `Line2D` nodes for the village loop and house approaches.
+   - [`scenes/world/environment/barrio_border.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/barrio_border.gd) dynamically generated the extended background polygon, decorative forest floor tilemap, perimeter trees, and water shader creek.
+   - [`scenes/world/environment/barrio_lighting.gd`](file:///home/usoy/Documents/GameProjects/kaidto/scenes/world/environment/barrio_lighting.gd) dynamically spawned lamp posts (`lane_pole_v001.png`) and kerosene lanterns at runtime.
 2. **Missing `@tool` / Editor Previews**:
-   None of these environment scripts (`VillagePaths`, `BarrioBorder`, `BarrioLighting`, `BarrioAtmosphere`) are marked with `@tool`. As a result, the Godot 2D editor does not execute any of their building logic.
+   None of these environment scripts (`VillagePaths`, `BarrioBorder`, `BarrioLighting`, `BarrioLight`, `House`) were marked with `@tool`. As a result, the Godot 2D editor did not execute any of their building logic.
 3. **Stale TileMapLayer Data**:
-   `scenes/world/barrio_map/crayon_ground.tscn` has the legacy blocky cross of dirt tiles baked into its `tile_map_data`. Because `VillagePaths` overwrote it on `_ready()`, nobody cleaned up the static `.tscn` data, leaving the editor displaying outdated tile art.
+   `scenes/world/barrio_map/crayon_ground.tscn` had the legacy blocky cross of dirt tiles baked into its `tile_map_data`. Because `VillagePaths` overwrote it on `_ready()`, nobody cleaned up the static `.tscn` data, leaving the editor displaying outdated tile art.
 
-#### Action Plan
-1. **Clean up `crayon_ground.tscn` Base TileMapLayer**:
-   - Update `crayon_ground.tscn` so that all cells in `isometric_base` are painted with grass tile `(0, 0, Vector2i.ZERO)`. This eliminates the outdated blocky cross in the editor and matches what `VillagePaths` forces at runtime anyway.
-2. **Support Editor Preview (WYSIWYG)**:
-   - Make `village_paths.gd` a `@tool` script (or bake the Line2Ds / Path2Ds as editor-visible nodes) so the path ribbons render directly in the 2D editor.
-   - Provide `@tool` preview capability or static editor representations for `BarrioLighting` lamp posts and `BarrioBorder` outer decorations so designers can see accurate context when placing props, houses, and actors.
-   - Ensure `@tool` preview scripts properly clean up runtime-generated transient preview nodes during save or tree exit to avoid scene serialization churn.
-3. **Automated Verification**:
-   - Run `godot -s test/test_barrio_routes.gd --headless`
-   - Run `godot -s test/test_barrio_lighting.gd --headless`
-   - Run `godot -s test/test_compact_barrio_layout.gd --headless`
+#### Resolution
+1. **Baked Clean Grass Base**: Updated `tools/art/build_barrio_ground.gd` and regenerated `scenes/world/barrio_map/crayon_ground.tscn` with uniform grass (source 0), removing the outdated brown dirt cross.
+2. **`@tool` WYSIWYG Support**:
+   - Added `@tool` to `VillagePaths`, `BarrioBorder`, `BarrioLighting`, `BarrioLight`, and `House`.
+   - In `VillagePaths`, implemented child cleanup and dynamic `Line2D` ribbon path generation in editor view.
+   - In `BarrioBorder`, generated border forest sprites, ground extensions, and creek preview in editor view while isolating runtime-only ripple tweens.
+   - In `BarrioLighting` and `BarrioLight`, rendered wooden lamp post and lantern fixtures in editor view while disabling blinding editor point lights and isolating runtime HUD CanvasLayers.
+3. **Verified Automated Test Suite**:
+   - `test_barrio_lighting.gd`: 0 failures
+   - `test_barrio_routes.gd`: 0 failures
+   - `test_barrio_life.gd`: 0 failures
+   - `test_light_aware_taguan.gd`: 0 failures
+   - `test_compact_barrio_layout.gd`: 0 failures

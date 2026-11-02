@@ -1,3 +1,4 @@
+@tool
 class_name BarrioLighting
 extends Node
 
@@ -24,6 +25,14 @@ func _ready() -> void:
 func _build() -> void:
 	if not populate_map: return
 	var map := get_parent()
+	if map == null: return
+	if Engine.is_editor_hint():
+		for child in map.get_children():
+			if child is BarrioLight:
+				child.queue_free()
+		lights.clear()
+		openings.clear()
+
 	for house in get_tree().get_nodes_in_group("houses"):
 		for child in house.get_children():
 			if child is HouseLightOpening:
@@ -32,6 +41,8 @@ func _build() -> void:
 	for point in VillagePaths.POSTS:
 		_add_light(point, 190.0, "lane_pole_v001.png", 78.0)
 	_add_light(Vector2(-700, 205), 120.0, "kerosene_lantern_v001.png", 20.0)
+	if Engine.is_editor_hint(): return
+
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	exposure_label = Label.new()
@@ -71,6 +82,7 @@ func _add_light(at: Vector2, radius: float, artwork: String, height: float) -> v
 	lights.append(light)
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint(): return
 	elapsed += delta
 	if clock == null: return
 	var hour := clock.current_hour
