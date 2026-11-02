@@ -30,13 +30,13 @@ func run():
 	var adult: BarrioResident = life.residents[0]
 	adult.greet()
 	check(adult.speaking > 0.0 and adult.bubble.text.contains("hapon"), "Day greeting")
-	clock.set_time(20.0)
+	clock.set_time(21.0)
 	adult.greet()
 	check(adult.bubble.text.contains("Gabi"), "Night greeting")
 	adult.speaking = 0.0
 	adult.position += Vector2(20, 20)
 	adult._physics_process(0.1)
-	check(adult.was_night and not adult.route.is_empty(), "Night sends resident home")
+	check(adult.was_resting and not adult.route.is_empty(), "Night sends resident home")
 	var coordinator = map.get_node("TaguanMatchCoordinator")
 	coordinator.phase = 3
 	life._process(0.0)
