@@ -14,7 +14,7 @@ func _build() -> void:
 	_add_resident("mang_bert_v001", "Mang Bert", Vector2(510, -140), PackedVector2Array([Vector2(550, -90), Vector2(540, 30), Vector2(300, 260), Vector2(-120, 220), Vector2(-280, 30), Vector2(-220, -60), Vector2(200, -90), Vector2(510, -140)]))
 	for i in 3:
 		var home := Vector2(-760 + i * 25, 145 + i * 8)
-		_add_resident("yard_chicken_v001", "", home, PackedVector2Array([home + Vector2(-35, 25), home + Vector2(30, 15), home]), true)
+		_add_resident("yard_chicken_v001", "", home, PackedVector2Array(), true)
 
 func _add_resident(art: String, title: String, home: Vector2, stops: PackedVector2Array, chicken := false) -> void:
 	var path := "res://scenes/characters/common/" + art.trim_suffix("_v001") + "_animated_frames.tres"

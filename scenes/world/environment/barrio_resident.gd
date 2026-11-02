@@ -18,6 +18,7 @@ var cycle: DayNightCycle
 var routine_offset := 0.0
 var _facing := Direction8.FacingDirection.SOUTH
 var _animator := PlayerAnimator.new()
+var chicken_behavior: ChickenBehavior
 
 func _ready() -> void:
 	z_index = 1
@@ -29,6 +30,7 @@ func _ready() -> void:
 	add_child(sprite)
 	_animator.setup(sprite)
 	_set_pose(false)
+	if chicken: chicken_behavior = ChickenBehavior.new(self)
 	bubble = Label.new()
 	bubble.position = Vector2(-135, -145)
 	bubble.size = Vector2(270, 60)
@@ -51,6 +53,7 @@ func _physics_process(delta: float) -> void:
 		was_resting = resting
 		route.clear()
 		pause = 0.0
+	if chicken_behavior != null: chicken_behavior.tick(delta, resting)
 	if speaking > 0.0:
 		_set_pose(false)
 		return
@@ -66,7 +69,7 @@ func _physics_process(delta: float) -> void:
 			_plan_next_stop()
 		if route.is_empty(): pause = 1.0 + routine_offset
 		return
-	var speed := 26.0 if chicken else 28.0
+	var speed := chicken_behavior.speed() if chicken else 28.0
 	var direction := global_position.direction_to(route[0])
 	var step := global_position.move_toward(route[0], speed * delta)
 	if not PlaymatePathPlanner.is_segment_clear(global_position, step, get_world_2d().direct_space_state):
@@ -80,10 +83,13 @@ func _physics_process(delta: float) -> void:
 		route.remove_at(0)
 		if route.is_empty():
 			# Dwell starts after arrival; travel time never consumes the pause.
-			pause = (2.0 if chicken else 4.0) + routine_offset
+			pause = chicken_behavior.rng.randf_range(1.5, 4.5) if chicken else 4.0 + routine_offset
 			_set_pose(false)
 
 func _plan_next_stop() -> void:
+	if chicken_behavior != null:
+		chicken_behavior.plan_roam()
+		return
 	for _attempt in stops.size():
 		var goal := stops[stop_index % stops.size()]
 		stop_index += 1
@@ -94,7 +100,10 @@ func _plan_next_stop() -> void:
 func _set_pose(moving: bool, direction := Vector2.ZERO) -> void:
 	if chicken:
 		if moving and absf(direction.x) > 0.05: sprite.flip_h = direction.x < 0.0
-		var pose := "east_walk" if moving else ("east_rest" if should_rest() else "east_peck")
+		var flying := moving and chicken_behavior != null and chicken_behavior.fluttering
+		var pose := ("east_fly" if flying else "east_walk") if moving else ("east_rest" if should_rest() else "east_peck")
+		sprite.speed_scale = 1.8 if moving and not flying and chicken_behavior != null and chicken_behavior.fleeing else 1.0
+		if not moving and chicken_behavior != null: chicken_behavior.stop_fleeing()
 		if sprite.animation != pose or not sprite.is_playing(): sprite.play(pose)
 	else:
 		if moving: _facing = Direction8.from_vector(direction)

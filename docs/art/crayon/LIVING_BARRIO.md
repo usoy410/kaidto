@@ -51,7 +51,8 @@ shadows shift gently with the sun; they do not modify collisions.
 ## Village activity
 
 Aling Nena tends the western yard; Mang Bert follows the village loop with pauses.
-Three small chickens roam the west yard. Residents return home and chickens settle
+Three small chickens start in the west yard and choose random clear destinations
+throughout the connected village, with varied pecking pauses. Residents return home and chickens settle
 at the 8:30 PM warning (30 minutes before the configured curfew), remaining active
 during evening Taguan. They have no blocking collision and are never enrolled as playmates.
 Nearby adults use the existing Interact input for morning, afternoon or night
@@ -157,3 +158,29 @@ row is mirrored because both source side rows face east.
 advancing walk frames, chicken pecking, greeting pauses, evening home arrival
 and recovery after a blocked return. `preview_resident_animations.gd` captures
 24 native frames to `/tmp/resident-preview` for the animation preview.
+
+## Free-roaming chickens and startle feedback
+
+`ChickenBehavior` picks random 45–135 px ground-safe steps rather than fixed yard
+stops. Each human encounter has a 25% startle chance within 48 px, or a 70% chance
+when approaching faster than 140 px/s within 110 px. This distinguishes the kids’
+normal walking from running, and includes the player, playmates, adults and Tanod.
+A 5–9 second cooldown and encounter memory prevent constant rerolls around a
+stationary person. Leaving the outer detection range allows a new encounter;
+escalating from nearby walking to running can also create a fresh chance.
+
+A successful reaction scurries 40–110 px away at 80 px/s, with a 30% chance of a
+short 105 px/s flutter-hop instead. The hop plays three distinct wing poses in a four-frame, 12 fps flap cycle,
+lifting the sprite above its grounded shadow and returning to ground poses on
+landing. Airborne frames are 64×64 px to fit the raised and lowered wings;
+ground frames remain 48×40 px. The flight exporter uses reviewed head anchors
+to keep the body steady across the wingbeat.
+All roam and escape segments use swept world collision checks. Birds never jump
+through houses, fences or the forest boundary, and stay put if no escape is safe.
+They remain nonblocking ambient actors, emit no Taguan noise, and return to their
+original roost at the evening warning. Roosting birds do not startle overnight.
+
+`test_chicken_behavior.gd` uses seeded randomness to cover varied safe goals,
+probabilistic reactions, running versus walking, cooldown/encounter memory,
+flutter landing, blocked escapes and night rest. Existing resident movement and
+home-return tests also run with fixed seeds for repeatability.
