@@ -12,10 +12,14 @@ var openings: Array[HouseLightOpening] = []
 var elapsed := 0.0
 var exposure_label: Label
 var refresh := 0.0
+var registry: BarrioLightRegistry
 const SETTINGS := "user://environment.cfg"
 
 func _ready() -> void:
 	add_to_group("barrio_lighting")
+	if not Engine.is_editor_hint():
+		registry = BarrioLightRegistry.new()
+		add_child(registry)
 	clock = NodeUtils.find_day_night_cycle(self)
 	var settings := ConfigFile.new()
 	if settings.load(SETTINGS) == OK:
@@ -96,7 +100,7 @@ func _process(delta: float) -> void:
 	for opening in openings: opening.update_glow(night_level, blackout)
 	var player := NodeUtils.find_player(self)
 	if player != null:
-		BarrioLightBudget.apply(get_parent(), lights, player, blackout)
+		BarrioLightBudget.apply(get_parent(), lights, player, blackout, registry.nodes())
 	refresh -= delta
 	if refresh > 0.0: return
 	refresh = 0.1
@@ -120,7 +124,7 @@ func _update_shadow_budget() -> void:
 	var remaining := 2 if reduced_effects else 4
 	# Character beams have priority over nearby stationary lamps.
 	var beams: Array[PointLight2D] = []
-	for node in get_parent().find_children("*", "PointLight2D", true, false):
+	for node in registry.nodes():
 		if node.get_parent() is BarrioLight: continue
 		if str(node.name).to_lower() != "flashlight":
 			node.shadow_enabled = false

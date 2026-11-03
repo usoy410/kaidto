@@ -21,6 +21,12 @@ func run() -> void:
 		fixture.position = player.position + Vector2(index * 2, 0)
 		map.add_child(fixture)
 		lighting.lights.append(fixture)
+	var temporary := PointLight2D.new()
+	map.add_child(temporary)
+	assert(lighting.registry.nodes().has(temporary), "Registry sees runtime light additions")
+	map.remove_child(temporary)
+	assert(not lighting.registry.nodes().has(temporary), "Registry drops removed lights")
+	temporary.free()
 	var sample: BarrioLight = lighting.lights.back()
 	player.set_physics_process(false)
 	for crouching in [false, true]:

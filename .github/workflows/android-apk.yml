@@ -50,6 +50,9 @@ jobs:
         run: bash tools/ci/configure-android.sh
       - name: Import and check gameplay
         run: bash tools/ci/check-project.sh
+      - name: Verify sustained rendered flashlight pixels
+        run: |
+          timeout 180 xvfb-run -a godot --path . --display-driver x11 --audio-driver Dummy --rendering-method gl_compatibility --resolution 1080x720 --windowed --script tools/diagnostics/check_flashlight_render.gd 2>&1 | tee build/logs/flashlight-render.log
       - name: Export and verify APK
         shell: bash
         run: |
