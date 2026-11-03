@@ -71,15 +71,16 @@ func _build_pause_menu() -> void:
 	pause_layer.layer = 100
 	pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	world.add_child(pause_layer)
-	var menu_button := MenuStyle.button("Menu")
-	menu_button.custom_minimum_size = Vector2(90,42)
+	var menu_button := CrayonHUDButton.create(preload("res://assets/ui/crayon/pause_button_v001.png"),64,"Esc")
+	menu_button.name = "PauseButton"
+	menu_button.tooltip_text = "Pause / Resume (Esc)"
 	menu_button.pressed.connect(toggle_pause)
 	pause_layer.add_child(menu_button)
 	menu_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	menu_button.offset_left = -112
-	menu_button.offset_right = -22
+	menu_button.offset_left = -88
+	menu_button.offset_right = -24
 	menu_button.offset_top = 18
-	menu_button.offset_bottom = 60
+	menu_button.offset_bottom = 82
 	var shade := ColorRect.new()
 	shade.color = Color(0.12,0.08,0.04,0.8)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

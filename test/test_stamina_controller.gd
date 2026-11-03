@@ -70,10 +70,12 @@ func _run() -> void:
 	player.set_physics_process(false)
 	var meter := map.get_node("DayNightHUD/StaminaMeter") as Control
 	await process_frame
+	_check(meter.anchor_right == 1.0 and meter.position.y == 18.0 and meter.has_node("Frame") and meter.has_node("Icon"), "Stamina has a framed icon at the top-right")
 	_check(not meter.visible and meter.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Full meter hides without blocking touch")
 	player.movement_ctrl.stamina.current = 50
 	for frame in range(25): await process_frame
 	_check(meter.visible and meter.modulate.a > 0, "Partially depleted meter appears")
+	_check(meter.get_node("Percent").text == "50%", "Stamina percentage matches bar")
 	_check(is_equal_approx(meter.get_node("Bar").value, 50), "Meter represents player stamina")
 	player.movement_ctrl.stamina.reset()
 	player.set_running_mode(true)
@@ -86,7 +88,7 @@ func _run() -> void:
 	_check(meter.get_node("Caption").text == "Pagod", "Exhaustion has a readable HUD cue")
 	var cycle: DayNightCycle = map.get_node("DayNightCycle")
 	cycle.is_paused = true
-	cycle.set_time(18)
+	cycle.set_time(cycle.curfew_hour)
 	var kid: Playmate = map.get_node("Playmates/Junjun")
 	kid.navigator.stamina.current = 0
 	kid.navigator.stamina.exhausted = true

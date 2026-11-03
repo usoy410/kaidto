@@ -2,7 +2,7 @@ class_name TaguanIdentifyControl
 extends Control
 
 var coordinator: TaguanMatchCoordinator
-var action: Button
+var action: ActionButton
 var popup: PanelContainer
 var cards: Array[Control] = []
 var choices: Array[Node2D] = []
@@ -14,14 +14,8 @@ func _ready() -> void:
 	coordinator = get_parent().get_parent()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	action = Button.new()
-	action.text = "Kilalanin\nHold + drag"
-	action.custom_minimum_size = Vector2(140,64)
-	action.add_theme_font_override("font",preload("res://assets/fonts/PatrickHand-Regular.ttf"))
-	action.add_theme_font_size_override("font_size",20)
-	action.add_theme_color_override("font_color",Color("513726"))
-	action.add_theme_color_override("font_hover_color",Color("513726"))
-	for state in ["normal","hover","pressed","disabled"]: action.add_theme_stylebox_override(state,TaguanPortraitCards.paper())
+	action = CrayonHUDButton.create(preload("res://assets/ui/crayon/identify_button_v001.png"),76,"Kilalanin\nHold + drag")
+	action.tooltip_text = "Hold, drag to a portrait, then release to identify"
 	action.gui_input.connect(_on_action_input)
 	add_child(action)
 	popup = PanelContainer.new()
@@ -36,8 +30,8 @@ func _process(_delta: float) -> void:
 		cancel()
 		return
 	var screen := get_viewport_rect().size
-	action.position = Vector2(maxf(16,screen.x-390),screen.y-100)
-	action.size = Vector2(140,64)
+	action.position = Vector2(maxf(16,screen.x-318),screen.y-126)
+	action.size = Vector2(76,76)
 	popup.position = Vector2(maxf(12,screen.x-popup.size.x-24),maxf(12,screen.y-popup.size.y-245))
 	action.disabled = pointer == -2 and coordinator.identification.aimed_target() == null
 	action.modulate.a = 0.5 if action.disabled else 1.0
@@ -64,6 +58,8 @@ func begin(pointer_id: int) -> void:
 	target = coordinator.identification.aimed_target()
 	if target == null: return
 	pointer = pointer_id
+	action.is_active = true
+	action._on_button_down()
 	hovered = -1
 	choices.clear()
 	for actor in coordinator.hiders:
@@ -110,11 +106,16 @@ func release_at(at: Vector2) -> void:
 	cancel()
 
 func cancel() -> void:
+	var was_dragging := pointer != -2
 	pointer = -2
 	target = null
 	hovered = -1
 	if popup != null: popup.hide()
-	if action != null: action.set_pressed_no_signal(false)
+	if action != null:
+		action.set_pressed_no_signal(false)
+		if was_dragging:
+			action.is_active = false
+			action._on_button_up()
 	queue_redraw()
 
 func _notification(what: int) -> void:

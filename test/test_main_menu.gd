@@ -76,7 +76,9 @@ func run():
 	check(session.save_now() == OK,"Active round checkpoint writes")
 	data = WorldCheckpoint.read(SAVE)
 	check(data.match.round == 2 and data.match.limit == 5 and data.match.results.size() == 1,"Completed history survives current-round checkpoint")
-	session.toggle_pause()
+	var pause_button = session.pause_layer.get_node("PauseButton")
+	check(pause_button is ActionButton and pause_button.size == Vector2(64,64),"Pause uses matching icon button")
+	pause_button.pressed.emit()
 	check(paused and session.pause_panel.visible,"Menu pauses world")
 	session.return_to_menu()
 	await scene_changed

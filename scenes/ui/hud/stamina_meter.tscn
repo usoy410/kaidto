@@ -1,45 +1,74 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/hud/stamina_meter.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/notification.png" id="2_frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/run_button.png" id="3_icon"]
 [sub_resource type="StyleBoxFlat" id="background"]
-bg_color = Color(0.12, 0.09, 0.06, 0.9)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
+bg_color = Color(0.22, 0.16, 0.10, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
 [sub_resource type="StyleBoxFlat" id="fill"]
 bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
 [sub_resource type="LabelSettings" id="caption"]
-font_size = 14
-font_color = Color(1, 0.94, 0.82, 1)
-outline_size = 1
-outline_color = Color(0.12, 0.09, 0.06, 1)
+font_size = 16
+font_color = Color(0.22, 0.13, 0.07, 1)
 
 [node name="StaminaMeter" type="Control"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 32.0
-offset_top = -290.0
-offset_right = 192.0
-offset_bottom = -255.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -298.0
+offset_top = 18.0
+offset_right = -108.0
+offset_bottom = 82.0
 mouse_filter = 2
 script = ExtResource("1")
 
+[node name="Frame" type="TextureRect" parent="."]
+offset_left = 24.0
+offset_right = 190.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("2_frame")
+expand_mode = 1
+
+[node name="Icon" type="TextureRect" parent="."]
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("3_icon")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Caption" type="Label" parent="."]
-offset_right = 160.0
-offset_bottom = 22.0
+offset_left = 67.0
+offset_top = 10.0
+offset_right = 125.0
+offset_bottom = 31.0
 text = "Lakas"
 label_settings = SubResource("caption")
 mouse_filter = 2
 
+[node name="Percent" type="Label" parent="."]
+offset_left = 130.0
+offset_top = 10.0
+offset_right = 176.0
+offset_bottom = 31.0
+text = "100%"
+horizontal_alignment = 2
+label_settings = SubResource("caption")
+mouse_filter = 2
+
 [node name="Bar" type="ProgressBar" parent="."]
-offset_top = 24.0
-offset_right = 160.0
-offset_bottom = 34.0
+offset_left = 67.0
+offset_top = 34.0
+offset_right = 176.0
+offset_bottom = 47.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("background")
 theme_override_styles/fill = SubResource("fill")

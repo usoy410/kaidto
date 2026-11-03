@@ -20,7 +20,7 @@ below the illustration with full-size touch targets.
   uses the existing environment preference. Fullscreen is disabled in browser builds.
 - **Quit** exits desktop builds. Browser users close their tab instead.
 
-The in-game **Menu** button or Escape pauses the world. Resume continues the live
+The in-game **Pause icon** button or Escape pauses the world. Resume continues the live
 session; Save & Main Menu writes the checkpoint and returns to the title screen.
 A failed write keeps the player in the paused game. Normal window-close requests
 save before exiting. Saves also occur at entry, round boundaries and every 30

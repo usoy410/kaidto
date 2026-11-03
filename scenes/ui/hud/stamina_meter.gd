@@ -19,7 +19,8 @@ func _process(delta: float) -> void:
 	bar.max_value = stamina.max_stamina
 	bar.value = stamina.current
 	caption.text = "Pagod" if stamina.exhausted else "Lakas"
-	bar.modulate = Color(1, 0.45, 0.32) if stamina.exhausted else Color(1, 0.88, 0.52)
+	bar.modulate = Color("ba6045") if stamina.exhausted else Color("86954b")
+	$Percent.text = "%d%%" % roundi(100.0 * stamina.current / maxf(stamina.max_stamina,1.0))
 	var target := 1.0 if stamina.current < stamina.max_stamina - 0.001 else 0.0
 	modulate.a = move_toward(modulate.a, target, delta * 3.0)
 	visible = modulate.a > 0.0
