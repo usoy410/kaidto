@@ -94,11 +94,13 @@ func _process(delta: float) -> void:
 		light.update_light(night_level, elapsed)
 		light.set_blackout(blackout)
 	for opening in openings: opening.update_glow(night_level, blackout)
+	var player := NodeUtils.find_player(self)
+	if player != null:
+		BarrioLightBudget.apply(get_parent(), lights, player, blackout)
 	refresh -= delta
 	if refresh > 0.0: return
 	refresh = 0.1
 	_update_shadow_budget()
-	var player := NodeUtils.find_player(self)
 	var coord := NodeUtils.find_taguan_coordinator(self)
 	if exposure_label != null:
 		exposure_label.visible = coord != null and int(coord.phase) == 3 and player != null
@@ -131,7 +133,7 @@ func _update_shadow_budget() -> void:
 	var nearby := lights.duplicate()
 	nearby.sort_custom(func(a, b): return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
 	for light in nearby:
-		light.lamp.shadow_enabled = light.lamp.enabled and remaining > 0 and light.global_position.distance_to(player.global_position) < 420.0
+		light.lamp.shadow_enabled = light.lamp.enabled and light.lamp.is_visible_in_tree() and remaining > 0 and light.global_position.distance_to(player.global_position) < 420.0
 		if light.lamp.shadow_enabled: remaining -= 1
 
 static func for_character(character: Node) -> BarrioLighting:

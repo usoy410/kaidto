@@ -22,12 +22,19 @@ func _ready() -> void:
 	grip = Sprite2D.new()
 	grip.texture = hand_texture
 	add_child(grip)
+	if actor is Player:
+		actor.flashlight_toggled.connect(_on_player_light_changed)
+		actor.flashlight_equipped_changed.connect(_on_player_light_changed)
+	sync_pose()
+
+## Power changes must hide the prop immediately, even between animation frames.
+func _on_player_light_changed(_value: bool) -> void:
 	sync_pose()
 
 ## Follow the rendered cardinal pose, while the lamp still aims in all eight directions.
 func sync_pose() -> void:
 	if body == null or lamp == null: return
-	visible = actor.is_flashlight_on() if actor is Player else lamp.enabled
+	visible = actor.is_flashlight_on() if actor is Player else (lamp.enabled and lamp.is_visible_in_tree())
 	if not visible: return
 	var animation := String(body.animation)
 	var facing := animation.get_slice("_", 0)

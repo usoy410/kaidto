@@ -1,0 +1,27 @@
+class_name BarrioLightBudget
+extends RefCounted
+
+## Canvas items accept a limited number of 2D lights, including non-shadow lights.
+## Keep character beams/fill lights and spend the remaining slots on nearby pools.
+## Exposure and fixture emission stay independent of this cosmetic rendering budget.
+const MAX_RENDERED_LIGHTS := 14
+
+static func apply(map: Node, lights: Array[BarrioLight], player: Player, blackout: bool) -> void:
+	var fixed: Array[PointLight2D] = []
+	for light in lights:
+		fixed.append(light.lamp)
+	var used := 0
+	for node in map.find_children("*", "PointLight2D", true, false):
+		if not fixed.has(node) and node.enabled and node.is_visible_in_tree():
+			used += 1
+	# Reserve a slot even while the player's beam is off, avoiding a toggle flash.
+	if not player.flashlight.enabled:
+		used += 1
+	var remaining := maxi(0, MAX_RENDERED_LIGHTS - used)
+	var nearby := lights.duplicate()
+	nearby.sort_custom(func(a, b): return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
+	for light in nearby:
+		var render_pool: bool = not blackout and light.lamp.enabled and remaining > 0
+		light.lamp.visible = render_pool
+		if render_pool:
+			remaining -= 1
