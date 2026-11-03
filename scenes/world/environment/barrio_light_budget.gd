@@ -6,12 +6,13 @@ extends RefCounted
 ## Exposure and fixture emission stay independent of this cosmetic rendering budget.
 const MAX_RENDERED_LIGHTS := 14
 
-static func apply(map: Node, lights: Array[BarrioLight], player: Player, blackout: bool) -> void:
+static func apply(map: Node, lights: Array[BarrioLight], player: Player, blackout: bool, nodes: Array[Node] = []) -> void:
 	var fixed: Array[PointLight2D] = []
 	for light in lights:
 		fixed.append(light.lamp)
 	var used := 0
-	for node in map.find_children("*", "PointLight2D", true, false):
+	if nodes.is_empty(): nodes = map.find_children("*", "PointLight2D", true, false)
+	for node in nodes:
 		if not fixed.has(node) and node.enabled and node.is_visible_in_tree():
 			used += 1
 	# Reserve a slot even while the player's beam is off, avoiding a toggle flash.
