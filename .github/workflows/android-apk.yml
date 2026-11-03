@@ -7,6 +7,8 @@ on:
       - '.github/workflows/android-apk.yml'
       - 'tools/ci/**'
       - 'export_presets.cfg'
+      - 'scenes/diagnostics/**'
+      - 'scenes/ui/main_menu/menu_settings.gd'
       - 'scenes/characters/common/held_flashlight.gd'
       - 'scenes/world/environment/barrio_light*.gd'
       - 'test/test_handheld_flashlight.gd'

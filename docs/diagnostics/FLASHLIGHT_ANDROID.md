@@ -1,7 +1,9 @@
 # Android flashlight investigation — issue #57
 
 Status: **not reproduced on a physical Android device; issue remains open**.
-User confirmed Android 14. Phone model and installed APK commit are still unknown.
+User confirmed Lenovo Tab M11 on Android 14. The button stays highlighted and
+the held item stays visible while the beam fails, even without joystick input.
+The exact installed APK commit remains unconfirmed.
 Baseline is main at `4210305` (merged #56). No input/rendering root cause is claimed.
 
 ## Reproducible checks
@@ -55,3 +57,24 @@ resolution and whether screen recording is active. Repeat joystick-plus-flashlig
 at dawn and night, including crouch walking. Compare with recording off and report
 whether the button highlights, held item and beam each stay on. Physical input/GPU
 profiling and a before/after phone recording remain required before closing #57.
+
+## On-device graphics comparison
+
+Debug APKs now expose **Main menu → Settings → Flashlight graphics test**.
+Tap **Run test** and wait about five seconds, then use **Copy report** or send a
+screenshot. The report identifies the model, OS, graphics adapter, Godot version
+and CI source commit embedded into `application/config/version`.
+
+The left beam has no shadows, the center beam uses the game's PCF5 shadows with
+an occluder, and the right image is a plain texture reference. The test measures
+pixel brightness OFF versus ON after two seconds, first with two lights alone,
+then with twelve extra low-energy lights (14 total, matching the village cap).
+Zero or very small brightness gains distinguish actual missing light output from
+an input/state issue. Both lamps remain on at completion for visual inspection.
+This isolated comparison does not reproduce village occlusion, animation or all
+GPU load; a passing result does not close the mobile bug. Results are copied only
+when requested; the tool does not send any device information automatically.
+
+Godot 4.7 GLES3 source sets `max_lights_per_item` to 16 for both desktop and mobile
+(`drivers/gles3/rasterizer_canvas_gles3.h`). No new mobile limit override is made.
+The test is for collecting device evidence before changing rendering behavior.

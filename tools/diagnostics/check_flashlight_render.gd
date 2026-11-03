@@ -66,5 +66,16 @@ func run():
 		var off_again := brightness(await capture())
 		if absf(off_again-dark) > 0.02: failures += 1
 	map.free()
+	var probe = load("res://scenes/diagnostics/flashlight_probe.tscn").instantiate()
+	root.add_child(probe)
+	current_scene = probe
+	await process_frame
+	await probe.run_test("Automated graphics probe")
+	if probe.isolated_delta.x < 0.03 or probe.isolated_delta.y < 0.03: failures += 1
+	if probe.crowded_delta.x < 0.03 or probe.crowded_delta.y < 0.03: failures += 1
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("res://build/logs/mobile_graphics_probe.png")
+	probe.free()
 	print("RENDER CHECK failures=",failures)
 	quit(1 if failures else 0)
