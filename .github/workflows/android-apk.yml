@@ -1,0 +1,78 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/android-apk.yml'
+      - 'tools/ci/**'
+      - 'export_presets.cfg'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: '4.7'
+      ANDROID_BUILD_TOOLS: '36.0.0'
+    steps:
+      - name: Isolate Godot settings and cache
+        shell: bash
+        run: |
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/kaidto-config" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/kaidto-data" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/kaidto-cache" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install Android build tools
+        run: sdkmanager "platform-tools" "build-tools;$ANDROID_BUILD_TOOLS" "platforms;android-36"
+      - name: Install matching Godot editor and export templates
+        run: bash tools/ci/install-godot.sh
+      - name: Configure Android debug export
+        run: bash tools/ci/configure-android.sh
+      - name: Import and check gameplay
+        run: bash tools/ci/check-project.sh
+      - name: Export and verify APK
+        shell: bash
+        run: |
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android Debug" build/android/kaidto-debug.apk 2>&1 | tee build/android/export.log
+          test -s build/android/kaidto-debug.apk
+          "$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS/apksigner" verify --verbose build/android/kaidto-debug.apk
+          sha256sum build/android/kaidto-debug.apk > build/android/kaidto-debug.apk.sha256
+          printf 'Commit: %s\nGodot: %s\nRun: %s\n' "$GITHUB_SHA" "$GODOT_VERSION" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > build/android/build-info.txt
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaidto-android-debug-${{ github.run_number }}
+          path: |
+            build/android/kaidto-debug.apk
+            build/android/kaidto-debug.apk.sha256
+            build/android/build-info.txt
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-logs-${{ github.run_number }}
+          path: |
+            build/logs/
+            build/android/export.log
+          if-no-files-found: ignore
+          retention-days: 7
