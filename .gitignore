@@ -4,3 +4,9 @@
 
 # Python art export helpers
 __pycache__/
+
+# Local/CI application exports and signing material
+/build/
+*.keystore
+*.jks
+.godot/export_credentials.cfg
