@@ -14,6 +14,7 @@ These are installable APKs, not Play Store bundles. Launch **Kaidto Debug**.
 
 The workflow pins Godot 4.7 and matching upstream-checksummed export templates,
 Java 17 and Android build tools 36.0.0. It uses the game's Compatibility renderer
+with Android ETC2/ASTC texture imports enabled,
 and includes arm64-v8a and armeabi-v7a for ARM phones. It runs the stamina,
 identification, feedback, font/layout and main-menu/checkpoint suites before
 exporting, then verifies the APK signature. Diagnostic logs are retained for
