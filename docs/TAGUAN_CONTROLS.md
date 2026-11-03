@@ -40,3 +40,12 @@ Tests cover wrong/correct guesses, no automatic identification/contact bypass,
 name concealment, drag cancellation, touch ownership, counting power locks,
 invitation walking/catch-up, and existing contact, hiding, round-series, lighting,
 curfew and multi-base navigation rules. Real-device touch feel still needs playtesting.
+
+## HUD styling
+
+Stamina sits at the top-right in a wooden frame with a running badge, percentage,
+and Lakas/Pagod feedback. It still fades away when full. The 76 px Identify
+medallion retains the hold-and-drag portrait popup; the 64 px Pause medallion
+uses the same wooden crayon style and existing action-button press feedback.
+Raw icon masters live in `assets/raw/crayon/ui`; 256×256 runtime textures live
+in `assets/ui/crayon`. Rebuild them with `tools/art/export_hud_buttons.sh`.

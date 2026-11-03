@@ -48,6 +48,7 @@ func run():
 	coord.identification.cooldown = 0.0
 	var ui: TaguanIdentifyControl = coord.get_node("CanvasLayer/IdentifyControl")
 	ui._process(0.0)
+	check(ui.action is ActionButton and ui.action.size == Vector2(76,76),"Identify uses matching action button")
 	var mouse_down := InputEventMouseButton.new()
 	mouse_down.button_index = MOUSE_BUTTON_LEFT
 	mouse_down.pressed = true

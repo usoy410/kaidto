@@ -4,6 +4,7 @@ func freeze(node: Node):
 	node.set_physics_process(false)
 	for child in node.get_children(): freeze(child)
 func capture():
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	root.size = Vector2i(1080,720)
 	var map = load("res://scenes/world/barrio_map/barrio_map.tscn").instantiate()
 	root.add_child(map)
@@ -20,6 +21,10 @@ func capture():
 	coord.start_match(get_nodes_in_group("taguan_base_spots")[0],player,actors)
 	coord._begin_seeking_phase()
 	freeze(map)
+	var session = root.get_node("GameSession")
+	session.world = map
+	session._build_pause_menu()
+	player.movement_ctrl.stamina.current = 55
 	player.position = Vector2(-100,270)
 	player.facing_direction = Direction8.FacingDirection.EAST
 	player.set_flashlight_on(true)
@@ -37,6 +42,7 @@ func capture():
 	ui.track(ui.cards[0].get_global_rect().get_center())
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://docs/art/crayon/taguan_identify_drag.png")
+	session.world = null
 	map.free()
 	await process_frame
 	quit()
