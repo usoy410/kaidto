@@ -26,7 +26,7 @@ func _run() -> void:
 	var coordinator: TaguanMatchCoordinator = map.get_node("TaguanMatchCoordinator")
 	coordinator.hud.set_hud_visible(true)
 	coordinator.hud.update_chant("Tagu-taguan, maliwanag ang buwan!")
-	coordinator.hud.update_status("Nakatago: 3 | Ligtas: 0 | Huli: 0")
+	coordinator.hud.update_status("Nakatago: 3\nLigtas: 0\nTaya: Kaidto")
 	var interactor: PlaymateInteractor = map.get_node("Playmates/Junjun/PlaymateInteractor")
 	interactor.show_dialogue("Tara, Taguan tayo! Maghanap ka ng Base Tree!", 30.0)
 	await process_frame

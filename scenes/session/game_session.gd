@@ -71,7 +71,7 @@ func _build_pause_menu() -> void:
 	pause_layer.layer = 100
 	pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	world.add_child(pause_layer)
-	var menu_button := CrayonHUDButton.create(preload("res://assets/ui/crayon/pause_button_v001.png"),64,"Esc")
+	var menu_button := CrayonHUDButton.create(preload("res://assets/ui/crayon/pause_icon_v002.png"),64,"Esc")
 	menu_button.name = "PauseButton"
 	menu_button.tooltip_text = "Pause / Resume (Esc)"
 	menu_button.pressed.connect(toggle_pause)
