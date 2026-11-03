@@ -35,6 +35,10 @@ func _ready() -> void:
 	column.add_child(MenuStyle.label("Gentle effects reduces moving scenery and shadows.",17))
 	message = MenuStyle.label("Changes are saved automatically.",17)
 	column.add_child(message)
+	if OS.is_debug_build():
+		var probe := MenuStyle.button("Flashlight graphics test")
+		probe.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/diagnostics/flashlight_probe.tscn"))
+		column.add_child(probe)
 	var back := MenuStyle.button("Back")
 	back.pressed.connect(func(): closed.emit())
 	column.add_child(back)

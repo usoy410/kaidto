@@ -17,3 +17,15 @@ export/android/debug_keystore = "$key_path"
 export/android/debug_keystore_user = "androiddebugkey"
 export/android/debug_keystore_pass = "android"
 SETTINGS
+
+# Expose the exact tested source identity in the in-app debug graphics report.
+python3 - <<'PYBUILD'
+import os
+import re
+from pathlib import Path
+p = Path('project.godot')
+s = re.sub(r'^config/version=.*\n', '', p.read_text(), flags=re.MULTILINE)
+version = 'debug-' + os.environ['GITHUB_SHA'][:12]
+s = s.replace('[application]\n', '[application]\n\nconfig/version="' + version + '"\n', 1)
+p.write_text(s)
+PYBUILD
