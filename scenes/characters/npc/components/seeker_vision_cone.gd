@@ -59,6 +59,7 @@ func _on_visibility_changed() -> void:
 	if flashlight == null:
 		flashlight = get_node_or_null("Flashlight")
 	if flashlight != null:
+		ShadowCompatibility.apply(flashlight,true)
 		flashlight.enabled = is_visible_in_tree()
 		flashlight.rotation = facing_angle
 

@@ -132,12 +132,12 @@ func _update_shadow_budget() -> void:
 		beams.append(node)
 	beams.sort_custom(func(a, b): return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
 	for beam in beams:
-		beam.shadow_enabled = beam.enabled and beam.is_visible_in_tree() and remaining > 0
+		ShadowCompatibility.apply(beam,beam.enabled and beam.is_visible_in_tree() and remaining > 0)
 		if beam.shadow_enabled: remaining -= 1
 	var nearby := lights.duplicate()
 	nearby.sort_custom(func(a, b): return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
 	for light in nearby:
-		light.lamp.shadow_enabled = light.lamp.enabled and light.lamp.is_visible_in_tree() and remaining > 0 and light.global_position.distance_to(player.global_position) < 420.0
+		ShadowCompatibility.apply(light.lamp,light.lamp.enabled and light.lamp.is_visible_in_tree() and remaining > 0 and light.global_position.distance_to(player.global_position) < 420.0)
 		if light.lamp.shadow_enabled: remaining -= 1
 
 static func for_character(character: Node) -> BarrioLighting:

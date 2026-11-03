@@ -8,6 +8,8 @@ on:
       - 'tools/ci/**'
       - 'export_presets.cfg'
       - 'scenes/diagnostics/**'
+      - 'scenes/world/environment/light_compatibility.gd'
+      - 'test/test_light_compatibility.gd'
       - 'scenes/ui/main_menu/menu_settings.gd'
       - 'scenes/characters/common/held_flashlight.gd'
       - 'scenes/world/environment/barrio_light*.gd'

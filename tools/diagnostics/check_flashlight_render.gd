@@ -21,6 +21,8 @@ func run():
 	root.size = Vector2i(1080,720)
 	DirAccess.make_dir_recursive_absolute("res://build/logs")
 	print("Build=", OS.get_environment("GITHUB_SHA"), " Godot=",Engine.get_version_info().string," adapter=",RenderingServer.get_video_adapter_name())
+	await root.get_node("LightCompatibility").calibrate()
+	if ShadowCompatibility.mode != ShadowCompatibility.Mode.PCF5: failures += 1
 	var map = load("res://scenes/world/barrio_map/barrio_map.tscn").instantiate()
 	root.add_child(map)
 	current_scene = map
@@ -44,27 +46,30 @@ func run():
 	ground.color = Color(0.3,0.3,0.3)
 	ground.z_index = -10
 	map.add_child(ground)
-	for hour in [6.1,12.0,20.0]:
-		clock.set_time(hour)
-		player.set_flashlight_on(false)
-		await create_timer(1.2).timeout
-		var dark_image := await capture()
-		dark_image.save_png("res://build/logs/beam_%s_off.png" % hour)
-		var dark := brightness(dark_image)
-		player.set_flashlight_on(true)
-		for frame in 90:
-			player._update_flashlight_transform(1.0 / 60.0, true)
+	for mode in [ShadowCompatibility.Mode.PCF5,ShadowCompatibility.Mode.HARD,ShadowCompatibility.Mode.UNSHADOWED]:
+		ShadowCompatibility.mode = mode
+		for hour in [6.1,12.0,20.0]:
+			clock.set_time(hour)
+			player.set_flashlight_on(false)
+			await create_timer(1.2).timeout
+			var dark_image := await capture()
+			dark_image.save_png("res://build/logs/beam_%s_%s_off.png" % [mode,hour])
+			var dark := brightness(dark_image)
+			player.set_flashlight_on(true)
+			for frame in 90:
+				player._update_flashlight_transform(1.0 / 60.0, true)
+				await process_frame
+				if frame in [1,30,89]:
+					var lit_image := await capture()
+					if frame == 89: lit_image.save_png("res://build/logs/beam_%s_%s_on.png" % [mode,hour])
+					var lit := brightness(lit_image)
+					print("mode=",mode," hour=",hour," frame=",frame," off=",dark," on=",lit," delta=",lit-dark)
+					if lit-dark < 0.03: failures += 1
+			player.set_flashlight_on(false)
 			await process_frame
-			if frame in [1,30,89]:
-				var lit_image := await capture()
-				if frame == 89: lit_image.save_png("res://build/logs/beam_%s_on.png" % hour)
-				var lit := brightness(lit_image)
-				print("hour=",hour," frame=",frame," off=",dark," on=",lit," delta=",lit-dark)
-				if lit-dark < 0.03: failures += 1
-		player.set_flashlight_on(false)
-		await process_frame
-		var off_again := brightness(await capture())
-		if absf(off_again-dark) > 0.02: failures += 1
+			var off_again := brightness(await capture())
+			if absf(off_again-dark) > 0.02: failures += 1
+	ShadowCompatibility.mode = ShadowCompatibility.Mode.PCF5
 	map.free()
 	var probe = load("res://scenes/diagnostics/flashlight_probe.tscn").instantiate()
 	root.add_child(probe)

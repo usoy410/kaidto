@@ -30,6 +30,7 @@ func _ready() -> void:
 	var build := str(ProjectSettings.get_setting("application/config/version",""))
 	if build.is_empty(): build = "local checkout"
 	var device := "%s · %s %s · %s\nGodot %s · Build %s" % [OS.get_model_name(), OS.get_name(), OS.get_version(), RenderingServer.get_video_adapter_name(), Engine.get_version_info().string, build]
+	device += "\n" + ShadowCompatibility.summary
 	var info := MenuStyle.label(device,18)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(info)
@@ -127,7 +128,7 @@ func run_test(device: String) -> void:
 	result.text = "Measuring beams with 12 surrounding lights…"
 	crowded_delta = await measure_pair()
 	report = "%s\nBrightness gain (plain / PCF5): isolated %.4f / %.4f; crowded %.4f / %.4f\nFPS: %d · Both lamps ON. Positive gains mean pixels brightened.\nIsolated GPU comparison only; the village bug is not yet confirmed fixed." % [device,isolated_delta.x,isolated_delta.y,crowded_delta.x,crowded_delta.y,Engine.get_frames_per_second()]
-	result.text = report
+	result.text = report.trim_prefix(device + "\n")
 	print(report)
 	run_button.disabled = false
 	running = false

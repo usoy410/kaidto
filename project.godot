@@ -17,6 +17,8 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+LightCompatibility="*res://scenes/world/environment/light_compatibility.gd"
+
 GameSession="*res://scenes/session/game_session.gd"
 
 [display]

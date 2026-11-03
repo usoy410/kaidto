@@ -43,7 +43,7 @@ var shadow_enabled: bool = true:
 	set(value):
 		shadow_enabled = value
 		if light != null:
-			light.shadow_enabled = shadow_enabled
+			ShadowCompatibility.apply(light,shadow_enabled)
 
 ## Soft shadow blur amount for the flashlight (PCF5 filter).
 var shadow_smooth: float = 2.0:
@@ -80,8 +80,7 @@ func setup(flashlight_node: PointLight2D, initial_direction: Direction8.FacingDi
 	light.show_behind_parent = true
 	light.z_index = -1
 	light.offset = beam_offset
-	light.shadow_enabled = shadow_enabled
-	light.shadow_filter = PointLight2D.SHADOW_FILTER_PCF5
+	ShadowCompatibility.apply(light,shadow_enabled)
 	light.shadow_filter_smooth = shadow_smooth
 
 	current_angle = Direction8.to_angle(initial_direction)
