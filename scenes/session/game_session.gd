@@ -26,6 +26,8 @@ func enter_world(resume: bool) -> void:
 		launch_failed.emit("No valid save was found.")
 		return
 	busy = true
+	var compatibility := get_node("/root/LightCompatibility")
+	if compatibility.running: await compatibility.finished
 	get_window().content_scale_size = Vector2i(1080,720)
 	get_tree().paused = false
 	var result := get_tree().change_scene_to_file(WORLD)

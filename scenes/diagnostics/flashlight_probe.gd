@@ -30,6 +30,7 @@ func _ready() -> void:
 	var build := str(ProjectSettings.get_setting("application/config/version",""))
 	if build.is_empty(): build = "local checkout"
 	var device := "%s · %s %s · %s\nGodot %s · Build %s" % [OS.get_model_name(), OS.get_name(), OS.get_version(), RenderingServer.get_video_adapter_name(), Engine.get_version_info().string, build]
+	device += "\n" + ShadowCompatibility.summary
 	var info := MenuStyle.label(device,18)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(info)
