@@ -7,6 +7,10 @@ on:
       - '.github/workflows/android-apk.yml'
       - 'tools/ci/**'
       - 'export_presets.cfg'
+      - 'scenes/characters/common/held_flashlight.gd'
+      - 'scenes/world/environment/barrio_light*.gd'
+      - 'test/test_handheld_flashlight.gd'
+      - 'test/test_flashlight_persistence.gd'
 
 permissions:
   contents: read

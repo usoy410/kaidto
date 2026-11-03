@@ -15,6 +15,7 @@ func run():
 		var sprite = actor.get_node("AnimatedSprite2D")
 		if actor is Playmate:
 			actor.wander_controller.set_physics_process(false)
+			actor.vision_cone.show()
 			held.lamp.enabled = true
 		for facing in ["south", "west", "east", "north"]:
 			for pose in ["idle", "walk", "crouch", "crouch_walk"]:
@@ -36,6 +37,28 @@ func run():
 	player.set_flashlight_on(true)
 	player.get_node("HeldFlashlight").sync_pose()
 	assert(player.get_node("HeldFlashlight").visible, "Switching on restores the held flashlight")
+	# Toggle every crouch frame through signals, without manually syncing the prop.
+	var held = player.get_node("HeldFlashlight")
+	var sprite = player.get_node("AnimatedSprite2D")
+	for facing in ["south", "west", "east", "north"]:
+		sprite.animation = facing + "_crouch_walk"
+		for frame in sprite.sprite_frames.get_frame_count(sprite.animation):
+			sprite.frame = frame
+			player.set_flashlight_on(false)
+			assert(not held.visible and not player.flashlight.enabled, "Off crouch prop hides immediately")
+			await process_frame
+			assert(not held.visible, "Animation cannot restore a switched-off prop")
+			player.toggle_flashlight()
+			assert(held.visible and player.flashlight.enabled, "Toggle restores crouching prop and beam")
+			player.unequip_flashlight()
+			assert(not held.visible and not player.flashlight.enabled, "Unequip hides immediately")
+			player.equip_flashlight()
+			assert(held.visible and player.flashlight.enabled)
+	var npc = actors[1]
+	npc.vision_cone.hide()
+	npc.get_node("HeldFlashlight").lamp.enabled = true
+	npc.get_node("HeldFlashlight").sync_pose()
+	assert(not npc.get_node("HeldFlashlight").visible, "Hidden NPC lamp cannot leave a floating prop")
 	var button = map.get_node("DayNightHUD/CrouchButton")
 	assert(button is ActionButton and button.size == Vector2(76,76))
 	player.movement_ctrl.is_crouching = false
