@@ -35,6 +35,9 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
       - name: Install Android build tools
         run: sdkmanager "platform-tools" "build-tools;$ANDROID_BUILD_TOOLS" "platforms;android-36"
       - name: Install matching Godot editor and export templates
