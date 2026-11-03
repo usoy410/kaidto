@@ -41,11 +41,24 @@ name concealment, drag cancellation, touch ownership, counting power locks,
 invitation walking/catch-up, and existing contact, hiding, round-series, lighting,
 curfew and multi-base navigation rules. Real-device touch feel still needs playtesting.
 
-## HUD styling
+## Compact HUD
 
-Stamina sits at the top-right in a wooden frame with a running badge, percentage,
-and Lakas/Pagod feedback. It still fades away when full. The 76 px Identify
-medallion retains the hold-and-drag portrait popup; the 64 px Pause medallion
-uses the same wooden crayon style and existing action-button press feedback.
+Hold Kilalanin to reveal small face cards above the action controls. Each card
+contains only the existing character's cropped head and name; drag onto a card
+and release to identify. The highlighted card is the current selection. There
+is no shared panel or instruction text, and release outside still cancels.
+Portraits use cached AtlasTexture crops of south-facing idle art, with no new
+character assets. Four cards occupy approximately 274×80 logical pixels.
+
+Round 1/3 stays at top-center. Nakatago, Ligtas and the current Taya's name stack
+vertically near the right edge. Counting remains visible while active; chants,
+role guidance and result announcements clear after a few seconds. Existing
+round-result controls and gameplay rules are unchanged.
+
+Stamina sits at top-right in a wooden frame with a plain strength-arm icon,
+percentage, and Lakas/Pagod feedback. It still fades away when full. Pause uses
+plain crayon bars without a medallion, retaining its 64 px touch target and Esc
+shortcut. Identify retains its 76 px wooden action button.
+
 Raw icon masters live in `assets/raw/crayon/ui`; 256×256 runtime textures live
 in `assets/ui/crayon`. Rebuild them with `tools/art/export_hud_buttons.sh`.

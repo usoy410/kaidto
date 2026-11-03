@@ -14,12 +14,12 @@ func _ready() -> void:
 	coordinator = get_parent().get_parent()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	action = CrayonHUDButton.create(preload("res://assets/ui/crayon/identify_button_v001.png"),76,"Kilalanin\nHold + drag")
+	action = CrayonHUDButton.create(preload("res://assets/ui/crayon/identify_button_v001.png"),76,"Kilalanin")
 	action.tooltip_text = "Hold, drag to a portrait, then release to identify"
 	action.gui_input.connect(_on_action_input)
 	add_child(action)
 	popup = PanelContainer.new()
-	popup.add_theme_stylebox_override("panel",TaguanPortraitCards.paper())
+	popup.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(popup)
 	popup.hide()
@@ -32,7 +32,7 @@ func _process(_delta: float) -> void:
 	var screen := get_viewport_rect().size
 	action.position = Vector2(maxf(16,screen.x-318),screen.y-126)
 	action.size = Vector2(76,76)
-	popup.position = Vector2(maxf(12,screen.x-popup.size.x-24),maxf(12,screen.y-popup.size.y-245))
+	popup.position = Vector2(clampf(action.position.x + 38 - popup.size.x * 0.5,12,maxf(12,screen.x-popup.size.x-12)),maxf(12,screen.y-popup.size.y-245))
 	action.disabled = pointer == -2 and coordinator.identification.aimed_target() == null
 	action.modulate.a = 0.5 if action.disabled else 1.0
 	if pointer != -2 and (not coordinator.identification.unresolved(target) or not coordinator._seeker_can_see(target)):

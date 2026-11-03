@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://scenes/minigames/taguan/taguan_hud.gd" id="1_hud_script"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
 bg_color = Color(0.16, 0.11, 0.08, 0.92)
 border_width_left = 2
 border_width_top = 2
@@ -39,52 +43,78 @@ outline_color = Color(0.1, 0.08, 0.06, 0.9)
 
 [node name="TaguanHUD" type="Control" unique_id=981247012]
 layout_mode = 3
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -240.0
-offset_top = 16.0
-offset_right = 240.0
-offset_bottom = 86.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 grow_horizontal = 2
 script = ExtResource("1_hud_script")
 
 [node name="BannerPanel" type="PanelContainer" parent="." unique_id=198273615]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-pivot_offset = Vector2(240, 35)
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_right = 160.0
+offset_top = 58.0
+mouse_filter = 2
+pivot_offset = Vector2(160, 35)
 theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="BannerPanel" unique_id=298374615]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 2
 alignment = 1
 
 [node name="ChantLabel" type="Label" parent="BannerPanel/VBoxContainer" unique_id=398475615]
 layout_mode = 2
+mouse_filter = 2
 text = "Tagu-taguan, maliwanag ang buwan!"
+autowrap_mode = 2
 label_settings = SubResource("LabelSettings_chant")
 horizontal_alignment = 1
 
 [node name="TimerLabel" type="Label" parent="BannerPanel/VBoxContainer" unique_id=498576615]
 layout_mode = 2
+mouse_filter = 2
 text = "15"
 label_settings = SubResource("LabelSettings_timer")
-horizontal_alignment = 1
-
-[node name="StatusLabel" type="Label" parent="BannerPanel/VBoxContainer" unique_id=598677615]
-layout_mode = 2
-text = "Nakatago: 3 | Ligtas: 0 | Huli: 0"
-label_settings = SubResource("LabelSettings_status")
 horizontal_alignment = 1
 
 [node name="GuidanceLabel" type="Label" parent="BannerPanel/VBoxContainer"]
 visible = false
 layout_mode = 2
+mouse_filter = 2
 label_settings = SubResource("LabelSettings_status")
 horizontal_alignment = 1
 autowrap_mode = 2
+
+[node name="RoundLabel" type="Label" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -80.0
+offset_right = 80.0
+offset_top = 18.0
+offset_bottom = 48.0
+mouse_filter = 2
+text = "Round 1/3"
+label_settings = SubResource("LabelSettings_timer")
+horizontal_alignment = 1
+
+[node name="SideStatus" type="PanelContainer" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_right = -16.0
+offset_top = -64.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
+
+[node name="StatusLabel" type="Label" parent="SideStatus"]
+layout_mode = 2
+mouse_filter = 2
+text = "Nakatago: 4\nLigtas: 0\nTaya: Kaidto"
+label_settings = SubResource("LabelSettings_timer")

@@ -517,7 +517,8 @@ func cancel_match() -> void:
 func _update_hud_status() -> void:
 	if hud != null:
 		var remaining := roster.get_remaining_count()
-		hud.update_status("Round %d/%d | Nakatago: %d | Ligtas: %d | Huli: %d" % [series.round_number, series.round_limit, remaining, saved_hiders.size(), caught_hiders.size()])
+		hud.update_round(series.round_number, series.round_limit)
+		hud.update_status("Nakatago: %d\nLigtas: %d\nTaya: %s" % [remaining, saved_hiders.size(), MaibaTayaLogic._get_name(taya)])
 
 
 func get_sideline_position(is_caught: bool, slot_index: int) -> Vector2:

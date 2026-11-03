@@ -57,6 +57,16 @@ func run():
 	await process_frame
 	ui._process(0.0)
 	check(ui.popup.visible and ui.cards.size() == 2, "Holding Identify opens all unresolved portraits")
+	check(ui.popup.get_global_rect().end.y <= 475, "Picker stays above crouch and flashlight controls")
+	check(ui.popup.size.y <= 84 and ui.popup.size.x <= 140, "Face picker is compact without instruction panel")
+	for card in ui.cards:
+		var portrait: TextureRect = card.get_child(0).get_child(0)
+		check(portrait.texture is AtlasTexture and portrait.texture.region.size.y < portrait.texture.atlas.get_height() * 0.6, "Portrait crops the head from existing art")
+		check(card.find_children("*", "Label", true, false).size() == 1, "Only the character name is shown")
+	check(coord.hud.get_node("RoundLabel").text == "Round 1/3", "Round has its own top label")
+	check(coord.hud.status_label.text.contains("\nTaya:"), "Status is stacked and names the seeker")
+	coord.hud._process(6.0)
+	check(not coord.hud.banner_panel.visible, "Seeking announcements clear after a short interval")
 	ui.release_at(Vector2(-10,-10))
 	check(coord.spotted_hiders.is_empty() and not ui.popup.visible, "Release outside cancels")
 	ui.begin(-1)

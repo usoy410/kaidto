@@ -35,7 +35,7 @@ func capture():
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 	coord._update_hider_visibility()
-	await create_timer(0.4).timeout
+	await create_timer(5.2).timeout
 	var ui: TaguanIdentifyControl = coord.get_node("CanvasLayer/IdentifyControl")
 	ui.begin(-1)
 	await create_timer(0.2).timeout
