@@ -6,6 +6,7 @@ var foliage_material: ShaderMaterial
 var leaves: CPUParticles2D
 var clock: DayNightCycle
 var lighting: BarrioLighting
+var refresh := 0.0
 
 func _ready() -> void:
 	clock = NodeUtils.find_day_night_cycle(self)
@@ -50,12 +51,17 @@ func _add_shadow(actor: Node2D, size: Vector2) -> void:
 	actor.add_child(shadow)
 	shadows.append(shadow)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	refresh -= delta
+	if refresh > 0.0: return
+	refresh = 0.1
 	if clock == null: return
 	var daylight := smoothstep(6.0, 8.0, clock.current_hour) * (1.0 - smoothstep(16.0, 18.0, clock.current_hour))
 	var direction := lerpf(-0.65, 0.65, clampf((clock.current_hour - 7.0) / 10.0, 0.0, 1.0))
 	for shadow in shadows:
+		shadow.visible = GraphicsProfile.animate(shadow)
+		if not shadow.visible: continue
 		shadow.modulate = Color(0.19, 0.14, 0.10, 0.26 * daylight)
 		shadow.position = Vector2(16.0 * direction, 3)
-	foliage_material.set_shader_parameter("amount", 0.0 if lighting.reduced_effects else 1.4)
-	if leaves != null: leaves.emitting = not lighting.reduced_effects and daylight > 0.1
+	foliage_material.set_shader_parameter("amount", 0.0 if lighting.reduced_effects or GraphicsProfile.selected == 0 else 1.4)
+	if leaves != null: leaves.emitting = not lighting.reduced_effects and GraphicsProfile.selected > 0 and daylight > 0.1 and GraphicsProfile.animate(leaves)

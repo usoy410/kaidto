@@ -41,14 +41,14 @@ func _run_tests() -> void:
 
 	# Character detection checks
 	var dummy_char := CharacterBody2D.new()
-	assert(occ_area.is_character(dummy_char) == true, "CharacterBody2D must be recognized as a character")
+	assert(occ_area.is_character(dummy_char) == false, "Ordinary characters must not fade scenery")
 
 	var dummy_static := StaticBody2D.new()
 	assert(occ_area.is_character(dummy_static) == false, "StaticBody2D must NOT be recognized as a character")
 
 	var dummy_grouped := Node2D.new()
 	dummy_grouped.add_to_group("characters")
-	assert(occ_area.is_character(dummy_grouped) == true, "Nodes in 'characters' group must be recognized")
+	assert(occ_area.is_character(dummy_grouped) == false, "NPC groups do not fade scenery")
 
 	dummy_char.queue_free()
 	dummy_static.queue_free()
@@ -197,20 +197,17 @@ func _run_tests() -> void:
 	# 2. Playmate enters -> stays at 0.45
 	playmate.global_position = test_tree.global_position + Vector2(0, -100)
 	test_tree.occlusion_area._on_body_entered(playmate)
-	assert(test_tree.occlusion_area.get_occluded_characters().size() == 2, "Both characters should be tracked")
+	assert(test_tree.occlusion_area.get_occluded_characters().size() == 1, "Only the player should be tracked")
 	assert(is_equal_approx(test_tree.sprite.modulate.a, 0.45), "Second character entry keeps prop faded")
 
-	# 3. Player exits -> prop should still remain faded because Playmate is inside!
+	# NPC occupancy must not keep the roof faded after the player leaves.
 	test_tree.occlusion_area._on_body_exited(player)
-	assert(test_tree.occlusion_area.is_occluded == true, "Prop must remain occluded while Playmate is still inside")
-	assert(is_equal_approx(test_tree.sprite.modulate.a, 0.45), "Prop must not return to 1.0 while other characters remain")
-
-	# 4. Playmate exits -> prop returns to 1.0 now that all characters exited
-	test_tree.occlusion_area._on_body_exited(playmate)
-	assert(test_tree.occlusion_area.is_occluded == false, "Prop should be unoccluded when all characters exit")
+	assert(not test_tree.occlusion_area.is_occluded, "NPCs do not keep scenery transparent")
 	await test_tree.occlusion_area.get_fade_tween().finished
-	assert(is_equal_approx(test_tree.sprite.modulate.a, 1.0), "Prop smoothly returns to 1.0 when last character exits")
-	print("  [PASS] Multi-character tracking preserves occlusion until all characters exit")
+	assert(is_equal_approx(test_tree.sprite.modulate.a,1.0))
+	test_tree.occlusion_area._on_body_exited(playmate)
+	assert(not test_tree.occlusion_area.is_occluded)
+	print("  [PASS] Only player occupancy controls transparency")
 
 	test_tree.queue_free()
 	playmate.queue_free()
@@ -225,6 +222,7 @@ func _run_tests() -> void:
 	despawn_tree.occlusion_area.monitoring = false
 
 	var temp_char := CharacterBody2D.new()
+	temp_char.add_to_group("player")
 	world.add_child(temp_char)
 	await process_frame
 

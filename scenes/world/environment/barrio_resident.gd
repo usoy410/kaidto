@@ -19,6 +19,7 @@ var routine_offset := 0.0
 var _facing := Direction8.FacingDirection.SOUTH
 var _animator := PlayerAnimator.new()
 var chicken_behavior: ChickenBehavior
+var _ambient_delta := 0.0
 
 func _ready() -> void:
 	z_index = 1
@@ -47,6 +48,12 @@ func should_rest() -> bool:
 	return cycle.current_hour >= cycle.curfew_hour - 0.5 or cycle.current_hour < 6.0
 
 func _physics_process(delta: float) -> void:
+	if GraphicsProfile.adaptive_active and not GraphicsProfile.near_camera(self,250):
+		sprite.pause()
+		_ambient_delta += delta
+		if _ambient_delta < GraphicsProfile.activity_interval(): return
+		delta = _ambient_delta
+	_ambient_delta = 0.0
 	speaking = maxf(0.0, speaking - delta)
 	var resting := should_rest()
 	if resting != was_resting:
@@ -98,6 +105,11 @@ func _plan_next_stop() -> void:
 		if not route.is_empty(): return
 
 func _set_pose(moving: bool, direction := Vector2.ZERO) -> void:
+	if not moving and chicken_behavior != null: chicken_behavior.stop_fleeing()
+	if moving: _facing = Direction8.from_vector(direction)
+	if not GraphicsProfile.animate(self):
+		sprite.pause()
+		return
 	if chicken:
 		if moving and absf(direction.x) > 0.05: sprite.flip_h = direction.x < 0.0
 		var flying := moving and chicken_behavior != null and chicken_behavior.fluttering

@@ -7,6 +7,8 @@ on:
       - '.github/workflows/android-apk.yml'
       - 'tools/ci/**'
       - 'export_presets.cfg'
+      - 'scenes/session/rendering/**'
+      - 'test/test_mobile_presentation.gd'
       - 'scenes/diagnostics/**'
       - 'scenes/world/environment/light_compatibility.gd'
       - 'test/test_light_compatibility.gd'
@@ -57,6 +59,10 @@ jobs:
       - name: Verify sustained rendered flashlight pixels
         run: |
           timeout 180 xvfb-run -a godot --path . --display-driver x11 --audio-driver Dummy --rendering-method gl_compatibility --resolution 1080x720 --windowed --script tools/diagnostics/check_flashlight_render.gd 2>&1 | tee build/logs/flashlight-render.log
+      - name: Verify native mobile presentation and capture presets
+        run: |
+          timeout 90 xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --display-driver x11 --audio-driver Dummy --resolution 1440x960 --windowed --fixed-fps 60 --script test/test_mobile_presentation.gd 2>&1 | tee build/logs/mobile-presentation-native.log
+          timeout 90 xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --display-driver x11 --audio-driver Dummy --resolution 1920x1200 --windowed --script tools/art/preview_mobile_graphics.gd 2>&1 | tee build/logs/mobile-presets.log
       - name: Export and verify APK
         shell: bash
         run: |

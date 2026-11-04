@@ -55,6 +55,7 @@ func _ready() -> void:
 	monitoring = true
 	monitorable = false
 	add_to_group("prop_occlusion_areas")
+	set_physics_process(false)
 
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
@@ -119,6 +120,7 @@ func _physics_process(_delta: float) -> void:
 
 ## Re-evaluates occlusion status and triggers smooth opacity tweening when state changes.
 func _update_occlusion_state() -> void:
+	set_physics_process(not _occluded_characters.is_empty())
 	var prop := get_parent() as Node2D
 	var should_be_occluded := _occluded_characters.any(func(character):
 		return prop == null or character.global_position.y < prop.global_position.y)
@@ -148,15 +150,9 @@ func _animate_opacity(target_alpha: float) -> void:
 			.set_ease(Tween.EASE_OUT)
 
 
-## Identifies whether an overlapping body is a tracked character (Player, Playmate, CharacterBody2D).
+## Only the controlled player can fade scenery; NPCs must not reveal hiding spots.
 func is_character(body: Node) -> bool:
-	if not is_instance_valid(body):
-		return false
-	if body is CharacterBody2D:
-		return true
-	if body.is_in_group("characters") or body.is_in_group("players") or body.is_in_group("playmates") or body.is_in_group("hiders"):
-		return true
-	return false
+	return is_instance_valid(body) and (body is Player or body.is_in_group("player"))
 
 
 ## Resolves the target CanvasItem to fade by querying target_sprite, parent's sprite property, or child nodes.

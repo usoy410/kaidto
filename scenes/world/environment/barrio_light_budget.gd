@@ -22,7 +22,8 @@ static func apply(map: Node, lights: Array[BarrioLight], player: Player, blackou
 	var nearby := lights.duplicate()
 	nearby.sort_custom(func(a, b): return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
 	for light in nearby:
-		var render_pool: bool = not blackout and light.lamp.enabled and remaining > 0
+		var in_view := not GraphicsProfile.adaptive_active or GraphicsProfile.near_camera(light,light.radius+160)
+		var render_pool: bool = in_view and not blackout and light.lamp.enabled and remaining > 0
 		light.lamp.visible = render_pool
 		if render_pool:
 			remaining -= 1
