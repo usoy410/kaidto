@@ -1,7 +1,7 @@
 extends Node
 
 signal launch_failed(message: String)
-const WORLD := "res://scenes/world/barrio_map/barrio_map.tscn"
+const WORLD := "res://scenes/session/rendering/world_presentation.tscn"
 const MENU := "res://scenes/ui/main_menu/main_menu.tscn"
 var save_path := "user://barrio_checkpoint.cfg"
 var world: Node
@@ -37,7 +37,7 @@ func enter_world(resume: bool) -> void:
 		return
 	await get_tree().scene_changed
 	await get_tree().physics_frame
-	world = get_tree().current_scene
+	world = get_tree().current_scene.world
 	round_checkpoint.clear()
 	var coord: TaguanMatchCoordinator = world.get_node("TaguanMatchCoordinator")
 	coord.match_started.connect(func(_base,_taya):

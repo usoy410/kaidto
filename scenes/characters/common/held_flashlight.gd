@@ -64,4 +64,7 @@ func sync_pose() -> void:
 	lamp.position = lamp.get_parent().to_local(to_global(Vector2(18, 0)))
 
 func _process(_delta: float) -> void:
+	if not GraphicsProfile.animate(actor):
+		visible = false
+		return
 	sync_pose()

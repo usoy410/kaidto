@@ -121,7 +121,7 @@ func exposure_at(point: Vector2) -> float:
 func _update_shadow_budget() -> void:
 	var player := NodeUtils.find_player(self)
 	if player == null: return
-	var remaining := 2 if reduced_effects else 4
+	var remaining := mini(2 if reduced_effects else 4,GraphicsProfile.shadow_limit())
 	# Character beams have priority over nearby stationary lamps.
 	var beams: Array[PointLight2D] = []
 	for node in registry.nodes():
@@ -132,7 +132,7 @@ func _update_shadow_budget() -> void:
 		beams.append(node)
 	beams.sort_custom(func(a, b): return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
 	for beam in beams:
-		ShadowCompatibility.apply(beam,beam.enabled and beam.is_visible_in_tree() and remaining > 0)
+		ShadowCompatibility.apply(beam,beam.enabled and beam.is_visible_in_tree() and remaining > 0 and GraphicsProfile.animate(beam))
 		if beam.shadow_enabled: remaining -= 1
 	var nearby := lights.duplicate()
 	nearby.sort_custom(func(a, b): return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))

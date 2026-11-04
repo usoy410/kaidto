@@ -48,13 +48,10 @@ func process_steps(character: Node2D, is_sprinting: bool, facing_vector: Vector2
 func _spawn_cue(character: Node2D, pos: Vector2, facing_dir: Vector2, sprinting: bool) -> void:
 	var cue := FootstepCueScene.new()
 
-	var target_parent: Node = null
-	if character.is_inside_tree() and character.get_tree() != null and character.get_tree().current_scene != null:
-		target_parent = character.get_tree().current_scene
-	elif character.get_parent() != null:
-		target_parent = character.get_parent()
-	else:
-		target_parent = character
+	# Keep cues in the character's world viewport, never the full-resolution HUD.
+	var target_parent: Node = character
+	while target_parent.get_parent() != null and not target_parent.get_parent() is Viewport:
+		target_parent = target_parent.get_parent()
 
 	target_parent.add_child(cue)
 	cue.global_position = pos

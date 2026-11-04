@@ -326,6 +326,9 @@ func _update_animation() -> void:
 	if animated_sprite == null or animated_sprite.sprite_frames == null:
 		return
 
+	if not GraphicsProfile.animate(self):
+		animated_sprite.pause()
+		return
 	var is_moving := velocity.length_squared() > 10.0
 	var primary_prefix := Direction8.get_direction_prefix(facing_direction)
 	var suffix := ("_crouch_walk" if is_moving else "_crouch") if is_crouching else ("_walk" if is_moving else "_idle")
