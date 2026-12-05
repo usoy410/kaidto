@@ -100,6 +100,12 @@ func _trigger_arrow_tap(cardinal: Vector2) -> void:
 	arrow_pressed.emit(cardinal)
 
 
+## Drop a drag when a modal covers the pad and intercepts its release event.
+func cancel_input() -> void:
+	_active_touch_id = -1
+	_release_touch()
+
+
 func _release_touch() -> void:
 	if movement_vector != Vector2.ZERO:
 		arrow_released.emit(movement_vector)
