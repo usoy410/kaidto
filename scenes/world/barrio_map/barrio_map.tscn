@@ -45,6 +45,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/rocks/rock_angular.tscn" id="rock_angular"]
 [ext_resource type="PackedScene" path="res://scenes/objects/rocks/rock_cluster.tscn" id="rock_cluster"]
 [ext_resource type="Script" path="res://scenes/world/environment/village_paths.gd" id="village_paths"]
+[ext_resource type="Script" path="res://scenes/minigames/agawan/agawan_recruitment.gd" id="agawan_recruitment"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sw71i"]
 texture = ExtResource("3_r75fq")
@@ -1615,3 +1616,10 @@ script = ExtResource("barrio_ambience")
 
 [node name="VillagePaths" type="Node2D" parent="." unique_id=233406020]
 script = ExtResource("village_paths")
+
+[node name="AgawanRecruitment" type="CanvasLayer" parent="."]
+script = ExtResource("agawan_recruitment")
+
+[node name="TumbangRecruitment" type="CanvasLayer" parent="."]
+script = ExtResource("agawan_recruitment")
+tumbang = true

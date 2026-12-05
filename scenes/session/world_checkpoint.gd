@@ -1,12 +1,19 @@
 class_name WorldCheckpoint
 extends RefCounted
 const VERSION := 1
+const MINIGAME_POINTS := {
+	"agawan_gmrc": ["AgawanRecruitment", ["cooperation", "respect"]],
+	"tumbang_gmrc": ["TumbangRecruitment", ["honesty", "fair_play", "sportsmanship"]],
+}
 static func capture(world: Node) -> Dictionary:
 	var player: Player = world.get_node("Player")
 	var clock: DayNightCycle = world.get_node("DayNightCycle")
 	var coord: TaguanMatchCoordinator = world.get_node("TaguanMatchCoordinator")
 	var data := {"version":VERSION,"day":clock.current_day,"hour":clock.current_hour,
 		"position":player.position,"flashlight":player.is_flashlight_on(),"match":{}}
+	for field in MINIGAME_POINTS:
+		var recruitment := world.get_node_or_null(MINIGAME_POINTS[field][0])
+		if recruitment != null: data[field] = recruitment.totals.duplicate()
 	if coord.phase in [coord.MatchPhase.COUNTING,coord.MatchPhase.SEEKING,coord.MatchPhase.ROUND_OVER]:
 		var participants: Array[String] = []
 		for actor in coord.series.participants: participants.append(str(world.get_path_to(actor)))
@@ -19,6 +26,12 @@ static func capture(world: Node) -> Dictionary:
 	return data
 static func valid(data: Dictionary) -> bool:
 	if not (data.get("version") == VERSION and data.get("position") is Vector2 and data.get("day") is int and data.day >= 1 and data.get("hour") is float and is_finite(data.hour) and data.hour >= 0 and data.hour < 24 and data.position.is_finite() and data.position.length() < 3000 and data.get("match") is Dictionary): return false
+	for field in MINIGAME_POINTS:
+		if not data.has(field): continue
+		var gmrc = data[field]
+		if not gmrc is Dictionary: return false
+		for key in MINIGAME_POINTS[field][1]:
+			if not gmrc.get(key) is int or gmrc[key] < 0: return false
 	var state: Dictionary = data.match
 	if state.is_empty(): return true
 	if not (state.get("participants") is Array and state.participants.size() >= 3 and state.participants.size() <= 5 and state.get("results") is Array and state.results.size() <= 5): return false
@@ -56,6 +69,11 @@ static func restore(world: Node, data: Dictionary) -> bool:
 	if not PlaymatePathPlanner.find_path(player.position,data.position,space).is_empty(): player.position = data.position
 	player.set_flashlight_on(bool(data.get("flashlight",false)))
 	player.get_node("Camera2D").reset_smoothing()
+	for field in MINIGAME_POINTS:
+		var recruitment := world.get_node_or_null(MINIGAME_POINTS[field][0])
+		if recruitment != null and data.has(field):
+			for key in MINIGAME_POINTS[field][1]:
+				recruitment.totals[key] = data[field][key]
 	var match_data: Dictionary = data.match
 	if match_data.is_empty(): return true
 	var coord: TaguanMatchCoordinator = world.get_node("TaguanMatchCoordinator")

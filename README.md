@@ -596,6 +596,46 @@ godot --headless -s test/test_maiba_taya.gd
 godot --editor
 ```
 
+## Agawan Base
+
+In the barrio, approach the four playmates and Mang Bert. Tap the Agawan Base
+invitation button or press **G** near each person. Once all six players are
+ready, select **Start Agawan Base** to open the rules and enter the court.
+
+- Move with **WASD**, the arrow keys, or the touch joystick.
+- Press **Shift** for Sprint Burst and **Space** to Dodge Roll, or use the
+  matching buttons. Both skills have cooldowns.
+- Open team orders with **Q** or the orders button. Choose **1** to Attack,
+  **2** to Defend, or **3** to Rescue. Team Rally briefly boosts Blue's speed
+  when it is ready.
+- Returning to your own base gives you a fresh tag when you leave. On contact,
+  the player who left their base more recently can tag. Home bases are safe.
+  Touch the enemy jail to rescue teammates.
+- Capture the enemy base or capture the entire opposing team to win.
+  The match draws if time expires. Results award GMRC points to the barrio save.
+
+Run `godot --headless --fixed-fps 60 --script test/test_agawan_base.gd` to check
+the court rules, barrio invitations, and reward persistence.
+
+## Tumbang Preso
+
+Approach any two playmates in the barrio. Press **T** or tap the **Tumbang
+Preso** invitation button near each one, then select **Start Tumbang Preso**.
+
+- Move with **WASD**, the arrow keys, or the touch joystick.
+- On your turn, drag away from the can and release to throw the slipper. The
+  dotted arc shows where it will land. Press **F** or tap **Aim at can** for
+  a quick throw toward the can.
+- Pick up the slipper and cross back behind the chalk line. Use **Shift** to
+  dash or **Space** to roll while retrieving, or tap the matching buttons.
+- If you become *taya*, stand near the fallen can to reset it. Once it is
+  upright, tag the thrower before they cross the chalk line.
+- A close tag asks whether you felt the contact. Admitting it earns Honesty.
+  The three-minute round also tracks safe retrievals and awards GMRC points.
+
+Run `godot --headless --fixed-fps 60 --script test/test_tumbang_preso.gd`
+to check throwing, retrieval, role changes, and reward persistence.
+
 ## UI typography
 
 The UI uses **Patrick Hand**, an OFL-licensed handwritten font, as its project
