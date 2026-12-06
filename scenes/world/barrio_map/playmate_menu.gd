@@ -80,10 +80,11 @@ func _page(title: String, message := "") -> void:
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		content.add_child(description)
 
-func _choice(caption: String, action: Callable, primary := false) -> void:
+func _choice(caption: String, action: Callable, primary := false) -> Button:
 	var button := MenuStyle.button(caption, primary)
 	button.pressed.connect(action)
 	content.add_child(button)
+	return button
 
 func _show_actions() -> void:
 	_page(actor.playmate_name if actor is Playmate else actor.greeting_name)
@@ -102,44 +103,25 @@ func _talk() -> void:
 func _show_games() -> void:
 	_page("Play")
 	if actor is Playmate:
-		_choice("Taguan", _show_taguan)
+		var caption := "Taguan" if actor.interactor.is_night_time() else "Taguan · After 6 PM"
+		_choice(caption, _invite_taguan)
 	for game in [agawan, tumbang]:
-		if game.accepts(actor) or game.is_ready():
-			_choice("%s · %d/%d" % [game.game_name, game.roster.size() + 1, game.party_size], _show_party.bind(game))
+		if game.is_ready():
+			_choice("Start %s" % game.game_name, _start.bind(game), true)
+		elif game.accepts(actor):
+			var button := _choice("%s · %d/%d" % [game.game_name, game.roster.size() + 1, game.party_size], _invite.bind(game))
+			button.disabled = game.roster.has(actor)
 	_choice("Back", _show_actions)
-
-func _show_taguan() -> void:
-	var playmate := actor as Playmate
-	var can_invite: bool = playmate.interactor.is_night_time()
-	_page("Taguan", "Invite your friends, then interact with a Base Tree." if can_invite else "Taguan starts after 6:00 PM.")
-	if can_invite: _choice("Invite", _invite_taguan, true)
-	_choice("Back", _show_games)
 
 func _invite_taguan() -> void:
 	var playmate := actor as Playmate
 	_close()
 	playmate.interactor.interact(player)
 
-func _show_party(game: Node) -> void:
-	var progress := "%d/%d players ready" % [game.roster.size() + 1, game.party_size]
-	var needed := "Invite the four playmates and Lino. Follow the Agawan Base sign on the north path to the clearing." if game == agawan else "Invite two playmates."
-	var objective := "Touch the opposing tree to win." if game == agawan else "Knock down the can, retrieve your slipper, and get back over the chalk line."
-	_page(game.game_name, progress + "\n" + (objective if game.is_ready() else needed))
-	if game.is_ready():
-		_choice("Start %s" % game.game_name, _start.bind(game), true)
-	elif not game.roster.has(actor) and game.accepts(actor):
-		_choice("Invite", _invite.bind(game), true)
-	else:
-		_choice("Keep inviting", _close, true)
-	_choice("Back", _show_games)
-	_choice("Close", _close)
-
 func _invite(game: Node) -> void:
-	game.invite(actor)
-	if game.is_ready():
-		_show_party(game)
-	else:
-		_close()
+	var contact := actor
+	_close()
+	game.invite(contact)
 
 func _start(game: Node) -> void:
 	if game.start_match(true):

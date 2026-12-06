@@ -599,10 +599,10 @@ godot --editor
 ## Agawan Base
 
 Approach a playmate or Lino and press **E** or tap **Interact**. Choose
-**Talk** for a greeting or **Play → Agawan Base → Invite** to recruit them.
+**Talk** for a greeting or **Play → Agawan Base** to recruit them.
 Invited friends follow you while you round up the group. Invite all four
 playmates and Lino, who hangs out near the north court.
-Then select **Start Agawan Base**.
+Open **Play** again and select **Start Agawan Base**.
 Follow the Agawan Base trail sign north from the village loop. You can also
 start by pressing **Interact** anywhere on the court in the clearing.
 With all six ready, either entrance starts the match countdown.
@@ -632,8 +632,8 @@ the court rules, barrio invitations, and reward persistence.
 ## Tumbang Preso
 
 Approach any two playmates in the barrio and use **Interact → Play →
-Tumbang Preso → Invite**. Invited friends follow you. With three players ready,
-select **Start Tumbang Preso** to open the playable round.
+Tumbang Preso**. Invited friends follow you. With three players ready, open
+**Play** again and select **Start Tumbang Preso**.
 
 - Move with **WASD**, the arrow keys, or the touch joystick.
 - On your turn, drag away from the can and release to throw the slipper. The
