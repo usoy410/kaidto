@@ -602,7 +602,8 @@ Approach a playmate or Mang Bert and press **E** or tap **Interact**. Choose
 **Talk** for a greeting or **Play → Agawan Base → Invite** to recruit them.
 Invite all four playmates and Mang Bert, then select **Start Agawan Base**.
 You can also interact with the
-sign at the upper-right edge of the court near Kaidto's starting spot. The sign shows the number of players ready.
+sign at the court entrance in the north clearing. Follow the Agawan Base sign
+from the north side of the village loop. The entrance shows the number of players ready.
 With all six ready, either entrance starts the match countdown.
 The Play menu also offers Taguan for playmates, with its night-time and
 Base Tree rules.

@@ -120,7 +120,7 @@ func _invite_taguan() -> void:
 
 func _show_party(game: Node) -> void:
 	var progress := "%d/%d players ready" % [game.roster.size() + 1, game.party_size]
-	var needed := "Invite four playmates and Mang Bert. The court is by Kaidto’s starting spot." if game == agawan else "Invite two playmates."
+	var needed := "Invite four playmates and Mang Bert. Follow the Agawan Base sign on the north path to the clearing." if game == agawan else "Invite two playmates."
 	var objective := "Touch the Red tree. Leave your own tree to refresh your tag." if game == agawan else "Knock down the can, retrieve your slipper, and get back over the chalk line."
 	_page(game.game_name, progress + "\n" + (objective if game.is_ready() else needed))
 	if game.is_ready():
