@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Match = preload("res://scenes/minigames/agawan/agawan_match.gd")
+const Ground = preload("res://scenes/minigames/agawan/agawan_ground.gd")
 const NAMES: Array[String] = ["Kaidto", "Maya", "Carla", "Jun-jun", "Carlo", "Mang Bert"]
 var failures := 0
 
@@ -12,7 +13,47 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
+func choose(menu: Node, caption: String) -> void:
+	for child in menu.content.get_children():
+		if child is Button and child.text.begins_with(caption):
+			child.pressed.emit()
+			return
+	check(false, "Menu action is available: " + caption)
+
+
 func run() -> void:
+	var layout := Ground.new()
+	var rock: Vector2 = Ground.ROCKS[0]
+	var path_start := rock + Vector2(-64, 0)
+	var path_end := rock + Vector2(64, 0)
+	check(Ground.move(path_start, path_end) == path_start, "A rock blocks even a fast runner crossing it in one step.")
+	var position := path_start
+	for i in 12:
+		var waypoint := layout.next_waypoint(position, path_end)
+		check(Ground.clear(position, waypoint), "Every AI detour segment clears the solid footprint.")
+		position = waypoint
+		if position == path_end: break
+	check(position == path_end, "AI can navigate around a rock to a target on the far side.")
+	var rescue := Match.new()
+	rescue.setup(NAMES)
+	rescue.runners[0].captured = true
+	rescue.runners[0].position = Match.CAGES[1]
+	rescue.runners[1].position = Vector2(430, 315)
+	rescue.runners[2].position = Vector2(370, 388)
+	rescue.command(Match.Order.RESCUE)
+	check(rescue.rescue_runner == 1, "Rescue assigns the closest free teammate.")
+	check(rescue._ai_direction(2, 2.0).x < 0.0, "The second teammate stays on defense during a rescue.")
+	# Observe the ordered route without interference from tag simulation.
+	for i in 500:
+		var teammate := rescue.runners[1]
+		var target := teammate.position + rescue._ai_direction(1, 2.0) * 2.0
+		teammate.position = Ground.move(teammate.position, target)
+		if teammate.position.distance_to(Match.CAGES[1]) <= Match.RESCUE_RADIUS:
+			rescue._resolve_objectives()
+			break
+	check(rescue.rescues == 1 and not rescue.has_prisoners(0), "An ordered teammate can reach the jail past rock cover and rescue Kaidto.")
+	rescue.tick(1.0 / 60.0, Vector2.ZERO)
+	check(rescue.order == Match.Order.ATTACK and rescue.rescue_runner == -1, "The squad returns to its prior order once Blue is free.")
 	var rules := Match.new()
 	rules.setup(NAMES)
 	var blue := rules.runners[0]
@@ -41,7 +82,9 @@ func run() -> void:
 	check(rules.order == Match.Order.DEFEND and rules.rally > 0, "Defend command triggers a timed rally.")
 	rules.rally = 0.0
 	rules.command(Match.Order.RESCUE)
-	check(rules.rally == 0.0, "Changing orders respects the rally cooldown.")
+	check(rules.order == Match.Order.DEFEND and rules.rally == 0.0, "An empty jail leaves the current order and rally unchanged.")
+	rules.command(Match.Order.ATTACK)
+	check(rules.order == Match.Order.ATTACK and rules.rally == 0.0, "A valid order respects the rally cooldown.")
 	rules.sprint()
 	check(blue.sprint > 0 and blue.sprint_cooldown > 0, "Sprint is a limited burst.")
 	blue.position = Match.BASES[1]
@@ -75,13 +118,17 @@ func run() -> void:
 	var party := world.get_node("Playmates").get_children()
 	for resident in world.get_node("BarrioLife").residents:
 		if resident.greeting_name == "Mang Bert": party.append(resident)
+	var menu := world.get_node("PlaymateMenu")
 	var start := player.position
 	for actor in party:
 		player.global_position = actor.global_position
-		recruiter.button.pressed.emit()
+		player.interact()
+		choose(menu, "Play")
+		choose(menu, "Agawan Base")
+		choose(menu, "Invite")
 	check(recruiter.roster.size() == 5, "Barrio invitation entry recruits four kids and Mang Bert.")
+	choose(menu, "Start Agawan Base")
 	player.position = start
-	recruiter.button.pressed.emit()
 	var screen: Node = recruiter.court_screen
 	check(is_instance_valid(screen) and paused, "The Start button opens the rules and pauses the barrio.")
 	if not is_instance_valid(screen):
@@ -99,7 +146,7 @@ func run() -> void:
 	shortcut.physical_keycode = KEY_Q
 	shortcut.pressed = true
 	root.push_input(shortcut)
-	check(screen.orders.visible, "Q opens the tactical command wheel.")
+	check(screen.orders.visible and screen.rescue_button.disabled, "Q opens the orders menu and disables Rescue when Blue is free.")
 	shortcut = InputEventKey.new()
 	shortcut.physical_keycode = KEY_2
 	shortcut.pressed = true

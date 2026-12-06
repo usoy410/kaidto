@@ -67,7 +67,10 @@ func _on_body_exited(body: Node2D) -> void:
 			_player_inside.interacted.disconnect(_on_player_interacted)
 		_player_inside = null; _show_prompt(false)
 func _on_player_interacted() -> void:
-	if _player_inside != null: interact(_player_inside)
+	if _player_inside == null: return
+	var menu := _player_inside.get_parent().get_node_or_null("PlaymateMenu")
+	if menu != null and menu.handles_playmates(): return
+	interact(_player_inside)
 func _get_coordinator() -> Node:
 	return NodeUtils.find_taguan_coordinator(self)
 
@@ -132,6 +135,8 @@ func _update_prompt_text() -> void:
 	var coord: Node = _get_coordinator()
 	if coord != null and coord.get("phase") == 3 and coord.get("taya") == _player_inside:
 		prompt_badge.text = ("[E] Bong %s!" % pname) if coord.identification.identified.has(parent_playmate) else "Kilalanin muna · Hold Identify"
+	elif _player_inside != null and _player_inside.get_parent().has_node("PlaymateMenu") and (coord == null or coord.phase == TaguanMatchCoordinator.MatchPhase.IDLE):
+		prompt_badge.text = "[E] Interact · %s" % pname
 	elif is_invited or not is_night_time():
 		prompt_badge.text = "[E] Kausapin si %s" % pname
 	else:

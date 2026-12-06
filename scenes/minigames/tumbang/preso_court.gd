@@ -1,8 +1,10 @@
 extends Node2D
 
 const Match = preload("res://scenes/minigames/tumbang/preso_match.gd")
+const CourtTiles = preload("res://scenes/minigames/court_tiles.gd")
 const SIZE := Vector2(960, 520)
 const INK := Color("614331")
+const OBJECTIVE := Color("fff29b")
 const CHALK := Color("ffeac7")
 const GRASS = preload("res://assets/sprites/environment/crayon/terrain/grass_v001.png")
 
@@ -43,9 +45,7 @@ func update_actors() -> void:
 func _draw() -> void:
 	if game == null: return
 	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("527048"))
-	for row in 9:
-		for col in 8:
-			draw_texture_rect(GRASS, Rect2(col * 128 - (row % 2) * 64, row * 64 - 32, 128, 64), false, Color("b6c38c"))
+	CourtTiles.draw(self, GRASS, Rect2(Vector2.ZERO, SIZE), Vector2(128, 64), Color("b6c38c"))
 	draw_rect(Match.FIELD.grow(12), Color("ae7c55"))
 	draw_rect(Match.FIELD, Color("cf9e6f"))
 	draw_rect(Rect2(44, Match.LINE, 872, Match.FIELD.end.y - Match.LINE), Color("b4b779"))
@@ -53,16 +53,22 @@ func _draw() -> void:
 		var p := Vector2(49 + (i * 113) % 858, 62 + (i * 67) % 395)
 		draw_line(p, p + Vector2(5 + i % 12, 1), Color("fff0cf38"), 2, true)
 	draw_rect(Match.FIELD, CHALK, false, 2)
-	draw_dashed_line(Vector2(44, Match.LINE), Vector2(916, Match.LINE), CHALK, 4, 15)
+	var player_retrieving := game.thrower == 0 and game.phase == Match.Phase.RETRIEVE
+	var return_ready := player_retrieving and game.has_slipper
+	draw_dashed_line(Vector2(44, Match.LINE), Vector2(916, Match.LINE), OBJECTIVE if return_ready else CHALK, 6 if return_ready else 4, 15)
 	_caption(Vector2(140, Match.LINE + 31), "Safe side", 24)
 	draw_circle(Match.CAN, 42, Color("a77c54"), true, -1, true)
 	draw_arc(Match.CAN, 42, 0, TAU, 40, CHALK, 3, true)
 	_draw_can(Match.CAN, game.can_up)
-	if game.phase == Match.Phase.RETRIEVE and not game.can_up and game.can_reset > 0.0:
+	if game.tag_grace > 0.0:
+		draw_arc(Match.CAN, 47, -PI / 2, -PI / 2 + TAU * game.tag_grace / Match.TAG_GRACE, 32, Color("e0af53"), 5, true)
+	elif game.phase == Match.Phase.RETRIEVE and not game.can_up and game.can_reset > 0.0:
 		draw_arc(Match.CAN, 47, -PI / 2, -PI / 2 + TAU * game.can_reset / Match.RESET_TIME, 32, Color("397061"), 4, true)
 
 	if game.phase == Match.Phase.FLIGHT or (game.phase == Match.Phase.RETRIEVE and not game.has_slipper):
 		draw_circle(game.slipper, 10, Color("5e423751"), true, -1, true)
+		if player_retrieving:
+			draw_arc(game.slipper, 19.0, 0.0, TAU, 28, OBJECTIVE, 3.0, true)
 		_draw_slipper(game.slipper - Vector2(0, game.height), game.flight_time * 18.0)
 	elif game.phase == Match.Phase.AIM:
 		_draw_slipper(game.runners[game.thrower].position + Vector2(20, -15), 0.35)
@@ -72,7 +78,7 @@ func _draw() -> void:
 		var end := game.landing(aim)
 		for i in range(1, 13):
 			var progress := i / 12.0
-			draw_circle(start.lerp(end, progress) - Vector2(0, Match.arc_height(progress)), 3, CHALK, true, -1, true)
+			draw_circle(Match.flight_position(start, end, progress) - Vector2(0, Match.arc_height(progress)), 3, CHALK, true, -1, true)
 		draw_arc(end, 13, 0, TAU, 24, CHALK, 2, true)
 
 	for i in game.runners.size():

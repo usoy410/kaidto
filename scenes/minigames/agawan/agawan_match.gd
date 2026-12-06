@@ -1,6 +1,8 @@
 extends RefCounted
 ## Simulation in court coordinates. The view and input adapter share these rules.
 
+const Ground = preload("res://scenes/minigames/agawan/agawan_ground.gd")
+
 signal notice(text: String)
 signal finished(winner: int)
 
@@ -10,6 +12,7 @@ const FIELD := Rect2(48, 58, 864, 404)
 const BASES := [Vector2(105, 260), Vector2(855, 260)]
 const CAGES := [Vector2(130, 122), Vector2(830, 398)]
 const BASE_RADIUS := 42.0
+const FORMATION := [Vector2(-19, -22), Vector2(24, 0), Vector2(-19, 22)]
 const TAG_RADIUS := 27.0
 const RESCUE_RADIUS := 40.0
 const DURATION := 300.0
@@ -31,10 +34,13 @@ class Runner:
 	var sprint_cooldown := 0.0
 	var roll_cooldown := 0.0
 
+var ground := Ground.new()
 var runners: Array[Runner] = []
 var elapsed := 0.0
 var time_left := DURATION
 var order := Order.ATTACK
+var order_before_rescue := Order.ATTACK
+var rescue_runner := -1
 var rally := 0.0
 var rally_cooldown := 0.0
 var rescues := 0
@@ -46,7 +52,9 @@ func setup(names: Array[String]) -> void:
 		var runner := Runner.new()
 		runner.title = names[i]
 		runner.team = i / 3
-		runner.position = BASES[runner.team] + Vector2(0, (i % 3 - 1) * 23)
+		var offset: Vector2 = FORMATION[i % 3]
+		if runner.team == 1: offset.x *= -1
+		runner.position = BASES[runner.team] + offset
 		runners.append(runner)
 
 func sprint() -> void:
@@ -65,13 +73,43 @@ func dodge(direction: Vector2) -> void:
 	notice.emit("Dodge roll!")
 
 func command(next_order: Order) -> void:
+	if next_order == Order.RESCUE:
+		if not has_prisoners(0):
+			notice.emit("Everyone on Blue is free.")
+			return
+		rescue_runner = _pick_rescuer()
+		if rescue_runner < 0:
+			notice.emit("You're the last free runner. Touch Red's jail to rescue Blue.")
+			return
+		if order != Order.RESCUE: order_before_rescue = order
+	else:
+		rescue_runner = -1
 	order = next_order
+	var instruction: String
+	match order:
+		Order.ATTACK: instruction = "Blue is heading for the Red tree."
+		Order.DEFEND: instruction = "Blue is covering the home tree."
+		Order.RESCUE:
+			instruction = "%s is heading for the jail." % runners[rescue_runner].title
+			var defender := runners[3 - rescue_runner]
+			if not defender.captured: instruction += " %s covers home." % defender.title
 	if rally_cooldown <= 0.0 and not runners[0].captured:
 		rally = 3.0
 		rally_cooldown = 14.0
-		notice.emit("%s! Team Rally gives Blue a speed boost." % Order.keys()[order].capitalize())
-	else:
-		notice.emit("%s! Blue teammates have your order." % Order.keys()[order].capitalize())
+		instruction += " Team Rally!"
+	notice.emit(instruction)
+
+func _pick_rescuer() -> int:
+	var nearest := INF
+	var chosen := -1
+	for i in [1, 2]:
+		var teammate := runners[i]
+		if teammate.captured: continue
+		var distance := teammate.position.distance_squared_to(CAGES[1])
+		if distance < nearest:
+			nearest = distance
+			chosen = i
+	return chosen
 
 func tick(delta: float, input: Vector2) -> void:
 	if winner != -2: return
@@ -87,39 +125,46 @@ func tick(delta: float, input: Vector2) -> void:
 		runner.sprint_cooldown = maxf(0.0, runner.sprint_cooldown - delta)
 		runner.roll_cooldown = maxf(0.0, runner.roll_cooldown - delta)
 		if runner.captured: continue
-		var direction := input.limit_length() if i == 0 else _ai_direction(i)
-		if runner.roll > 0.0: direction = runner.facing
-		runner.moving = direction.length_squared() > 0.01
-		if not runner.moving: continue
-		runner.facing = direction.normalized()
 		var speed := SPEED if i == 0 else (112.0 if runner.team == 0 else 123.0)
 		if rally > 0.0 and runner.team == 0: speed *= 1.24
 		if runner.sprint > 0.0: speed *= 1.64
 		if runner.roll > 0.0: speed *= 2.05
+		var direction := input.limit_length() if i == 0 else _ai_direction(i, speed * delta)
+		if runner.roll > 0.0: direction = runner.facing
+		runner.moving = direction.length_squared() > 0.01 if i == 0 else not direction.is_zero_approx()
+		if not runner.moving: continue
+		runner.facing = direction.normalized()
 		var next := runner.position + direction * speed * delta
-		runner.position = next.clamp(FIELD.position, FIELD.end)
+		var previous := runner.position
+		runner.position = Ground.move(previous, next.clamp(FIELD.position, FIELD.end))
+		runner.moving = not runner.position.is_equal_approx(previous)
 		var home := runner.position.distance_to(BASES[runner.team]) <= BASE_RADIUS
-		if runner.at_home and not home: runner.fresh = elapsed
+		if runner.at_home and not home:
+			runner.fresh = elapsed
+			if i == 0: notice.emit("Fresh tag! You just left the Blue tree.")
+		elif i == 0 and home and not runner.at_home:
+			notice.emit("Safe at the Blue tree. Leave again to refresh your tag.")
 		runner.at_home = home
 	_resolve_tags()
 	_resolve_objectives()
+	if order == Order.RESCUE and not has_prisoners(0):
+		order = order_before_rescue
+		rescue_runner = -1
+	elif order == Order.RESCUE and (rescue_runner < 0 or runners[rescue_runner].captured):
+		rescue_runner = _pick_rescuer()
 
-func _ai_direction(i: int) -> Vector2:
+func _ai_direction(i: int, step_distance: float) -> Vector2:
 	var runner := runners[i]
 	var slot := i % 3
 	var home: Vector2 = BASES[runner.team]
 	var enemy_base: Vector2 = BASES[1 - runner.team]
 	var jail: Vector2 = CAGES[1 - runner.team]
-	var prisoner := false
-	for teammate in runners:
-		if teammate.team == runner.team and teammate.captured:
-			prisoner = true
-			break
+	var prisoner := has_prisoners(runner.team)
 	var goal := enemy_base
 	# Red keeps one defender. Blue uses the player's active command.
-	if prisoner and ((runner.team == 1 and slot == 2) or (runner.team == 0 and order == Order.RESCUE)):
+	if prisoner and ((runner.team == 1 and slot == 2) or (runner.team == 0 and order == Order.RESCUE and i == rescue_runner)):
 		goal = jail
-	elif (runner.team == 1 and slot == 0) or (runner.team == 0 and order == Order.DEFEND):
+	elif (runner.team == 1 and slot == 0) or (runner.team == 0 and order in [Order.DEFEND, Order.RESCUE]):
 		goal = home + Vector2(74 if runner.team == 0 else -74, (slot - 1) * 94)
 		var nearest := 190.0
 		for enemy in runners:
@@ -134,7 +179,8 @@ func _ai_direction(i: int) -> Vector2:
 		goal = Vector2(enemy_base.x + (120 if runner.team == 1 else -120), 260 + (slot - 1) * 110)
 
 	if runner.position.distance_to(goal) < 7.0: return Vector2.ZERO
-	return runner.position.direction_to(goal)
+	var offset := ground.next_waypoint(runner.position, goal) - runner.position
+	return (offset / maxf(step_distance, 0.001)).limit_length()
 
 func can_tag(tagger: Runner, target: Runner) -> bool:
 	return tagger.team != target.team and not tagger.captured and not target.captured \
@@ -145,6 +191,7 @@ func _resolve_tags() -> void:
 	for tagger in runners:
 		for target in runners:
 			if not can_tag(tagger, target) or tagger.position.distance_to(target.position) > TAG_RADIUS: continue
+			if not Ground.clear(tagger.position, target.position, Ground.ROCK_RADIUS): continue
 			target.captured = true
 			target.moving = false
 			target.position = CAGES[tagger.team] + Vector2((runners.find(target) % 3 - 1) * 20, 0)
@@ -153,6 +200,11 @@ func _resolve_tags() -> void:
 				notice.emit("Taya! Wait for Blue to rescue you. Use the Rescue command.")
 			else:
 				notice.emit("%s tagged %s." % [tagger.title, target.title])
+
+func has_prisoners(team: int) -> bool:
+	for runner in runners:
+		if runner.team == team and runner.captured: return true
+	return false
 
 func _resolve_objectives() -> void:
 	var captured_bases := [false, false]

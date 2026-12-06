@@ -25,6 +25,7 @@ var joystick: MovementController
 var sprint_button: Button
 var dodge_button: Button
 var command_button: Button
+var rescue_button: Button
 var orders: Control
 var dialog: Control
 var paused_stage := Stage.LIVE
@@ -121,6 +122,7 @@ func _build_ui() -> void:
 	for entry in [["‹  Defend [2]", Match.Order.DEFEND], ["Rescue [3]  ›", Match.Order.RESCUE]]:
 		var choice := _button(entry[0], null, true)
 		choice.pressed.connect(_order.bind(entry[1]))
+		if entry[1] == Match.Order.RESCUE: rescue_button = choice
 		lower.add_child(choice)
 	orders.hide()
 
@@ -177,7 +179,7 @@ func _dialog_button(column: VBoxContainer, title: String, action: Callable, prim
 func _rules() -> void:
 	var blue := "%s, %s, %s" % [state.runners[0].title, state.runners[1].title, state.runners[2].title]
 	var red := "%s, %s, %s" % [state.runners[3].title, state.runners[4].title, state.runners[5].title]
-	var column := _popup("Agawan Base", "6 players ready · 3 vs 3\nBlue: %s\nRed: %s\n\nTouch the Red base to win. At contact, whoever left their own base most recently can tag. Your own base is safe.\n\nTouch the Red jail to free Blue teammates. Use Orders to Attack, Defend, or Rescue. Team Rally briefly speeds up Blue." % [blue, red])
+	var column := _popup("Agawan Base", "6 players ready · 3 vs 3\nBlue: %s\nRed: %s\n\nTouch the Red tree to win. Whoever left their own tree most recently can tag. Look for TAG or DANGER below nearby rivals. Your own tree is safe. Rocks block movement and tags.\n\nTouch the Red jail to free Blue teammates. Use Orders to Attack, Defend, or Rescue. Team Rally briefly speeds up Blue." % [blue, red])
 	_dialog_button(column, "Start match", _start, true)
 	_dialog_button(column, "Return to Barangay", _return)
 
@@ -196,10 +198,11 @@ func _physics_process(delta: float) -> void:
 			_show_countdown()
 		else:
 			stage = Stage.LIVE
-			_announce("Go! Touch the Red base.")
+			_announce("Go! Touch the Red tree.")
 	if stage != Stage.LIVE: return
 	state.tick(delta, _movement())
 	court.refresh()
+	rescue_button.disabled = not state.has_prisoners(0)
 	var seconds := ceili(state.time_left)
 	timer_label.text = "Blue %d  ·  %02d:%02d  ·  Red %d" % [int(state.winner == 0), seconds / 60, seconds % 60, int(state.winner == 1)]
 	var player: Match.Runner = state.runners[0]
@@ -211,7 +214,14 @@ func _physics_process(delta: float) -> void:
 	command_button.text = "%s  ·  %s [Q]" % [order, "Rally %ds" % ceili(state.rally_cooldown) if state.rally_cooldown > 0.0 else "Rally ready"]
 	feedback_time -= delta
 	if feedback_time <= 0.0:
-		feedback.text = "Captured · Order Rescue to call Blue teammates." if player.captured else ("Safe at Blue base · Leave to refresh your tag." if player.at_home else "Touch Red base to win · Touch Red jail to rescue")
+		if player.captured:
+			feedback.text = "%s is coming to rescue you." % state.runners[state.rescue_runner].title if state.rescue_runner >= 0 else "Captured · Open Orders and select Rescue."
+		elif state.has_prisoners(0):
+			feedback.text = "Touch the highlighted jail to free Blue, or use Rescue."
+		elif player.at_home:
+			feedback.text = "Safe at the Blue tree · Leave to refresh your tag."
+		else:
+			feedback.text = "Touch the Red tree to win."
 
 func _movement() -> Vector2:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
