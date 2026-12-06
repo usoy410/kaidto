@@ -168,6 +168,7 @@ script = ExtResource("14_4dsok")
 
 [node name="TreeLarge5" type="StaticBody2D" parent="Props" unique_id=392482415 instance=ExtResource("6_tree_large")]
 position = Vector2(-300, 440)
+scale = Vector2(0.78, 0.78)
 script = ExtResource("14_4dsok")
 
 [node name="TreeLarge6" type="StaticBody2D" parent="Props" unique_id=228011019 instance=ExtResource("6_tree_large")]
@@ -179,11 +180,12 @@ position = Vector2(-870, -60)
 script = ExtResource("14_4dsok")
 
 [node name="TreeLarge8" type="StaticBody2D" parent="Props" unique_id=580584590 instance=ExtResource("6_tree_large")]
-position = Vector2(150, 530)
+position = Vector2(-35, 575)
+scale = Vector2(0.82, 0.82)
 script = ExtResource("14_4dsok")
 
 [node name="TreeLarge9" type="StaticBody2D" parent="Props" unique_id=2090707519 instance=ExtResource("6_tree_large")]
-position = Vector2(450, 530)
+position = Vector2(515, 475)
 script = ExtResource("14_4dsok")
 
 [node name="HidingBush1" type="Area2D" parent="Props" unique_id=1892984816 instance=ExtResource("7_hiding_bush")]
@@ -283,14 +285,14 @@ script = ExtResource("24_wlm6m")
 tree_name = "Lumang Puno sa Bukid"
 
 [node name="TaguanBaseSpot8" type="Area2D" parent="Props" unique_id=1947317911 instance=ExtResource("12_taguan_base")]
-position = Vector2(150, 530)
+position = Vector2(-35, 575)
 collision_layer = 0
 collision_mask = 3
 script = ExtResource("24_wlm6m")
 tree_name = "Puno sa Looban"
 
 [node name="TaguanBaseSpot9" type="Area2D" parent="Props" unique_id=2029806276 instance=ExtResource("12_taguan_base")]
-position = Vector2(450, 530)
+position = Vector2(515, 475)
 collision_layer = 0
 collision_mask = 3
 script = ExtResource("24_wlm6m")
@@ -1630,5 +1632,5 @@ tumbang = true
 script = ExtResource("playmate_menu")
 
 [node name="AgawanPlayground" type="Node2D" parent="."]
-position = Vector2(160, 200)
+position = Vector2(82, 195)
 script = ExtResource("agawan_playground")
