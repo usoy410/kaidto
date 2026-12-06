@@ -613,14 +613,14 @@ Base Tree rules.
   matching buttons. Both skills have cooldowns.
 - Open team orders with **Q** or the orders button. Choose **1** to Attack,
   **2** to Defend, or **3** to Rescue. Team Rally briefly boosts Blue's speed
-  when it is ready. Rescue sends the nearest free teammate to the jail and
+  when it is ready. Rescue sends the nearest free teammate to a caught player and
   keeps the other on defense. Once everyone is freed, the squad resumes its
   previous order.
 - Returning to your own base gives you a fresh tag when you leave. On contact,
   the player who left their base more recently can tag. Home bases are safe.
   Take a route around the rocks, which block movement and tags. Nearby
-  opponents show **TAG** or **DANGER** based on tag priority. Touch the
-  highlighted enemy jail to rescue teammates.
+  opponents show **TAG** or **DANGER** based on tag priority. Caught players stay where they were tagged.
+  Touch a teammate marked **CAUGHT** to free them.
 - Capture the enemy base or capture the entire opposing team to win.
   The match draws if time expires. Results award GMRC points to the barrio save.
 

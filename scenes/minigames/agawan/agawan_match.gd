@@ -10,11 +10,10 @@ enum Order { ATTACK, DEFEND, RESCUE }
 
 const FIELD := Rect2(48, 58, 864, 404)
 const BASES := [Vector2(105, 260), Vector2(855, 260)]
-const CAGES := [Vector2(130, 122), Vector2(830, 398)]
 const BASE_RADIUS := 42.0
 const FORMATION := [Vector2(-19, -22), Vector2(24, 0), Vector2(-19, 22)]
 const TAG_RADIUS := 27.0
-const RESCUE_RADIUS := 40.0
+const RESCUE_RADIUS := 30.0
 const DURATION := 300.0
 const SPEED := 151.0
 const TEAM_NAMES := ["Blue", "Red"]
@@ -74,12 +73,12 @@ func dodge(direction: Vector2) -> void:
 
 func command(next_order: Order) -> void:
 	if next_order == Order.RESCUE:
-		if not has_prisoners(0):
+		if not has_caught_runners(0):
 			notice.emit("Everyone on Blue is free.")
 			return
-		rescue_runner = _pick_rescuer()
+		rescue_runner = _pick_rescuer(0)
 		if rescue_runner < 0:
-			notice.emit("You're the last free runner. Touch Red's jail to rescue Blue.")
+			notice.emit("You're the last free runner. Touch a caught teammate to free them.")
 			return
 		if order != Order.RESCUE: order_before_rescue = order
 	else:
@@ -90,7 +89,9 @@ func command(next_order: Order) -> void:
 		Order.ATTACK: instruction = "Blue is heading for the Red tree."
 		Order.DEFEND: instruction = "Blue is covering the home tree."
 		Order.RESCUE:
-			instruction = "%s is heading for the jail." % runners[rescue_runner].title
+			var rescuer := runners[rescue_runner]
+			var teammate := _nearest_caught(rescuer)
+			instruction = "%s is going to free %s." % [rescuer.title, teammate.title]
 			var defender := runners[3 - rescue_runner]
 			if not defender.captured: instruction += " %s covers home." % defender.title
 	if rally_cooldown <= 0.0 and not runners[0].captured:
@@ -99,13 +100,26 @@ func command(next_order: Order) -> void:
 		instruction += " Team Rally!"
 	notice.emit(instruction)
 
-func _pick_rescuer() -> int:
+func _nearest_caught(rescuer: Runner) -> Runner:
+	var nearest: Runner
+	var distance := INF
+	for teammate in runners:
+		if teammate.team != rescuer.team or not teammate.captured: continue
+		var gap := rescuer.position.distance_squared_to(teammate.position)
+		if gap < distance:
+			nearest = teammate
+			distance = gap
+	return nearest
+
+func _pick_rescuer(team: int) -> int:
 	var nearest := INF
 	var chosen := -1
-	for i in [1, 2]:
-		var teammate := runners[i]
-		if teammate.captured: continue
-		var distance := teammate.position.distance_squared_to(CAGES[1])
+	for i in range(1, runners.size()):
+		var runner := runners[i]
+		if runner.team != team or runner.captured: continue
+		var teammate := _nearest_caught(runner)
+		if teammate == null: continue
+		var distance := runner.position.distance_squared_to(teammate.position)
 		if distance < nearest:
 			nearest = distance
 			chosen = i
@@ -145,25 +159,26 @@ func tick(delta: float, input: Vector2) -> void:
 		elif i == 0 and home and not runner.at_home:
 			notice.emit("Safe at the Blue tree. Leave again to refresh your tag.")
 		runner.at_home = home
+	_resolve_rescues()
 	_resolve_tags()
 	_resolve_objectives()
-	if order == Order.RESCUE and not has_prisoners(0):
+	if order == Order.RESCUE and not has_caught_runners(0):
 		order = order_before_rescue
 		rescue_runner = -1
 	elif order == Order.RESCUE and (rescue_runner < 0 or runners[rescue_runner].captured):
-		rescue_runner = _pick_rescuer()
+		rescue_runner = _pick_rescuer(0)
 
 func _ai_direction(i: int, step_distance: float) -> Vector2:
 	var runner := runners[i]
 	var slot := i % 3
 	var home: Vector2 = BASES[runner.team]
 	var enemy_base: Vector2 = BASES[1 - runner.team]
-	var jail: Vector2 = CAGES[1 - runner.team]
-	var prisoner := has_prisoners(runner.team)
 	var goal := enemy_base
 	# Red keeps one defender. Blue uses the player's active command.
-	if prisoner and ((runner.team == 1 and slot == 2) or (runner.team == 0 and order == Order.RESCUE and i == rescue_runner)):
-		goal = jail
+	var rescuing := i == rescue_runner and order == Order.RESCUE if runner.team == 0 else i == _pick_rescuer(1)
+	var teammate := _nearest_caught(runner) if rescuing else null
+	if teammate != null:
+		goal = teammate.position
 	elif (runner.team == 1 and slot == 0) or (runner.team == 0 and order in [Order.DEFEND, Order.RESCUE]):
 		goal = home + Vector2(74 if runner.team == 0 else -74, (slot - 1) * 94)
 		var nearest := 190.0
@@ -194,30 +209,34 @@ func _resolve_tags() -> void:
 			if not Ground.clear(tagger.position, target.position, Ground.ROCK_RADIUS): continue
 			target.captured = true
 			target.moving = false
-			target.position = CAGES[tagger.team] + Vector2((runners.find(target) % 3 - 1) * 20, 0)
+			target.sprint = 0.0
 			tags[tagger.team] += 1
 			if target == runners[0]:
 				notice.emit("Taya! Wait for Blue to rescue you. Use the Rescue command.")
 			else:
 				notice.emit("%s tagged %s." % [tagger.title, target.title])
 
-func has_prisoners(team: int) -> bool:
+func has_caught_runners(team: int) -> bool:
 	for runner in runners:
 		if runner.team == team and runner.captured: return true
 	return false
+
+func _resolve_rescues() -> void:
+	for runner in runners:
+		if runner.captured: continue
+		var teammate := _nearest_caught(runner)
+		if teammate == null or runner.position.distance_to(teammate.position) > RESCUE_RADIUS: continue
+		if not Ground.clear(runner.position, teammate.position, Ground.ROCK_RADIUS): continue
+		teammate.captured = false
+		teammate.protection = 1.6
+		teammate.fresh = runner.fresh
+		if runner.team == 0: rescues += 1
+		notice.emit("%s freed %s!" % [runner.title, teammate.title])
 
 func _resolve_objectives() -> void:
 	var captured_bases := [false, false]
 	for runner in runners:
 		if runner.captured: continue
-		if runner.position.distance_to(CAGES[1 - runner.team]) <= RESCUE_RADIUS:
-			for teammate in runners:
-				if teammate.team != runner.team or not teammate.captured: continue
-				teammate.captured = false
-				teammate.protection = 1.6
-				teammate.fresh = runner.fresh
-				if runner.team == 0: rescues += 1
-				notice.emit("%s rescued %s!" % [runner.title, teammate.title])
 		if runner.position.distance_to(BASES[1 - runner.team]) <= BASE_RADIUS:
 			captured_bases[runner.team] = true
 

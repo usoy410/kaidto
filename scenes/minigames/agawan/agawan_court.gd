@@ -10,6 +10,8 @@ const GRASS = preload("res://assets/sprites/environment/crayon/terrain/grass_v00
 
 const DIRT = preload("res://assets/sprites/environment/crayon/terrain/dirt_v001.png")
 const TREE = preload("res://assets/sprites/environment/crayon/props/base_tree_v001.png")
+const TREE_ROOT := Vector2(136, 345)
+const TREE_SCALE := 0.83
 const ROCK_ART := [
 	preload("res://assets/sprites/environment/crayon/props/rock_mossy_v001.png"),
 	preload("res://assets/sprites/environment/crayon/props/rock_cluster_v001.png"),
@@ -69,52 +71,25 @@ func _draw() -> void:
 		draw_line(grain, grain + Vector2(9 + i % 8, 1), Color("d4ab7d"), 2.0, true)
 	draw_rect(Match.FIELD, CHALK, false, 3.0)
 	draw_dashed_line(Vector2(480, 60), Vector2(480, 460), CHALK, 3, 14)
-	draw_arc(Vector2(480, 260), 50, 0, TAU, 48, CHALK, 2, true)
 	for team in 2:
 		_draw_base(team)
-		_draw_cage(team)
 	for i in Ground.ROCKS.size():
 		var rock: Vector2 = Ground.ROCKS[i]
-		draw_circle(rock, Ground.ROCK_RADIUS, Color("62453558"), true, -1.0, true)
-		draw_arc(rock, Ground.ROCK_RADIUS, 0.0, TAU, 28, Color("6c513a"), 2.0, true)
 		draw_texture_rect(ROCK_ART[i], Rect2(rock - Vector2(38, 37), Vector2(76, 51)), false)
 	for i in match_state.runners.size():
 		_draw_runner(match_state.runners[i], i == 0)
 
 func _draw_base(team: int) -> void:
 	var center: Vector2 = Match.BASES[team]
-	var color: Color = TEAMS[team]
-	draw_circle(center, Match.BASE_RADIUS, Color(color, 0.46), true, -1, true)
-	draw_arc(center, Match.BASE_RADIUS, 0, TAU, 48, CHALK, 3, true)
-	var tree_x := Match.FIELD.position.x - 4 if team == 0 else Match.FIELD.end.x + 4
-	draw_texture_rect(TREE, Rect2(tree_x - 46, center.y - 122, 92, 130), false)
-	var pole := center + Vector2(0, -64)
-	draw_line(center + Vector2(0, -8), pole, Color("5e4233"), 4, true)
-	draw_colored_polygon(PackedVector2Array([pole, pole + Vector2(36, 8), pole + Vector2(2, 22)]), color)
-	_caption(center + Vector2(0, 80), "%s tree" % Match.TEAM_NAMES[team], 22, Color("4c3125"))
-
-func _draw_cage(team: int) -> void:
-	var center: Vector2 = Match.CAGES[team]
-	var cage := Rect2(center - Vector2(36, 29), Vector2(72, 50))
-	draw_rect(cage, Color(TEAMS[team], 0.30))
-	draw_rect(cage, Color("634434"), false, 3)
-	for i in range(1, 5):
-		var bar := cage.position + Vector2(i * 14, 0)
-		draw_line(bar, bar + Vector2(0, 50), Color("76523b"), 2, true)
-	var contains_prisoners := match_state.has_prisoners(1 - team)
-	if contains_prisoners:
-		var rescue_color := Color("ffdc7b") if team == 1 else Color("f3b79f")
-		draw_arc(center, Match.RESCUE_RADIUS, 0.0, TAU, 36, rescue_color, 4.0, true)
-	var title := "%s jail" % Match.TEAM_NAMES[team]
-	if team == 1 and contains_prisoners: title = "Rescue Blue here"
-	_caption(center + Vector2(0, 55), title, 21, Color("4c3125"))
+	var tree_rect := Rect2(center - TREE_ROOT * TREE_SCALE, TREE.get_size() * TREE_SCALE)
+	draw_texture_rect(TREE, tree_rect, false)
+	_caption(center + Vector2(0, 58), "%s tree" % Match.TEAM_NAMES[team], 24, TEAMS[team])
 
 func _draw_runner(runner: Match.Runner, controlled: bool) -> void:
 	var color: Color = TEAMS[runner.team]
 	var at := runner.position
 	draw_set_transform(at, 0.0, Vector2(1, 0.46))
 	draw_circle(Vector2.ZERO, 19, Color("573a2c66"), true, -1, true)
-	draw_arc(Vector2.ZERO, 18, 0, TAU, 32, color, 5, true)
 	draw_set_transform(Vector2.ZERO)
 	if runner.roll > 0.0:
 		for i in 3:
@@ -125,7 +100,9 @@ func _draw_runner(runner: Match.Runner, controlled: bool) -> void:
 			draw_line(trail, trail - runner.facing * (12 + i * 5), CHALK, 2, true)
 	_caption(at + Vector2(0, 25), runner.title, 19, color)
 	var player := match_state.runners[0]
-	if runner.team != player.team and not runner.captured and not player.captured and at.distance_to(player.position) < 160.0 \
+	if runner.captured:
+		_caption(at + Vector2(0, 45), "CAUGHT", 18, color)
+	elif runner.team != player.team and not player.captured and at.distance_to(player.position) < 160.0 \
 		and Ground.clear(at, player.position, Ground.ROCK_RADIUS):
 		if match_state.can_tag(player, runner):
 			_caption(at + Vector2(0, 44), "TAG", 17, TAG_READY)

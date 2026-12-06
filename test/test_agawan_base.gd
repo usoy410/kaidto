@@ -38,7 +38,8 @@ func run() -> void:
 	var rescue := Match.new()
 	rescue.setup(NAMES)
 	rescue.runners[0].captured = true
-	rescue.runners[0].position = Match.CAGES[1]
+	var caught_spot := Vector2(775, 366)
+	rescue.runners[0].position = caught_spot
 	rescue.runners[1].position = Vector2(430, 315)
 	rescue.runners[2].position = Vector2(370, 388)
 	rescue.command(Match.Order.RESCUE)
@@ -49,10 +50,11 @@ func run() -> void:
 		var teammate := rescue.runners[1]
 		var target := teammate.position + rescue._ai_direction(1, 2.0) * 2.0
 		teammate.position = Ground.move(teammate.position, target)
-		if teammate.position.distance_to(Match.CAGES[1]) <= Match.RESCUE_RADIUS:
-			rescue._resolve_objectives()
+		if teammate.position.distance_to(caught_spot) <= Match.RESCUE_RADIUS:
+			rescue._resolve_rescues()
 			break
-	check(rescue.rescues == 1 and not rescue.has_prisoners(0), "An ordered teammate can reach the jail past rock cover and rescue Kaidto.")
+	check(rescue.rescues == 1 and not rescue.has_caught_runners(0), "An ordered teammate can route around a rock and free Kaidto where he was caught.")
+	check(rescue.runners[0].position == caught_spot, "A rescue leaves Kaidto at the place he was tagged.")
 	rescue.tick(1.0 / 60.0, Vector2.ZERO)
 	check(rescue.order == Match.Order.ATTACK and rescue.rescue_runner == -1, "The squad returns to its prior order once Blue is free.")
 	var rules := Match.new()
@@ -74,16 +76,19 @@ func run() -> void:
 	rules._resolve_tags()
 	check(not red.captured, "Dodge roll avoids contact tags.")
 	red.roll = 0.0
+	var tag_position := red.position
 	rules._resolve_tags()
-	check(red.captured and rules.tags[0] == 1, "Tag moves Red to Blue jail.")
-	rules.runners[4].position = Match.CAGES[0]
-	rules._resolve_objectives()
-	check(not red.captured and red.protection > 0, "A teammate can rescue prisoners and prevent instant recapture.")
+	check(red.captured and rules.tags[0] == 1 and red.position == tag_position, "Tag freezes Red in place.")
+	rules.tick(1.0 / 60.0, Vector2.ZERO)
+	check(red.position == tag_position and not red.moving, "Caught runners cannot move.")
+	rules.runners[4].position = red.position + Vector2(23, 0)
+	rules._resolve_rescues()
+	check(not red.captured and red.protection > 0, "A teammate can free Red by touch and prevent instant recapture.")
 	rules.command(Match.Order.DEFEND)
 	check(rules.order == Match.Order.DEFEND and rules.rally > 0, "Defend command triggers a timed rally.")
 	rules.rally = 0.0
 	rules.command(Match.Order.RESCUE)
-	check(rules.order == Match.Order.DEFEND and rules.rally == 0.0, "An empty jail leaves the current order and rally unchanged.")
+	check(rules.order == Match.Order.DEFEND and rules.rally == 0.0, "Rescue leaves the current order and rally unchanged when everyone is free.")
 	rules.command(Match.Order.ATTACK)
 	check(rules.order == Match.Order.ATTACK and rules.rally == 0.0, "A valid order respects the rally cooldown.")
 	rules.sprint()
@@ -125,7 +130,7 @@ func run() -> void:
 	check(playground.is_visible_in_tree(), "The Agawan court is visible in the barrio before recruitment.")
 	var terrain := world.get_node("isometric_base") as TileMapLayer
 	for corner in [Match.FIELD.position, Match.FIELD.end, Vector2(Match.FIELD.position.x, Match.FIELD.end.y), Vector2(Match.FIELD.end.x, Match.FIELD.position.y)]:
-		var court_point := playground.to_global(corner - Vector2(480, 260))
+		var court_point := playground.to_global((corner - Vector2(480, 260)) * Playground.COURT_SCALE)
 		check(terrain.get_cell_source_id(terrain.local_to_map(terrain.to_local(court_point))) >= 0, "A full-size court corner stands on walkable ground.")
 	player.global_position = playground.to_global(Playground.ENTRY)
 	player.interact()

@@ -5,7 +5,7 @@ extends Node2D
 ## Shared authored circulation route; lamps stay beyond its 96px clear width.
 ## Runs in-editor (@tool) to ensure level designers have full WYSIWYG view of village paths.
 const LOOP := [Vector2(-230, 115), Vector2(-230, -40), Vector2(100, -75), Vector2(650, -60), Vector2(680, 220), Vector2(300, 330), Vector2(-160, 280), Vector2(-230, 115)]
-const COURT_TRAIL := [Vector2(100, -75), Vector2(200, -151), Vector2(193, -255), Vector2(206, -351), Vector2(202, -436), Vector2(128, -484)]
+const COURT_TRAIL := [Vector2(100, -75), Vector2(200, -151), Vector2(193, -255), Vector2(206, -351), Vector2(202, -436), Vector2(128, -418)]
 const POSTS := [Vector2(-300, 85), Vector2(25, -145), Vector2(740, 210), Vector2(310, 400)]
 const APPROACHES := {"House": Vector2(680, 220), "House2": Vector2(-230, -40), "House3": Vector2(650, -60), "House4": Vector2(-230, 115), "House5": Vector2(-230, -40)}
 
