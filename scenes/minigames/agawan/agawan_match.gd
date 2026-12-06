@@ -4,6 +4,7 @@ extends RefCounted
 const Ground = preload("res://scenes/minigames/agawan/agawan_ground.gd")
 
 signal notice(text: String)
+signal runner_tagged(tagger: Runner, target: Runner, tag_spot: Vector2)
 signal finished(winner: int)
 
 enum Order { ATTACK, DEFEND, RESCUE }
@@ -27,6 +28,7 @@ class Runner:
 	var at_home := true
 	var fresh := 0.0
 	var captured := false
+	var waiting_slot := -1
 	var protection := 0.0
 	var sprint := 0.0
 	var roll := 0.0
@@ -210,11 +212,22 @@ func _resolve_tags() -> void:
 			target.captured = true
 			target.moving = false
 			target.sprint = 0.0
+			var tag_spot := target.position
+			_place_in_waiting_line(target)
 			tags[tagger.team] += 1
-			if target == runners[0]:
-				notice.emit("Taya! Wait for Blue to rescue you. Use the Rescue command.")
-			else:
-				notice.emit("%s tagged %s." % [tagger.title, target.title])
+			runner_tagged.emit(tagger, target, tag_spot)
+
+func _place_in_waiting_line(target: Runner) -> void:
+	var occupied := [false, false, false]
+	for teammate in runners:
+		if teammate.team == target.team and teammate.waiting_slot >= 0:
+			occupied[teammate.waiting_slot] = true
+	target.waiting_slot = occupied.find(false)
+	var enemy_team := 1 - target.team
+	var base: Vector2 = BASES[enemy_team]
+	var inward := 1.0 if enemy_team == 0 else -1.0
+	target.position = base + Vector2(inward * (47.0 + 51.0 * target.waiting_slot), 94.0)
+	target.at_home = false
 
 func has_caught_runners(team: int) -> bool:
 	for runner in runners:
@@ -228,6 +241,7 @@ func _resolve_rescues() -> void:
 		if teammate == null or runner.position.distance_to(teammate.position) > RESCUE_RADIUS: continue
 		if not Ground.clear(runner.position, teammate.position, Ground.ROCK_RADIUS): continue
 		teammate.captured = false
+		teammate.waiting_slot = -1
 		teammate.protection = 1.6
 		teammate.fresh = runner.fresh
 		if runner.team == 0: rescues += 1

@@ -11,7 +11,22 @@ const RUN_ICON = preload("res://assets/ui/run_button.png")
 const ROLL_ICON = preload("res://assets/ui/crayon/agawan/roll.png")
 const RALLY_ICON = preload("res://assets/ui/crayon/agawan/rally.png")
 
-enum Stage { RULES, COUNTDOWN, LIVE, PAUSED, RESULT }
+const TAG_HOLD := 0.32
+const TAG_PAN_END := 0.70
+const TAG_LINE_HOLD := 1.04
+const TAG_END := 1.36
+
+enum Stage { RULES, COUNTDOWN, LIVE, TAG, PAUSED, RESULT }
+
+class TagMoment:
+	var tagger: Match.Runner
+	var target: Match.Runner
+	var spot: Vector2
+
+	func _init(from_runner: Match.Runner, to_runner: Match.Runner, at: Vector2) -> void:
+		tagger = from_runner
+		target = to_runner
+		spot = at
 
 var state := Match.new()
 var stage := Stage.RULES
@@ -31,6 +46,8 @@ var dialog: Control
 var paused_stage := Stage.LIVE
 var countdown := 3.0
 var feedback_time := 0.0
+var tag_queue: Array[TagMoment] = []
+var tag_elapsed := 0.0
 
 func setup(names: Array[String], art: Array[SpriteFrames], show_rules := true) -> void:
 	state.setup(names)
@@ -39,7 +56,8 @@ func setup(names: Array[String], art: Array[SpriteFrames], show_rules := true) -
 	_build_ui()
 	court.setup(state, art)
 	state.notice.connect(_announce)
-	state.finished.connect(_results)
+	state.runner_tagged.connect(_queue_tag)
+	state.finished.connect(_match_finished)
 	if show_rules:
 		_rules()
 	else:
@@ -70,6 +88,7 @@ func _build_ui() -> void:
 	field = Control.new()
 	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	field.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	field.clip_contents = true
 	layout.add_child(field)
 	court = Court.new()
 	field.add_child(court)
@@ -145,9 +164,25 @@ func _button(title: String, icon: Texture2D = null, primary := false) -> Button:
 	return button
 
 func _fit_court() -> void:
-	var factor := minf(field.size.x / Court.SIZE.x, field.size.y / Court.SIZE.y)
-	court.scale = Vector2.ONE * maxf(factor, 0.001)
-	court.position = (field.size - Court.SIZE * factor) * 0.5
+	var factor := maxf(0.001, minf(field.size.x / Court.SIZE.x, field.size.y / Court.SIZE.y))
+	var normal_offset := (field.size - Court.SIZE * factor) * 0.5
+	court.scale = Vector2.ONE * factor
+	court.position = normal_offset
+	if tag_queue.is_empty(): return
+
+	var moment := tag_queue[0]
+	var pan := smoothstep(TAG_HOLD, TAG_PAN_END, tag_elapsed)
+	var hold := smoothstep(0.0, 0.16, tag_elapsed)
+	var recover := smoothstep(TAG_LINE_HOLD, TAG_END, tag_elapsed)
+	var focus_zoom := maxf(1.58, field.size.x * 1.35 / maxf(1.0, Court.SIZE.x * factor))
+	var zoom := lerpf(1.0, focus_zoom, hold * (1.0 - recover))
+	var focus := moment.spot.lerp(moment.target.position, pan)
+	var scaled_size := Court.SIZE * factor * zoom
+	var center := field.size * 0.5 - focus * factor * zoom
+	var bounds := field.size - scaled_size
+	var zoom_offset := center.clamp(bounds.min(Vector2.ZERO), bounds.max(Vector2.ZERO))
+	court.scale = Vector2.ONE * factor * zoom
+	court.position = normal_offset.lerp(zoom_offset, hold * (1.0 - recover))
 
 func _popup(title: String, body: String) -> VBoxContainer:
 	if is_instance_valid(dialog):
@@ -182,7 +217,7 @@ func _dialog_button(column: VBoxContainer, title: String, action: Callable, prim
 func _rules() -> void:
 	var blue := "%s, %s, %s" % [state.runners[0].title, state.runners[1].title, state.runners[2].title]
 	var red := "%s, %s, %s" % [state.runners[3].title, state.runners[4].title, state.runners[5].title]
-	var column := _popup("Agawan Base", "6 players ready · 3 vs 3\nBlue: %s\nRed: %s\n\nTouch the Red tree to win. Whoever left their own tree most recently can tag. Look for TAG or DANGER below nearby rivals. Your own tree is safe. Rocks block movement and tags.\n\nCaught players stay where they were tagged. Touch a caught teammate to free them. Use Orders to Attack, Defend, or Rescue. Team Rally briefly speeds up Blue." % [blue, red])
+	var column := _popup("Agawan Base", "6 players ready · 3 vs 3\nBlue: %s\nRed: %s\n\nTouch the Red tree to win. Whoever left their own tree most recently can tag. Look for TAG or DANGER below nearby rivals. Your own tree is safe. Rocks block movement and tags.\n\nCaught players wait beside the enemy tree. Touch a caught teammate to free them. Use Orders to Attack, Defend, or Rescue. Team Rally briefly speeds up Blue." % [blue, red])
 	_dialog_button(column, "Start match", _start, true)
 	_dialog_button(column, "Return to Barangay", _return)
 
@@ -195,6 +230,9 @@ func _show_countdown() -> void:
 	feedback.text = "Get ready… %d" % ceili(countdown)
 
 func _physics_process(delta: float) -> void:
+	if stage == Stage.TAG:
+		_advance_tag(delta)
+		return
 	if stage == Stage.COUNTDOWN:
 		countdown -= delta
 		if countdown > 0.0:
@@ -203,7 +241,14 @@ func _physics_process(delta: float) -> void:
 			stage = Stage.LIVE
 			_announce("Go! Touch the Red tree.")
 	if stage != Stage.LIVE: return
+	if not tag_queue.is_empty():
+		_begin_tag()
+		return
 	state.tick(delta, _movement())
+	if not tag_queue.is_empty():
+		_begin_tag()
+		return
+	if stage == Stage.RESULT: return
 	court.refresh()
 	rescue_button.disabled = not state.has_caught_runners(0)
 	var seconds := ceili(state.time_left)
@@ -225,6 +270,45 @@ func _physics_process(delta: float) -> void:
 			feedback.text = "Safe at the Blue tree · Leave to refresh your tag."
 		else:
 			feedback.text = "Touch the Red tree to win."
+
+func _queue_tag(tagger: Match.Runner, target: Match.Runner, at: Vector2) -> void:
+	tag_queue.append(TagMoment.new(tagger, target, at))
+	court.tag_positions[target] = at
+
+func _begin_tag() -> void:
+	stage = Stage.TAG
+	tag_elapsed = 0.0
+	orders.hide()
+	joystick.cancel_input()
+	var moment := tag_queue[0]
+	feedback.text = "%s tagged %s!" % [moment.tagger.title, moment.target.title]
+	court.refresh(true)
+	_fit_court()
+
+func _advance_tag(delta: float) -> void:
+	tag_elapsed += delta
+	var moment := tag_queue[0]
+	if tag_elapsed >= 0.54 and court.tag_positions.erase(moment.target):
+		feedback.text = "%s is waiting by the %s tree." % [moment.target.title, Match.TEAM_NAMES[moment.tagger.team]]
+		court.refresh(true)
+	if tag_elapsed < TAG_END:
+		_fit_court()
+		return
+
+	tag_queue.pop_front()
+	if not tag_queue.is_empty():
+		_begin_tag()
+		return
+	court.refresh()
+	_fit_court()
+	stage = Stage.LIVE
+	if state.winner != -2:
+		_results(state.winner)
+	else:
+		_announce("Play on! Touch a caught teammate to free them.")
+
+func _match_finished(winner: int) -> void:
+	if tag_queue.is_empty(): _results(winner)
 
 func _movement() -> Vector2:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -253,7 +337,7 @@ func _pause() -> void:
 		dialog.hide()
 		stage = paused_stage
 		return
-	if stage != Stage.LIVE and stage != Stage.COUNTDOWN: return
+	if stage not in [Stage.LIVE, Stage.COUNTDOWN, Stage.TAG]: return
 	paused_stage = stage
 	stage = Stage.PAUSED
 	orders.hide()

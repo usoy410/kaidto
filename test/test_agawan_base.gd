@@ -38,8 +38,8 @@ func run() -> void:
 	var rescue := Match.new()
 	rescue.setup(NAMES)
 	rescue.runners[0].captured = true
-	var caught_spot := Vector2(775, 366)
-	rescue.runners[0].position = caught_spot
+	rescue._place_in_waiting_line(rescue.runners[0])
+	var waiting_spot := rescue.runners[0].position
 	rescue.runners[1].position = Vector2(430, 315)
 	rescue.runners[2].position = Vector2(370, 388)
 	rescue.command(Match.Order.RESCUE)
@@ -50,11 +50,11 @@ func run() -> void:
 		var teammate := rescue.runners[1]
 		var target := teammate.position + rescue._ai_direction(1, 2.0) * 2.0
 		teammate.position = Ground.move(teammate.position, target)
-		if teammate.position.distance_to(caught_spot) <= Match.RESCUE_RADIUS:
+		if teammate.position.distance_to(waiting_spot) <= Match.RESCUE_RADIUS:
 			rescue._resolve_rescues()
 			break
-	check(rescue.rescues == 1 and not rescue.has_caught_runners(0), "An ordered teammate can route around a rock and free Kaidto where he was caught.")
-	check(rescue.runners[0].position == caught_spot, "A rescue leaves Kaidto at the place he was tagged.")
+	check(rescue.rescues == 1 and not rescue.has_caught_runners(0), "An ordered teammate can route around a rock and free Kaidto beside the enemy tree.")
+	check(rescue.runners[0].position == waiting_spot, "A rescue frees Kaidto at his waiting position.")
 	rescue.tick(1.0 / 60.0, Vector2.ZERO)
 	check(rescue.order == Match.Order.ATTACK and rescue.rescue_runner == -1, "The squad returns to its prior order once Blue is free.")
 	var rules := Match.new()
@@ -77,13 +77,17 @@ func run() -> void:
 	check(not red.captured, "Dodge roll avoids contact tags.")
 	red.roll = 0.0
 	var tag_position := red.position
+	var reported_spots: Array[Vector2] = []
+	rules.runner_tagged.connect(func(_tagger, _target, at): reported_spots.append(at))
 	rules._resolve_tags()
-	check(red.captured and rules.tags[0] == 1 and red.position == tag_position, "Tag freezes Red in place.")
+	check(red.captured and rules.tags[0] == 1 and reported_spots == [tag_position], "A tag records the contact position for the recap.")
+	var red_waiting := red.position
+	check(red.waiting_slot == 0 and red_waiting != tag_position and red_waiting.x > Match.BASES[0].x, "Red waits in the first slot beside the enemy tree.")
 	rules.tick(1.0 / 60.0, Vector2.ZERO)
-	check(red.position == tag_position and not red.moving, "Caught runners cannot move.")
+	check(red.position == red_waiting and not red.moving, "Caught runners hold their waiting positions.")
 	rules.runners[4].position = red.position + Vector2(23, 0)
 	rules._resolve_rescues()
-	check(not red.captured and red.protection > 0, "A teammate can free Red by touch and prevent instant recapture.")
+	check(not red.captured and red.waiting_slot == -1 and red.protection > 0, "A teammate can free Red by touch and prevent instant recapture.")
 	rules.command(Match.Order.DEFEND)
 	check(rules.order == Match.Order.DEFEND and rules.rally > 0, "Defend command triggers a timed rally.")
 	rules.rally = 0.0
@@ -194,7 +198,35 @@ func run() -> void:
 	await physics_frame
 	check(screen.stage == screen.Stage.PAUSED and screen.state.time_left == paused_time, "Pause stops the court clock.")
 	screen._pause()
+	var controlled: Match.Runner = screen.state.runners[0]
+	var first_caught: Match.Runner = screen.state.runners[3]
+	var second_caught: Match.Runner = screen.state.runners[4]
+	controlled.at_home = false
+	controlled.position = Vector2(482, 226)
+	controlled.fresh = 10.0
+	first_caught.at_home = false
+	first_caught.position = Vector2(501, 228)
+	second_caught.at_home = false
+	second_caught.position = Vector2(482, 248)
+	var first_contact := first_caught.position
+	var second_contact := second_caught.position
+	screen.state._resolve_tags()
+	check(first_caught.waiting_slot == 0 and second_caught.waiting_slot == 1 and first_caught.position != second_caught.position, "Two caught teammates take separate slots.")
+	var match_time: float = screen.state.time_left
+	var fitted_scale: float = screen.court.scale.x
+	screen._physics_process(0.01)
+	check(screen.stage == screen.Stage.TAG and screen.feedback.text.contains(first_caught.title), "The tag pause announces the first caught player.")
+	check(screen.court.tag_positions.get(first_caught) == first_contact, "The tag recap starts at the original point of contact.")
+	screen._physics_process(0.20)
+	check(screen.state.time_left == match_time and screen.court.scale.x > fitted_scale, "The camera zooms while match time is paused.")
+	screen._physics_process(0.51)
+	check(not screen.court.tag_positions.has(first_caught) and screen.court.tag_positions.get(second_caught) == second_contact, "The first player appears in the line while the second waits for their recap.")
 	screen.state._finish(0)
+	check(screen.stage == screen.Stage.TAG, "A winning tag does not interrupt the recap.")
+	screen._physics_process(0.80)
+	check(screen.stage == screen.Stage.TAG and screen.feedback.text.contains(second_caught.title), "Simultaneous tags each show a recap.")
+	screen._physics_process(1.40)
+	check(screen.stage == screen.Stage.RESULT and screen.state.time_left == match_time and is_equal_approx(screen.court.scale.x, fitted_scale), "The last recap restores the court view and shows results.")
 	screen._return()
 	await process_frame
 	check(not paused and player.position.distance_to(start) < 3.0, "Results return to the same barrio location.")

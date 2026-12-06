@@ -619,8 +619,9 @@ Base Tree rules.
 - Returning to your own base gives you a fresh tag when you leave. On contact,
   the player who left their base more recently can tag. Home bases are safe.
   Take a route around the rocks, which block movement and tags. Nearby
-  opponents show **TAG** or **DANGER** based on tag priority. Caught players stay where they were tagged.
-  Touch a teammate marked **CAUGHT** to free them.
+  opponents show **TAG** or **DANGER** based on tag priority. A tag briefly pauses play and shows
+  who was tagged, then the camera follows them to a waiting line beside the
+  enemy tree. Touch a teammate marked **CAUGHT** to free them.
 - Capture the enemy base or capture the entire opposing team to win.
   The match draws if time expires. Results award GMRC points to the barrio save.
 
