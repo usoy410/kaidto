@@ -216,6 +216,7 @@ func run() -> void:
 	var fitted_scale: float = screen.court.scale.x
 	screen._physics_process(0.01)
 	check(screen.stage == screen.Stage.TAG and screen.feedback.text.contains(first_caught.title), "The tag pause announces the first caught player.")
+	check(not screen.controls.visible and screen.court.replay_target == first_caught, "The recap hides gameplay controls and focuses on the caught runner.")
 	check(screen.court.tag_positions.get(first_caught) == first_contact, "The tag recap starts at the original point of contact.")
 	screen._physics_process(0.20)
 	check(screen.state.time_left == match_time and screen.court.scale.x > fitted_scale, "The camera zooms while match time is paused.")
@@ -227,6 +228,7 @@ func run() -> void:
 	check(screen.stage == screen.Stage.TAG and screen.feedback.text.contains(second_caught.title), "Simultaneous tags each show a recap.")
 	screen._physics_process(1.40)
 	check(screen.stage == screen.Stage.RESULT and screen.state.time_left == match_time and is_equal_approx(screen.court.scale.x, fitted_scale), "The last recap restores the court view and shows results.")
+	check(screen.controls.visible and screen.court.replay_target == null, "The usual presentation returns after the last recap.")
 	screen._return()
 	await process_frame
 	check(not paused and player.position.distance_to(start) < 3.0, "Results return to the same barrio location.")

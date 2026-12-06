@@ -23,6 +23,8 @@ const TAG_THREAT := Color("a33227")
 var match_state: Match
 var barrio_ground := false
 var tag_positions: Dictionary[Match.Runner, Vector2] = {}
+var replay_target: Match.Runner
+var replay_tagger: Match.Runner
 var sprites: Array[AnimatedSprite2D] = []
 var animators: Array[PlayerAnimator] = []
 
@@ -54,7 +56,10 @@ func refresh(motion_paused := false) -> void:
 		sprite.position = _display_position(runner)
 		var rolling := runner.roll > 0.0
 		sprite.rotation = sin((1.0 - runner.roll / 0.34) * PI) * 1.4 * runner.facing.x if rolling else 0.0
-		sprite.modulate.a = 0.67 if runner.captured else 1.0
+		if replay_target != null:
+			sprite.modulate.a = 1.0 if runner == replay_target or runner == replay_tagger else 0.56
+		else:
+			sprite.modulate.a = 0.67 if runner.captured else 1.0
 		animators[i].update_animation(Direction8.from_vector(runner.facing), runner.moving, runner.sprint > 0.0, 1.0, 1.7, rolling)
 		if motion_paused: sprite.speed_scale = 0.0
 	queue_redraw()
@@ -85,7 +90,8 @@ func _draw_base(team: int) -> void:
 	var center: Vector2 = Match.BASES[team]
 	var tree_rect := Rect2(center - TREE_ROOT * TREE_SCALE, TREE.get_size() * TREE_SCALE)
 	draw_texture_rect(TREE, tree_rect, false)
-	_caption(center + Vector2(0, 58), "%s tree" % Match.TEAM_NAMES[team], 24, TEAMS[team])
+	if replay_target == null:
+		_caption(center + Vector2(0, 58), "%s tree" % Match.TEAM_NAMES[team], 24, TEAMS[team])
 
 func _display_position(runner: Match.Runner) -> Vector2:
 	return tag_positions.get(runner, runner.position)
@@ -96,6 +102,9 @@ func _draw_runner(runner: Match.Runner, controlled: bool) -> void:
 	draw_set_transform(at, 0.0, Vector2(1, 0.46))
 	draw_circle(Vector2.ZERO, 19, Color("573a2c66"), true, -1, true)
 	draw_set_transform(Vector2.ZERO)
+	if replay_target != null:
+		if runner == replay_target: _runner_pointer(at, Color("ffd77e"))
+		return
 	if runner.roll > 0.0:
 		for i in 3:
 			draw_arc(at - runner.facing * float(i * 8) + Vector2(0, -18), 17 + i * 4, 0.4, 3.5, 22, CHALK, 2, true)
@@ -113,9 +122,11 @@ func _draw_runner(runner: Match.Runner, controlled: bool) -> void:
 			_caption(at + Vector2(0, 44), "TAG", 17, TAG_READY)
 		elif match_state.can_tag(runner, player):
 			_caption(at + Vector2(0, 44), "DANGER", 17, TAG_THREAT)
-	if controlled:
-		var tip := at + Vector2(0, -57)
-		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-8,-11), tip + Vector2(8,-11)]), CHALK)
+	if controlled: _runner_pointer(at, CHALK)
+
+func _runner_pointer(at: Vector2, color: Color) -> void:
+	var tip := at + Vector2(0, -57)
+	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-8, -11), tip + Vector2(8, -11)]), color)
 
 func _caption(at: Vector2, value: String, font_size: int, color: Color) -> void:
 	var width := MenuStyle.FONT.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x

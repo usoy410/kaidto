@@ -174,9 +174,12 @@ func _fit_court() -> void:
 	var pan := smoothstep(TAG_HOLD, TAG_PAN_END, tag_elapsed)
 	var hold := smoothstep(0.0, 0.16, tag_elapsed)
 	var recover := smoothstep(TAG_LINE_HOLD, TAG_END, tag_elapsed)
-	var focus_zoom := maxf(1.58, field.size.x * 1.35 / maxf(1.0, Court.SIZE.x * factor))
+	# Keep the tree and its waiting line in the same shot on short screens.
+	var focus_zoom := clampf(field.size.y / (factor * 390.0), 1.18, 1.58)
 	var zoom := lerpf(1.0, focus_zoom, hold * (1.0 - recover))
-	var focus := moment.spot.lerp(moment.target.position, pan)
+	var base: Vector2 = Match.BASES[moment.tagger.team]
+	var arrival := Vector2(lerpf(moment.target.position.x, base.x, 0.4), base.y - 64.0)
+	var focus := moment.spot.lerp(arrival, pan)
 	var scaled_size := Court.SIZE * factor * zoom
 	var center := field.size * 0.5 - focus * factor * zoom
 	var bounds := field.size - scaled_size
@@ -280,7 +283,11 @@ func _begin_tag() -> void:
 	tag_elapsed = 0.0
 	orders.hide()
 	joystick.cancel_input()
+	controls.hide()
+	feedback.add_theme_font_size_override("font_size", 31)
 	var moment := tag_queue[0]
+	court.replay_target = moment.target
+	court.replay_tagger = moment.tagger
 	feedback.text = "%s tagged %s!" % [moment.tagger.title, moment.target.title]
 	court.refresh(true)
 	_fit_court()
@@ -289,6 +296,7 @@ func _advance_tag(delta: float) -> void:
 	tag_elapsed += delta
 	var moment := tag_queue[0]
 	if tag_elapsed >= 0.54 and court.tag_positions.erase(moment.target):
+		court.replay_tagger = null
 		feedback.text = "%s is waiting by the %s tree." % [moment.target.title, Match.TEAM_NAMES[moment.tagger.team]]
 		court.refresh(true)
 	if tag_elapsed < TAG_END:
@@ -299,6 +307,10 @@ func _advance_tag(delta: float) -> void:
 	if not tag_queue.is_empty():
 		_begin_tag()
 		return
+	court.replay_target = null
+	court.replay_tagger = null
+	controls.show()
+	feedback.add_theme_font_size_override("font_size", 20)
 	court.refresh()
 	_fit_court()
 	stage = Stage.LIVE
