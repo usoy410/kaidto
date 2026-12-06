@@ -32,7 +32,7 @@ var paused_stage := Stage.LIVE
 var countdown := 3.0
 var feedback_time := 0.0
 
-func setup(names: Array[String], art: Array[SpriteFrames]) -> void:
+func setup(names: Array[String], art: Array[SpriteFrames], show_rules := true) -> void:
 	state.setup(names)
 	layer = 110
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -40,7 +40,10 @@ func setup(names: Array[String], art: Array[SpriteFrames]) -> void:
 	court.setup(state, art)
 	state.notice.connect(_announce)
 	state.finished.connect(_results)
-	_rules()
+	if show_rules:
+		_rules()
+	else:
+		_start()
 
 func _build_ui() -> void:
 	root_ui = ColorRect.new()
@@ -184,7 +187,7 @@ func _rules() -> void:
 	_dialog_button(column, "Return to Barangay", _return)
 
 func _start() -> void:
-	dialog.hide()
+	if is_instance_valid(dialog): dialog.hide()
 	stage = Stage.COUNTDOWN
 	_show_countdown()
 

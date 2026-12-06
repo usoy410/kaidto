@@ -29,7 +29,7 @@ var message := 0.0
 var drag_id := NO_DRAG
 var drag_origin := Vector2.ZERO
 
-func setup(names: Array[String], art: Array[SpriteFrames]) -> void:
+func setup(names: Array[String], art: Array[SpriteFrames], show_rules := true) -> void:
 	layer = 110
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	game.setup(names)
@@ -38,6 +38,9 @@ func setup(names: Array[String], art: Array[SpriteFrames]) -> void:
 	game.notice.connect(_notice)
 	game.close_tag.connect(_honesty)
 	game.finished.connect(_results)
+	if not show_rules:
+		_start()
+		return
 	var panel := _dialog("Tumbang Preso", "3 players ready · %s, %s, %s\n%s starts as taya.\n\nPull back on the court and release to throw your pamato at the can. Retrieve it and return behind the chalk line. The taya can tag after a brief warning when the can stands again. If tagged, you become taya.\n\nAs taya, stand by the fallen can to reset it, then catch the thrower before they return." % [names[0], names[1], names[2], names[2]])
 	_add_choice(panel, "Start round", _start, true)
 	_add_choice(panel, "Return to Barangay", _leave)
@@ -136,7 +139,7 @@ func _dialog(title: String, body: String) -> VBoxContainer:
 	return column
 
 func _start() -> void:
-	modal.hide()
+	if is_instance_valid(modal): modal.hide()
 	stage = Stage.LIVE
 	_notice("Your turn. Pull back and release to throw.")
 

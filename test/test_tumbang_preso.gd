@@ -143,7 +143,7 @@ func run() -> void:
 		return
 	await process_frame
 	await process_frame
-	screen._start()
+	check(screen.stage == screen.Stage.LIVE, "One Start action opens Tumbang in its playable state.")
 	var origin: Vector2 = screen.board.size * 0.5
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT

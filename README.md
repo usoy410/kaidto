@@ -601,6 +601,9 @@ godot --editor
 Approach a playmate or Mang Bert and press **E** or tap **Interact**. Choose
 **Talk** for a greeting or **Play → Agawan Base → Invite** to recruit them.
 Invite all four playmates and Mang Bert, then select **Start Agawan Base**.
+You can also interact with the
+sign at the upper-right edge of the court near Kaidto's starting spot. The sign shows the number of players ready.
+With all six ready, either entrance starts the match countdown.
 The Play menu also offers Taguan for playmates, with its night-time and
 Base Tree rules.
 
@@ -627,7 +630,7 @@ the court rules, barrio invitations, and reward persistence.
 
 Approach any two playmates in the barrio and use **Interact → Play →
 Tumbang Preso → Invite**. With three players ready, select **Start Tumbang
-Preso**.
+Preso** to open the playable round.
 
 - Move with **WASD**, the arrow keys, or the touch joystick.
 - On your turn, drag away from the can and release to throw the slipper. The
