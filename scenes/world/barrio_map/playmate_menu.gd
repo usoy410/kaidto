@@ -23,6 +23,9 @@ func handles_playmates() -> bool:
 func try_open() -> bool:
 	if is_instance_valid(overlay): return true
 	if not handles_playmates() or get_tree().paused: return false
+	var playground := world.get_node_or_null("AgawanPlayground")
+	if playground != null and playground.try_interact(player):
+		return true
 	var candidates := world.get_node("Playmates").get_children()
 	for resident in world.get_node("BarrioLife").residents:
 		if resident.greeting_name == "Mang Bert": candidates.append(resident)
@@ -117,8 +120,9 @@ func _invite_taguan() -> void:
 
 func _show_party(game: Node) -> void:
 	var progress := "%d/%d players ready" % [game.roster.size() + 1, game.party_size]
-	var needed := "Invite four playmates and Mang Bert." if game == agawan else "Invite two playmates."
-	_page(game.game_name, progress if game.is_ready() else progress + "\n" + needed)
+	var needed := "Invite four playmates and Mang Bert. The court is by Kaidto’s starting spot." if game == agawan else "Invite two playmates."
+	var objective := "Touch the Red tree. Leave your own tree to refresh your tag." if game == agawan else "Knock down the can, retrieve your slipper, and get back over the chalk line."
+	_page(game.game_name, progress + "\n" + (objective if game.is_ready() else needed))
 	if game.is_ready():
 		_choice("Start %s" % game.game_name, _start.bind(game), true)
 	elif not game.roster.has(actor) and game.accepts(actor):
@@ -136,16 +140,20 @@ func _invite(game: Node) -> void:
 		_close()
 
 func _start(game: Node) -> void:
-	_close()
-	game.start_match()
+	if game.start_match(true):
+		_close(false)
+	else:
+		_page(game.game_name, game.start_problem())
+		_choice("Back", _show_games)
+		_choice("Close", _close)
 
-func _close() -> void:
+func _close(resume_barrio := true) -> void:
 	if not is_instance_valid(overlay): return
 	overlay.hide()
 	overlay.queue_free()
 	overlay = null
 	actor = null
-	get_tree().paused = false
+	if resume_barrio: get_tree().paused = false
 
 func _input(event: InputEvent) -> void:
 	if is_instance_valid(overlay) and event.is_action_pressed("ui_cancel"):

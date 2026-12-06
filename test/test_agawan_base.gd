@@ -2,6 +2,7 @@ extends SceneTree
 
 const Match = preload("res://scenes/minigames/agawan/agawan_match.gd")
 const Ground = preload("res://scenes/minigames/agawan/agawan_ground.gd")
+const Playground = preload("res://scenes/world/barrio_map/agawan_playground.gd")
 const NAMES: Array[String] = ["Kaidto", "Maya", "Carla", "Jun-jun", "Carlo", "Mang Bert"]
 var failures := 0
 
@@ -120,6 +121,11 @@ func run() -> void:
 		if resident.greeting_name == "Mang Bert": party.append(resident)
 	var menu := world.get_node("PlaymateMenu")
 	var start := player.position
+	var playground := world.get_node("AgawanPlayground") as Node2D
+	check(playground.is_visible_in_tree(), "The Agawan court is visible in the barrio before recruitment.")
+	player.global_position = playground.to_global(Playground.ENTRY)
+	player.interact()
+	check(not paused and recruiter.court_screen == null, "The court sign leaves exploration active when the roster is short.")
 	for actor in party:
 		player.global_position = actor.global_position
 		player.interact()
@@ -127,18 +133,39 @@ func run() -> void:
 		choose(menu, "Agawan Base")
 		choose(menu, "Invite")
 	check(recruiter.roster.size() == 5, "Barrio invitation entry recruits four kids and Mang Bert.")
-	choose(menu, "Start Agawan Base")
+	await process_frame
+	await process_frame
+	var start_button: Button
+	for child in menu.content.get_children():
+		if child is Button and child.text == "Start Agawan Base":
+			start_button = child
+			break
+	check(start_button != null, "A full party shows Start Agawan Base.")
+	if start_button != null:
+		var motion := InputEventMouseMotion.new()
+		motion.position = start_button.get_global_rect().get_center()
+		motion.global_position = motion.position
+		root.push_input(motion, true)
+		check(root.gui_get_hovered_control() == start_button, "The Start button is under the pointer in the viewport.")
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = start_button.get_global_rect().get_center()
+		click.global_position = click.position
+		click.pressed = true
+		root.push_input(click, true)
+		click = click.duplicate()
+		click.pressed = false
+		root.push_input(click, true)
 	player.position = start
 	var screen: Node = recruiter.court_screen
-	check(is_instance_valid(screen) and paused, "The Start button opens the rules and pauses the barrio.")
+	check(is_instance_valid(screen) and paused, "Clicking Start opens the match and keeps the barrio paused.")
 	if not is_instance_valid(screen):
 		quit(1)
 		return
 	await process_frame
 	await process_frame
 	check(screen.court.scale.x > 0.0 and screen.root_ui.size.x > 0.0, "Court HUD fits the game viewport.")
-	screen._start()
-	check(screen.stage == screen.Stage.COUNTDOWN, "Rules start a countdown.")
+	check(screen.stage == screen.Stage.COUNTDOWN, "Start launches the countdown directly.")
 	screen.countdown = 0.0
 	await physics_frame
 	await physics_frame
@@ -164,6 +191,10 @@ func run() -> void:
 	check(not paused and player.position.distance_to(start) < 3.0, "Results return to the same barrio location.")
 	var data := WorldCheckpoint.read(session.save_path)
 	check(data.get("agawan_gmrc", {}).get("cooperation") == 10, "Match rewards are saved with the barrio checkpoint.")
+	player.global_position = playground.to_global(Playground.ENTRY)
+	player.interact()
+	check(paused and is_instance_valid(recruiter.court_screen), "The walkable court sign starts the game with a full roster.")
+	if is_instance_valid(recruiter.court_screen): recruiter.court_screen._return()
 	data.erase("agawan_gmrc")
 	check(WorldCheckpoint.valid(data), "Existing checkpoints remain valid.")
 	session.return_to_menu()

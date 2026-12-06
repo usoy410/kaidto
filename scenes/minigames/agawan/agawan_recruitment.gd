@@ -30,10 +30,17 @@ func invite(actor: Node2D) -> void:
 	roster.append(actor)
 	if actor is Playmate: actor.interactor.show_dialogue("Tara, %s tayo!" % game_name)
 
-func start_match() -> void:
-	if not is_ready() or is_instance_valid(court_screen) or get_tree().paused: return
-	if taguan.phase != TaguanMatchCoordinator.MatchPhase.IDLE: return
+func start_problem() -> String:
+	if not is_ready():
+		return "%d/%d players ready. Invite more players from the Play menu." % [roster.size() + 1, party_size]
+	if is_instance_valid(court_screen) or taguan.phase != TaguanMatchCoordinator.MatchPhase.IDLE:
+		return "Finish the current game first."
+	return ""
+
+func start_match(from_menu := false) -> bool:
+	if not start_problem().is_empty() or (get_tree().paused and not from_menu): return false
 	_open_court()
+	return true
 
 func _title(actor: Node2D) -> String:
 	return actor.playmate_name if actor is Playmate else actor.greeting_name
@@ -48,7 +55,7 @@ func _open_court() -> void:
 	get_tree().root.add_child(court_screen)
 	court_screen.returned.connect(_return_to_barrio, CONNECT_ONE_SHOT)
 	court_screen.completed.connect(_award, CONNECT_ONE_SHOT)
-	court_screen.setup(names, frames)
+	court_screen.setup(names, frames, false)
 	get_tree().paused = true
 
 func _return_to_barrio() -> void:

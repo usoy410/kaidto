@@ -19,6 +19,7 @@ const TAG_READY := Color("236441")
 const TAG_THREAT := Color("a33227")
 
 var match_state: Match
+var barrio_ground := false
 var sprites: Array[AnimatedSprite2D] = []
 var animators: Array[PlayerAnimator] = []
 
@@ -56,8 +57,9 @@ func refresh() -> void:
 
 func _draw() -> void:
 	if match_state == null: return
-	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("4b6947"))
-	CourtTiles.draw(self, GRASS, Rect2(Vector2.ZERO, SIZE), Vector2(128, 64), Color("c2c491"))
+	if not barrio_ground:
+		draw_rect(Rect2(Vector2.ZERO, SIZE), Color("4b6947"))
+		CourtTiles.draw(self, GRASS, Rect2(Vector2.ZERO, SIZE), Vector2(128, 64), Color("c2c491"))
 	var field := Match.FIELD.grow(16)
 	draw_rect(field, Color("ba875c"))
 	draw_rect(field.grow(-5), Color("cb9a6e"))
