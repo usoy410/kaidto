@@ -21,6 +21,8 @@ var _facing := Direction8.FacingDirection.SOUTH
 var _animator := PlayerAnimator.new()
 var chicken_behavior: ChickenBehavior
 var _ambient_delta := 0.0
+var _party_speed := 0.0
+var _party_destination := Vector2.ZERO
 
 func _ready() -> void:
 	z_index = 1
@@ -49,13 +51,16 @@ func should_rest() -> bool:
 	return cycle.current_hour >= cycle.curfew_hour - 0.5 or cycle.current_hour < 6.0
 
 func _physics_process(delta: float) -> void:
-	if GraphicsProfile.adaptive_active and not GraphicsProfile.near_camera(self,250):
+	if _party_speed == 0.0 and GraphicsProfile.adaptive_active and not GraphicsProfile.near_camera(self,250):
 		sprite.pause()
 		_ambient_delta += delta
 		if _ambient_delta < GraphicsProfile.activity_interval(): return
 		delta = _ambient_delta
 	_ambient_delta = 0.0
 	speaking = maxf(0.0, speaking - delta)
+	if _party_speed > 0.0:
+		_walk_route(delta, _party_speed)
+		return
 	var resting := should_rest()
 	if resting != was_resting:
 		was_resting = resting
@@ -77,7 +82,12 @@ func _physics_process(delta: float) -> void:
 			_plan_next_stop()
 		if route.is_empty(): pause = 1.0 + routine_offset
 		return
-	var speed := chicken_behavior.speed() if chicken else 28.0
+	_walk_route(delta, chicken_behavior.speed() if chicken else 28.0)
+
+func _walk_route(delta: float, speed: float) -> void:
+	if route.is_empty():
+		_set_pose(false)
+		return
 	var direction := global_position.direction_to(route[0])
 	var step := global_position.move_toward(route[0], speed * delta)
 	if not PlaymatePathPlanner.is_segment_clear(global_position, step, get_world_2d().direct_space_state):
@@ -93,6 +103,21 @@ func _physics_process(delta: float) -> void:
 			# Dwell starts after arrival; travel time never consumes the pause.
 			pause = chicken_behavior.rng.randf_range(1.5, 4.5) if chicken else 4.0 + routine_offset
 			_set_pose(false)
+
+func follow_party(destination: Vector2, speed: float) -> void:
+	var joining := _party_speed == 0.0
+	_party_speed = speed
+	if global_position.distance_to(destination) <= 12.0:
+		route.clear()
+		return
+	if joining or _party_destination.distance_to(destination) > 14.0 or route.is_empty():
+		_party_destination = destination
+		route = PlaymatePathPlanner.find_path(global_position, destination, get_world_2d().direct_space_state)
+
+func stop_following_party() -> void:
+	_party_speed = 0.0
+	route.clear()
+	pause = 0.0
 
 func _plan_next_stop() -> void:
 	if chicken_behavior != null:

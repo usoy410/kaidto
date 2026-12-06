@@ -48,6 +48,7 @@
 [ext_resource type="Script" path="res://scenes/minigames/agawan/agawan_recruitment.gd" id="agawan_recruitment"]
 [ext_resource type="Script" path="res://scenes/world/barrio_map/playmate_menu.gd" id="playmate_menu"]
 [ext_resource type="Script" path="res://scenes/world/barrio_map/agawan_playground.gd" id="agawan_playground"]
+[ext_resource type="Script" path="res://scenes/world/barrio_map/party_companions.gd" id="party_companions"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sw71i"]
 texture = ExtResource("3_r75fq")
@@ -1632,3 +1633,6 @@ script = ExtResource("playmate_menu")
 [node name="AgawanPlayground" type="Node2D" parent="."]
 position = Vector2(128, -700)
 script = ExtResource("agawan_playground")
+
+[node name="PartyCompanions" type="Node" parent="."]
+script = ExtResource("party_companions")
