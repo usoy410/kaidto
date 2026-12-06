@@ -12,17 +12,18 @@ const PlaymateItineraryPlanner = preload("res://scenes/characters/npc/components
 
 var itinerary_planner: PlaymateItineraryPlanner = PlaymateItineraryPlanner.new()
 var _ambient_delta := 0.0
+var party_following := false
 var _dwell_timer: float = 0.0
 var _is_dwelling: bool = false
 var _curiosity_pause_timer: float = 0.0
 
 func _on_playmate_stuck() -> void:
-	if playmate == null or not is_physics_processing() or playmate.get("taguan_state") != 0: return
+	if party_following or playmate == null or not is_physics_processing() or playmate.get("taguan_state") != 0: return
 	_wander_timer = 0.5
 	_is_dwelling = false
 	_pick_next_exploration_leg()
 func _physics_process(delta: float) -> void:
-	if _ensure_playmate() == null or playmate.get("taguan_state") != 0: return
+	if party_following or _ensure_playmate() == null or playmate.get("taguan_state") != 0: return
 	if GraphicsProfile.adaptive_active and not playmate.is_invited and not _is_inviting_peer and not GraphicsProfile.near_camera(playmate,250):
 		_ambient_delta += delta
 		if _ambient_delta < GraphicsProfile.activity_interval(): return

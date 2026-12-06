@@ -24,12 +24,15 @@ func try_open() -> bool:
 	if is_instance_valid(overlay): return true
 	if not handles_playmates() or get_tree().paused: return false
 	var candidates := world.get_node("Playmates").get_children()
+	var companions := world.get_node_or_null("PartyCompanions")
 	for resident in world.get_node("BarrioLife").residents:
 		if agawan.accepts(resident): candidates.append(resident)
 	var distance := REACH
 	for candidate in candidates:
 		if not candidate.is_visible_in_tree(): continue
 		var gap: float = player.global_position.distance_to(candidate.global_position)
+		# Leave room to approach someone new while companions stand nearby.
+		if companions != null and companions.is_following(candidate) and gap > 34.0: continue
 		if gap < distance:
 			distance = gap
 			actor = candidate
