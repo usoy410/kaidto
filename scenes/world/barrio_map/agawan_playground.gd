@@ -34,21 +34,18 @@ func _ready() -> void:
 		rocks.add_child(collider)
 
 func _draw() -> void:
-	_draw_sign(ENTRY, "Agawan Base", "Interact")
-	_draw_sign(to_local(TRAILHEAD), "Agawan Base", "↑ North clearing")
-
-func _draw_sign(at: Vector2, title: String, subtitle: String) -> void:
-	var sign := Rect2(at - Vector2(83, 24), Vector2(166, 46))
+	var at := to_local(TRAILHEAD)
+	var sign := Rect2(at - Vector2(83, 18), Vector2(166, 36))
 	draw_style_box(MenuStyle.panel(), sign)
-	_sign_text(title, 22, at + Vector2(0, -4))
-	_sign_text(subtitle, 17, at + Vector2(0, 14))
-
-func _sign_text(value: String, font_size: int, at: Vector2) -> void:
-	var width := MenuStyle.FONT.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string(MenuStyle.FONT, at - Vector2(width * 0.5, 0), value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, MenuStyle.INK)
+	var caption := "Agawan Base ↑"
+	var size := MenuStyle.FONT.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+	draw_string(MenuStyle.FONT, at + Vector2(-size.x * 0.5, 7), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MenuStyle.INK)
 
 func try_interact(player: Player) -> bool:
-	if player.global_position.distance_to(to_global(ENTRY)) > REACH: return false
+	var local_position := to_local(player.global_position)
+	var court_position := local_position / COURT_SCALE + Court.SIZE * 0.5
+	if not Match.FIELD.has_point(court_position) and local_position.distance_to(ENTRY) > REACH:
+		return false
 	if not recruiter.start_match():
 		hud.show_notification("Agawan Base", recruiter.start_problem())
 	return true

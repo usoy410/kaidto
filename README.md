@@ -601,9 +601,8 @@ godot --editor
 Approach a playmate or Mang Bert and press **E** or tap **Interact**. Choose
 **Talk** for a greeting or **Play → Agawan Base → Invite** to recruit them.
 Invite all four playmates and Mang Bert, then select **Start Agawan Base**.
-You can also interact with the
-sign at the court entrance in the north clearing. Follow the Agawan Base sign
-from the north side of the village loop. The entrance shows the number of players ready.
+Follow the Agawan Base trail sign north from the village loop. You can also
+start by pressing **Interact** anywhere on the court in the clearing.
 With all six ready, either entrance starts the match countdown.
 The Play menu also offers Taguan for playmates, with its night-time and
 Base Tree rules.
@@ -612,7 +611,7 @@ Base Tree rules.
 - Press **Shift** for Sprint Burst and **Space** to Dodge Roll, or use the
   matching buttons. Both skills have cooldowns.
 - Open team orders with **Q** or the orders button. Choose **1** to Attack,
-  **2** to Defend, or **3** to Rescue. Team Rally briefly boosts Blue's speed
+  **2** to Defend, or **3** to Rescue. Team Rally briefly boosts your team’s speed
   when it is ready. Rescue sends the nearest free teammate to a caught player and
   keeps the other on defense. Once everyone is freed, the squad resumes its
   previous order.

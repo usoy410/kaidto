@@ -3,7 +3,7 @@ extends SceneTree
 const Match = preload("res://scenes/minigames/agawan/agawan_match.gd")
 const Ground = preload("res://scenes/minigames/agawan/agawan_ground.gd")
 const Playground = preload("res://scenes/world/barrio_map/agawan_playground.gd")
-const NAMES: Array[String] = ["Kaidto", "Maya", "Carla", "Jun-jun", "Carlo", "Mang Bert"]
+const NAMES: Array[String] = ["You", "Maya", "Carla", "Jun-jun", "Carlo", "Mang Bert"]
 var failures := 0
 
 func _initialize() -> void:
@@ -53,8 +53,8 @@ func run() -> void:
 		if teammate.position.distance_to(waiting_spot) <= Match.RESCUE_RADIUS:
 			rescue._resolve_rescues()
 			break
-	check(rescue.rescues == 1 and not rescue.has_caught_runners(0), "An ordered teammate can route around a rock and free Kaidto beside the enemy tree.")
-	check(rescue.runners[0].position == waiting_spot, "A rescue frees Kaidto at his waiting position.")
+	check(rescue.rescues == 1 and not rescue.has_caught_runners(0), "An ordered teammate can route around a rock and free the player beside the enemy tree.")
+	check(rescue.runners[0].position == waiting_spot, "A rescue frees the player at their waiting position.")
 	rescue.tick(1.0 / 60.0, Vector2.ZERO)
 	check(rescue.order == Match.Order.ATTACK and rescue.rescue_runner == -1, "The squad returns to its prior order once Blue is free.")
 	var rules := Match.new()
@@ -138,7 +138,7 @@ func run() -> void:
 		check(terrain.get_cell_source_id(terrain.local_to_map(terrain.to_local(court_point))) >= 0, "A full-size court corner stands on walkable ground.")
 	player.global_position = playground.to_global(Playground.ENTRY)
 	player.interact()
-	check(not paused and recruiter.court_screen == null, "The court sign leaves exploration active when the roster is short.")
+	check(not paused and recruiter.court_screen == null, "Court interaction leaves exploration active when the roster is short.")
 	for actor in party:
 		player.global_position = actor.global_position
 		player.interact()
@@ -215,13 +215,16 @@ func run() -> void:
 	var match_time: float = screen.state.time_left
 	var fitted_scale: float = screen.court.scale.x
 	screen._physics_process(0.01)
-	check(screen.stage == screen.Stage.TAG and screen.feedback.text.contains(first_caught.title), "The tag pause announces the first caught player.")
+	check(screen.stage == screen.Stage.TAG and screen.feedback.text == "You tagged %s" % first_caught.title, "The tag pause identifies the player as You.")
+	check(screen._tag_caption(first_caught, controlled) == "Tagged by %s" % first_caught.title, "A tag on the player never displays a personal name.")
+	check(screen.timer_label.text == "05:00", "The match header shows the timer alone.")
 	check(not screen.controls.visible and screen.court.replay_target == first_caught, "The recap hides gameplay controls and focuses on the caught runner.")
 	check(screen.court.tag_positions.get(first_caught) == first_contact, "The tag recap starts at the original point of contact.")
 	screen._physics_process(0.20)
 	check(screen.state.time_left == match_time and screen.court.scale.x > fitted_scale, "The camera zooms while match time is paused.")
 	screen._physics_process(0.51)
 	check(not screen.court.tag_positions.has(first_caught) and screen.court.tag_positions.get(second_caught) == second_contact, "The first player appears in the line while the second waits for their recap.")
+	check(screen.feedback.text == "You tagged %s" % first_caught.title, "The tag caption stays readable without an arrival message.")
 	screen.state._finish(0)
 	check(screen.stage == screen.Stage.TAG, "A winning tag does not interrupt the recap.")
 	screen._physics_process(0.80)
@@ -234,9 +237,9 @@ func run() -> void:
 	check(not paused and player.position.distance_to(start) < 3.0, "Results return to the same barrio location.")
 	var data := WorldCheckpoint.read(session.save_path)
 	check(data.get("agawan_gmrc", {}).get("cooperation") == 10, "Match rewards are saved with the barrio checkpoint.")
-	player.global_position = playground.to_global(Playground.ENTRY)
+	player.global_position = playground.global_position
 	player.interact()
-	check(paused and is_instance_valid(recruiter.court_screen), "The walkable court sign starts the game with a full roster.")
+	check(paused and is_instance_valid(recruiter.court_screen), "Interact starts the game from inside the unlabelled court.")
 	if is_instance_valid(recruiter.court_screen): recruiter.court_screen._return()
 	data.erase("agawan_gmrc")
 	check(WorldCheckpoint.valid(data), "Existing checkpoints remain valid.")

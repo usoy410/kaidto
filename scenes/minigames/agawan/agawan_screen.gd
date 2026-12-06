@@ -78,7 +78,7 @@ func _build_ui() -> void:
 	layout.add_theme_constant_override("separation", 6)
 	var header := HBoxContainer.new()
 	layout.add_child(header)
-	timer_label = MenuStyle.label("Blue 0  ·  05:00  ·  Red 0", 27)
+	timer_label = MenuStyle.label("05:00", 27)
 	timer_label.add_theme_color_override("font_color", MenuStyle.PAPER)
 	timer_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(timer_label)
@@ -218,9 +218,7 @@ func _dialog_button(column: VBoxContainer, title: String, action: Callable, prim
 	column.add_child(button)
 
 func _rules() -> void:
-	var blue := "%s, %s, %s" % [state.runners[0].title, state.runners[1].title, state.runners[2].title]
-	var red := "%s, %s, %s" % [state.runners[3].title, state.runners[4].title, state.runners[5].title]
-	var column := _popup("Agawan Base", "6 players ready · 3 vs 3\nBlue: %s\nRed: %s\n\nTouch the Red tree to win. Whoever left their own tree most recently can tag. Look for TAG or DANGER below nearby rivals. Your own tree is safe. Rocks block movement and tags.\n\nCaught players wait beside the enemy tree. Touch a caught teammate to free them. Use Orders to Attack, Defend, or Rescue. Team Rally briefly speeds up Blue." % [blue, red])
+	var column := _popup("Agawan Base", "Touch the opposing tree to win. Whoever left their own tree most recently can tag. Your tree is safe.\n\nTouch a teammate marked CAUGHT to free them.")
 	_dialog_button(column, "Start match", _start, true)
 	_dialog_button(column, "Return to Barangay", _return)
 
@@ -242,7 +240,7 @@ func _physics_process(delta: float) -> void:
 			_show_countdown()
 		else:
 			stage = Stage.LIVE
-			_announce("Go! Touch the Red tree.")
+			_announce("Go!")
 	if stage != Stage.LIVE: return
 	if not tag_queue.is_empty():
 		_begin_tag()
@@ -255,7 +253,7 @@ func _physics_process(delta: float) -> void:
 	court.refresh()
 	rescue_button.disabled = not state.has_caught_runners(0)
 	var seconds := ceili(state.time_left)
-	timer_label.text = "Blue %d  ·  %02d:%02d  ·  Red %d" % [int(state.winner == 0), seconds / 60, seconds % 60, int(state.winner == 1)]
+	timer_label.text = "%02d:%02d" % [seconds / 60, seconds % 60]
 	var player: Match.Runner = state.runners[0]
 	sprint_button.disabled = player.captured or player.sprint_cooldown > 0
 	dodge_button.disabled = player.captured or player.roll_cooldown > 0
@@ -269,14 +267,16 @@ func _physics_process(delta: float) -> void:
 			feedback.text = "%s is coming to rescue you." % state.runners[state.rescue_runner].title if state.rescue_runner >= 0 else "Captured · Open Orders and select Rescue."
 		elif state.has_caught_runners(0):
 			feedback.text = "Touch a teammate marked CAUGHT to free them, or use Rescue."
-		elif player.at_home:
-			feedback.text = "Safe at the Blue tree · Leave to refresh your tag."
 		else:
-			feedback.text = "Touch the Red tree to win."
+			feedback.text = ""
 
 func _queue_tag(tagger: Match.Runner, target: Match.Runner, at: Vector2) -> void:
 	tag_queue.append(TagMoment.new(tagger, target, at))
 	court.tag_positions[target] = at
+
+func _tag_caption(tagger: Match.Runner, target: Match.Runner) -> String:
+	if target == state.runners[0]: return "Tagged by %s" % tagger.title
+	return "%s tagged %s" % [tagger.title, target.title]
 
 func _begin_tag() -> void:
 	stage = Stage.TAG
@@ -288,7 +288,7 @@ func _begin_tag() -> void:
 	var moment := tag_queue[0]
 	court.replay_target = moment.target
 	court.replay_tagger = moment.tagger
-	feedback.text = "%s tagged %s!" % [moment.tagger.title, moment.target.title]
+	feedback.text = _tag_caption(moment.tagger, moment.target)
 	court.refresh(true)
 	_fit_court()
 
@@ -297,7 +297,6 @@ func _advance_tag(delta: float) -> void:
 	var moment := tag_queue[0]
 	if tag_elapsed >= 0.54 and court.tag_positions.erase(moment.target):
 		court.replay_tagger = null
-		feedback.text = "%s is waiting by the %s tree." % [moment.target.title, Match.TEAM_NAMES[moment.tagger.team]]
 		court.refresh(true)
 	if tag_elapsed < TAG_END:
 		_fit_court()
@@ -317,7 +316,8 @@ func _advance_tag(delta: float) -> void:
 	if state.winner != -2:
 		_results(state.winner)
 	else:
-		_announce("Play on! Touch a caught teammate to free them.")
+		feedback.text = ""
+		feedback_time = 0.0
 
 func _match_finished(winner: int) -> void:
 	if tag_queue.is_empty(): _results(winner)
@@ -363,8 +363,8 @@ func _results(winner: int) -> void:
 	orders.hide()
 	var rewards := {"cooperation": 10 if state.rescues > 0 or winner == 0 else 0, "respect": 5}
 	completed.emit(rewards)
-	var title := "Draw" if winner < 0 else "%s team wins!" % Match.TEAM_NAMES[winner]
-	var column := _popup(title, "Blue %d · Red %d\nTags: Blue %d · Red %d\nBlue rescues: %d\n\nGMRC · Cooperation +%d · Respect +%d" % [int(winner == 0), int(winner == 1), state.tags[0], state.tags[1], state.rescues, rewards.cooperation, rewards.respect])
+	var title := "Draw" if winner < 0 else ("Your team wins!" if winner == 0 else "Your team lost")
+	var column := _popup(title, "Team tags: %d · Rescues: %d\n\nGMRC · Cooperation +%d · Respect +%d" % [state.tags[0], state.rescues, rewards.cooperation, rewards.respect])
 	_dialog_button(column, "Return to Barangay", _return, true)
 
 func _return() -> void:

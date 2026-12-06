@@ -46,7 +46,7 @@ func _title(actor: Node2D) -> String:
 	return actor.playmate_name if actor is Playmate else actor.greeting_name
 
 func _open_court() -> void:
-	var names: Array[String] = ["Kaidto"]
+	var names: Array[String] = ["Kaidto" if tumbang else "You"]
 	var frames: Array[SpriteFrames] = [player.get_node("AnimatedSprite2D").sprite_frames]
 	for member in roster:
 		names.append(_title(member))

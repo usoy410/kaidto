@@ -90,8 +90,6 @@ func _draw_base(team: int) -> void:
 	var center: Vector2 = Match.BASES[team]
 	var tree_rect := Rect2(center - TREE_ROOT * TREE_SCALE, TREE.get_size() * TREE_SCALE)
 	draw_texture_rect(TREE, tree_rect, false)
-	if replay_target == null:
-		_caption(center + Vector2(0, 58), "%s tree" % Match.TEAM_NAMES[team], 24, TEAMS[team])
 
 func _display_position(runner: Match.Runner) -> Vector2:
 	return tag_positions.get(runner, runner.position)
@@ -112,16 +110,16 @@ func _draw_runner(runner: Match.Runner, controlled: bool) -> void:
 		for i in 3:
 			var trail := at - runner.facing * 18 + runner.facing.orthogonal() * (i - 1) * 8
 			draw_line(trail, trail - runner.facing * (12 + i * 5), CHALK, 2, true)
-	_caption(at + Vector2(0, 25), runner.title, 19, color)
+	draw_line(at + Vector2(-7, 9), at + Vector2(7, 9), color, 3.0, true)
 	var player := match_state.runners[0]
 	if runner.captured:
-		_caption(at + Vector2(0, 45), "CAUGHT", 18, color)
+		_caption(at + Vector2(0, 30), "CAUGHT", 18, color)
 	elif runner.team != player.team and not player.captured and at.distance_to(player.position) < 160.0 \
 		and Ground.clear(at, player.position, Ground.ROCK_RADIUS):
 		if match_state.can_tag(player, runner):
-			_caption(at + Vector2(0, 44), "TAG", 17, TAG_READY)
+			_caption(at + Vector2(0, 30), "TAG", 17, TAG_READY)
 		elif match_state.can_tag(runner, player):
-			_caption(at + Vector2(0, 44), "DANGER", 17, TAG_THREAT)
+			_caption(at + Vector2(0, 30), "DANGER", 17, TAG_THREAT)
 	if controlled: _runner_pointer(at, CHALK)
 
 func _runner_pointer(at: Vector2, color: Color) -> void:
