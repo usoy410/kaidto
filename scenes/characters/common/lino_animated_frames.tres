@@ -1,0 +1,64 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/playmates/crayon/lino/lino_walk_v001.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="south_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="south_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="south_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="west_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 128, 96, 128)
+
+[sub_resource type="AtlasTexture" id="west_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 128, 96, 128)
+
+[sub_resource type="AtlasTexture" id="west_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 128, 96, 128)
+
+[sub_resource type="AtlasTexture" id="east_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 256, 96, 128)
+
+[sub_resource type="AtlasTexture" id="east_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 256, 96, 128)
+
+[sub_resource type="AtlasTexture" id="east_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 256, 96, 128)
+
+[sub_resource type="AtlasTexture" id="north_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 384, 96, 128)
+
+[sub_resource type="AtlasTexture" id="north_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 384, 96, 128)
+
+[sub_resource type="AtlasTexture" id="north_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 384, 96, 128)
+
+[resource]
+animations = [
+{"frames": [{"duration": 1.0, "texture": SubResource("south_0")}], "loop": true, "name": &"south_idle", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("south_0")}, {"duration": 1.0, "texture": SubResource("south_1")}, {"duration": 1.0, "texture": SubResource("south_0")}, {"duration": 1.0, "texture": SubResource("south_2")}], "loop": true, "name": &"south_walk", "speed": 7.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("west_0")}], "loop": true, "name": &"west_idle", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("west_0")}, {"duration": 1.0, "texture": SubResource("west_1")}, {"duration": 1.0, "texture": SubResource("west_0")}, {"duration": 1.0, "texture": SubResource("west_2")}], "loop": true, "name": &"west_walk", "speed": 7.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("east_0")}], "loop": true, "name": &"east_idle", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("east_0")}, {"duration": 1.0, "texture": SubResource("east_1")}, {"duration": 1.0, "texture": SubResource("east_0")}, {"duration": 1.0, "texture": SubResource("east_2")}], "loop": true, "name": &"east_walk", "speed": 7.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("north_0")}], "loop": true, "name": &"north_idle", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("north_0")}, {"duration": 1.0, "texture": SubResource("north_1")}, {"duration": 1.0, "texture": SubResource("north_0")}, {"duration": 1.0, "texture": SubResource("north_2")}], "loop": true, "name": &"north_walk", "speed": 7.0}
+]
+metadata/four_facing = true

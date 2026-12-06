@@ -598,9 +598,10 @@ godot --editor
 
 ## Agawan Base
 
-Approach a playmate or Mang Bert and press **E** or tap **Interact**. Choose
+Approach a playmate or Lino and press **E** or tap **Interact**. Choose
 **Talk** for a greeting or **Play → Agawan Base → Invite** to recruit them.
-Invite all four playmates and Mang Bert, then select **Start Agawan Base**.
+Invite all four playmates and Lino, who hangs out near the north court.
+Then select **Start Agawan Base**.
 Follow the Agawan Base trail sign north from the village loop. You can also
 start by pressing **Interact** anywhere on the court in the clearing.
 With all six ready, either entrance starts the match countdown.

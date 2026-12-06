@@ -17,3 +17,6 @@ Sources are preserved under `assets/raw/crayon/`; mechanical exports and review
 images are reproducible with `bash tools/art/export_crayon.sh` (ImageMagick 7).
 See the [asset gallery](../docs/art/crayon/README.md) for scope and dimensions.
 This credit applies only to the new crayon directories, not the legacy artwork.
+
+Lino’s four-direction sprite sheet adapts Carlo’s walk frames with a green
+shirt, ochre shorts, and an orange headband.

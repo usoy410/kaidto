@@ -16,9 +16,14 @@ func _build() -> void:
 		var home := Vector2(-760 + i * 25, 145 + i * 8)
 		_add_resident("yard_chicken_v001", "", home, PackedVector2Array(), true)
 
-func _add_resident(art: String, title: String, home: Vector2, stops: PackedVector2Array, chicken := false) -> void:
+	var lino := _add_resident("lino", "Lino", Vector2(205, -480), PackedVector2Array([Vector2(192, -495), Vector2(251, -475), Vector2(282, -505)]))
+	if lino != null:
+		lino.agawan_playmate = true
+		lino.sprite.offset.y = -52.0
+
+func _add_resident(art: String, title: String, home: Vector2, stops: PackedVector2Array, chicken := false) -> BarrioResident:
 	var path := "res://scenes/characters/common/" + art.trim_suffix("_v001") + "_animated_frames.tres"
-	if not ResourceLoader.exists(path): return
+	if not ResourceLoader.exists(path): return null
 	var resident := BarrioResident.new()
 	resident.name = art.to_pascal_case() + str(residents.size())
 	resident.animation_frames = load(path)
@@ -33,6 +38,7 @@ func _add_resident(art: String, title: String, home: Vector2, stops: PackedVecto
 	get_parent().add_child(resident)
 	residents.append(resident)
 	get_parent().get_node("BarrioAtmosphere")._add_shadow(resident, Vector2(12, 4) if chicken else Vector2(22, 8))
+	return resident
 
 func _process(_delta: float) -> void:
 	selected = null

@@ -6,6 +6,7 @@ var animation_frames: SpriteFrames
 var home := Vector2.ZERO
 var stops := PackedVector2Array()
 var chicken := false
+var agawan_playmate := false
 var greeting_name := "Aling Nena"
 var sprite: AnimatedSprite2D
 var bubble: Label
@@ -123,8 +124,14 @@ func _set_pose(moving: bool, direction := Vector2.ZERO) -> void:
 		if not sprite.is_playing(): sprite.play()
 
 func greet() -> void:
+	if agawan_playmate:
+		speak("Kumusta? Tara, laro tayo!")
+		return
 	var hour := cycle.current_hour if cycle != null else 13.0
-	bubble.text = greeting_name + ":\n" + ("Gabi na, ingat sa pag-uwi!" if hour >= 18.0 or hour < 6.0 else ("Magandang hapon! Dahan-dahan sa laro." if hour >= 12.0 else "Magandang umaga! Ang ganda ng araw."))
+	speak("Gabi na, ingat sa pag-uwi!" if hour >= 18.0 or hour < 6.0 else ("Magandang hapon! Dahan-dahan sa laro." if hour >= 12.0 else "Magandang umaga! Ang ganda ng araw."))
+
+func speak(message: String) -> void:
+	bubble.text = greeting_name + ":\n" + message
 	speaking = 4.0
 	_set_pose(false)
 	bubble.show()

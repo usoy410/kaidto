@@ -19,7 +19,7 @@ func run():
 	var residents: Array = map.get_node("BarrioLife").residents
 	var clock: DayNightCycle = map.get_node("DayNightCycle")
 	clock.is_paused = true
-	check(residents.size() == 5, "All two adults and three chickens spawn")
+	check(residents.size() == 6, "Two adults, three chickens, and Lino spawn")
 	for resident in residents:
 		if resident.chicken: resident.chicken_behavior.rng.seed = 100 + residents.find(resident)
 		var frames: SpriteFrames = resident.sprite.sprite_frames

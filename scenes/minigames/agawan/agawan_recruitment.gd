@@ -20,7 +20,7 @@ func _ready() -> void:
 	if tumbang: totals = {"honesty": 0, "fair_play": 0, "sportsmanship": 0}
 
 func accepts(actor: Node2D) -> bool:
-	return actor is Playmate or (not tumbang and actor is BarrioResident and actor.greeting_name == "Mang Bert")
+	return actor is Playmate or (not tumbang and actor is BarrioResident and actor.agawan_playmate)
 
 func is_ready() -> bool:
 	return roster.size() + 1 == party_size
@@ -29,6 +29,7 @@ func invite(actor: Node2D) -> void:
 	if is_ready() or not accepts(actor) or roster.has(actor): return
 	roster.append(actor)
 	if actor is Playmate: actor.interactor.show_dialogue("Tara, %s tayo!" % game_name)
+	else: actor.speak("Sali ako!")
 
 func start_problem() -> String:
 	if not is_ready():
