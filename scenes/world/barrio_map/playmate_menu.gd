@@ -23,12 +23,9 @@ func handles_playmates() -> bool:
 func try_open() -> bool:
 	if is_instance_valid(overlay): return true
 	if not handles_playmates() or get_tree().paused: return false
-	var playground := world.get_node_or_null("AgawanPlayground")
-	if playground != null and playground.try_interact(player):
-		return true
 	var candidates := world.get_node("Playmates").get_children()
 	for resident in world.get_node("BarrioLife").residents:
-		if resident.greeting_name == "Mang Bert": candidates.append(resident)
+		if agawan.accepts(resident): candidates.append(resident)
 	var distance := REACH
 	for candidate in candidates:
 		if not candidate.is_visible_in_tree(): continue
@@ -36,7 +33,9 @@ func try_open() -> bool:
 		if gap < distance:
 			distance = gap
 			actor = candidate
-	if actor == null: return false
+	if actor == null:
+		var playground := world.get_node_or_null("AgawanPlayground")
+		return playground != null and playground.try_interact(player)
 	for base in get_tree().get_nodes_in_group("taguan_base_spots"):
 		if world.is_ancestor_of(base) and base.get_overlapping_bodies().has(player) and base.global_position.distance_to(player.global_position) < distance:
 			actor = null
@@ -93,7 +92,7 @@ func _talk() -> void:
 	var contact := actor
 	_close()
 	if contact is Playmate:
-		contact.interactor.show_dialogue("Kumusta, Kaidto? Ang saya dito sa baryo!")
+		contact.interactor.show_dialogue("Kumusta? Ang saya dito sa baryo!")
 	else:
 		contact.greet()
 
@@ -120,8 +119,8 @@ func _invite_taguan() -> void:
 
 func _show_party(game: Node) -> void:
 	var progress := "%d/%d players ready" % [game.roster.size() + 1, game.party_size]
-	var needed := "Invite four playmates and Mang Bert. Follow the Agawan Base sign on the north path to the clearing." if game == agawan else "Invite two playmates."
-	var objective := "Touch the Red tree. Leave your own tree to refresh your tag." if game == agawan else "Knock down the can, retrieve your slipper, and get back over the chalk line."
+	var needed := "Invite the four playmates and Lino. Follow the Agawan Base sign on the north path to the clearing." if game == agawan else "Invite two playmates."
+	var objective := "Touch the opposing tree to win." if game == agawan else "Knock down the can, retrieve your slipper, and get back over the chalk line."
 	_page(game.game_name, progress + "\n" + (objective if game.is_ready() else needed))
 	if game.is_ready():
 		_choice("Start %s" % game.game_name, _start.bind(game), true)

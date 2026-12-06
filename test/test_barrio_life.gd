@@ -16,7 +16,7 @@ func run():
 	await physics_frame
 	await physics_frame
 	var life = map.get_node("BarrioLife")
-	check(life.residents.size() == 5, "Two adults and three chickens")
+	check(life.residents.size() == 6, "Two adults, three chickens, and Lino")
 	var space: PhysicsDirectSpaceState2D = map.get_world_2d().direct_space_state
 	for resident in life.residents:
 		resident.set_physics_process(false)

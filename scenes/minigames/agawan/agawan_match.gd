@@ -17,7 +17,6 @@ const TAG_RADIUS := 27.0
 const RESCUE_RADIUS := 30.0
 const DURATION := 300.0
 const SPEED := 151.0
-const TEAM_NAMES := ["Blue", "Red"]
 
 class Runner:
 	var title: String
@@ -76,7 +75,7 @@ func dodge(direction: Vector2) -> void:
 func command(next_order: Order) -> void:
 	if next_order == Order.RESCUE:
 		if not has_caught_runners(0):
-			notice.emit("Everyone on Blue is free.")
+			notice.emit("Everyone is free.")
 			return
 		rescue_runner = _pick_rescuer(0)
 		if rescue_runner < 0:
@@ -88,12 +87,12 @@ func command(next_order: Order) -> void:
 	order = next_order
 	var instruction: String
 	match order:
-		Order.ATTACK: instruction = "Blue is heading for the Red tree."
-		Order.DEFEND: instruction = "Blue is covering the home tree."
+		Order.ATTACK: instruction = "Attack the opposing tree."
+		Order.DEFEND: instruction = "Defend your tree."
 		Order.RESCUE:
 			var rescuer := runners[rescue_runner]
 			var teammate := _nearest_caught(rescuer)
-			instruction = "%s is going to free %s." % [rescuer.title, teammate.title]
+			instruction = "%s is coming to help you." % rescuer.title if teammate == runners[0] else "%s is going to free %s." % [rescuer.title, teammate.title]
 			var defender := runners[3 - rescue_runner]
 			if not defender.captured: instruction += " %s covers home." % defender.title
 	if rally_cooldown <= 0.0 and not runners[0].captured:
@@ -157,9 +156,9 @@ func tick(delta: float, input: Vector2) -> void:
 		var home := runner.position.distance_to(BASES[runner.team]) <= BASE_RADIUS
 		if runner.at_home and not home:
 			runner.fresh = elapsed
-			if i == 0: notice.emit("Fresh tag! You just left the Blue tree.")
+			if i == 0: notice.emit("Fresh tag!")
 		elif i == 0 and home and not runner.at_home:
-			notice.emit("Safe at the Blue tree. Leave again to refresh your tag.")
+			notice.emit("Safe. Leave to refresh your tag.")
 		runner.at_home = home
 	_resolve_rescues()
 	_resolve_tags()
@@ -245,7 +244,7 @@ func _resolve_rescues() -> void:
 		teammate.protection = 1.6
 		teammate.fresh = runner.fresh
 		if runner.team == 0: rescues += 1
-		notice.emit("%s freed %s!" % [runner.title, teammate.title])
+		notice.emit("%s freed you!" % runner.title if teammate == runners[0] else "%s freed %s!" % [runner.title, teammate.title])
 
 func _resolve_objectives() -> void:
 	var captured_bases := [false, false]
