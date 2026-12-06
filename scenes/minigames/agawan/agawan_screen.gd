@@ -182,7 +182,7 @@ func _dialog_button(column: VBoxContainer, title: String, action: Callable, prim
 func _rules() -> void:
 	var blue := "%s, %s, %s" % [state.runners[0].title, state.runners[1].title, state.runners[2].title]
 	var red := "%s, %s, %s" % [state.runners[3].title, state.runners[4].title, state.runners[5].title]
-	var column := _popup("Agawan Base", "6 players ready · 3 vs 3\nBlue: %s\nRed: %s\n\nTouch the Red tree to win. Whoever left their own tree most recently can tag. Look for TAG or DANGER below nearby rivals. Your own tree is safe. Rocks block movement and tags.\n\nTouch the Red jail to free Blue teammates. Use Orders to Attack, Defend, or Rescue. Team Rally briefly speeds up Blue." % [blue, red])
+	var column := _popup("Agawan Base", "6 players ready · 3 vs 3\nBlue: %s\nRed: %s\n\nTouch the Red tree to win. Whoever left their own tree most recently can tag. Look for TAG or DANGER below nearby rivals. Your own tree is safe. Rocks block movement and tags.\n\nCaught players stay where they were tagged. Touch a caught teammate to free them. Use Orders to Attack, Defend, or Rescue. Team Rally briefly speeds up Blue." % [blue, red])
 	_dialog_button(column, "Start match", _start, true)
 	_dialog_button(column, "Return to Barangay", _return)
 
@@ -205,7 +205,7 @@ func _physics_process(delta: float) -> void:
 	if stage != Stage.LIVE: return
 	state.tick(delta, _movement())
 	court.refresh()
-	rescue_button.disabled = not state.has_prisoners(0)
+	rescue_button.disabled = not state.has_caught_runners(0)
 	var seconds := ceili(state.time_left)
 	timer_label.text = "Blue %d  ·  %02d:%02d  ·  Red %d" % [int(state.winner == 0), seconds / 60, seconds % 60, int(state.winner == 1)]
 	var player: Match.Runner = state.runners[0]
@@ -219,8 +219,8 @@ func _physics_process(delta: float) -> void:
 	if feedback_time <= 0.0:
 		if player.captured:
 			feedback.text = "%s is coming to rescue you." % state.runners[state.rescue_runner].title if state.rescue_runner >= 0 else "Captured · Open Orders and select Rescue."
-		elif state.has_prisoners(0):
-			feedback.text = "Touch the highlighted jail to free Blue, or use Rescue."
+		elif state.has_caught_runners(0):
+			feedback.text = "Touch a teammate marked CAUGHT to free them, or use Rescue."
 		elif player.at_home:
 			feedback.text = "Safe at the Blue tree · Leave to refresh your tag."
 		else:

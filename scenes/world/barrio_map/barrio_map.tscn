@@ -1630,5 +1630,5 @@ tumbang = true
 script = ExtResource("playmate_menu")
 
 [node name="AgawanPlayground" type="Node2D" parent="."]
-position = Vector2(128, -715)
+position = Vector2(128, -700)
 script = ExtResource("agawan_playground")
