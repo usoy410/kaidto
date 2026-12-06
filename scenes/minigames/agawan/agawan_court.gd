@@ -22,6 +22,7 @@ const TAG_THREAT := Color("a33227")
 
 var match_state: Match
 var barrio_ground := false
+var tag_positions: Dictionary[Match.Runner, Vector2] = {}
 var sprites: Array[AnimatedSprite2D] = []
 var animators: Array[PlayerAnimator] = []
 
@@ -46,15 +47,16 @@ func setup(state: Match, frames: Array[SpriteFrames]) -> void:
 		animators.append(animator)
 	refresh()
 
-func refresh() -> void:
+func refresh(motion_paused := false) -> void:
 	for i in sprites.size():
 		var runner := match_state.runners[i]
 		var sprite := sprites[i]
-		sprite.position = runner.position
+		sprite.position = _display_position(runner)
 		var rolling := runner.roll > 0.0
 		sprite.rotation = sin((1.0 - runner.roll / 0.34) * PI) * 1.4 * runner.facing.x if rolling else 0.0
 		sprite.modulate.a = 0.67 if runner.captured else 1.0
 		animators[i].update_animation(Direction8.from_vector(runner.facing), runner.moving, runner.sprint > 0.0, 1.0, 1.7, rolling)
+		if motion_paused: sprite.speed_scale = 0.0
 	queue_redraw()
 
 func _draw() -> void:
@@ -85,9 +87,12 @@ func _draw_base(team: int) -> void:
 	draw_texture_rect(TREE, tree_rect, false)
 	_caption(center + Vector2(0, 58), "%s tree" % Match.TEAM_NAMES[team], 24, TEAMS[team])
 
+func _display_position(runner: Match.Runner) -> Vector2:
+	return tag_positions.get(runner, runner.position)
+
 func _draw_runner(runner: Match.Runner, controlled: bool) -> void:
 	var color: Color = TEAMS[runner.team]
-	var at := runner.position
+	var at := _display_position(runner)
 	draw_set_transform(at, 0.0, Vector2(1, 0.46))
 	draw_circle(Vector2.ZERO, 19, Color("573a2c66"), true, -1, true)
 	draw_set_transform(Vector2.ZERO)
