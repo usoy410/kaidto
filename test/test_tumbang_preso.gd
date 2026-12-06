@@ -126,14 +126,22 @@ func run() -> void:
 	choose(menu, "Back")
 	choose(menu, "Close")
 	check(not paused and recruiter.roster.is_empty(), "Backing out does not recruit anyone.")
+	var cycle := world.get_node("DayNightCycle")
+	cycle.set_time(13.0)
+	barrio_player.interact()
+	choose(menu, "Play")
+	choose(menu, "Taguan")
+	check(not paused and menu.overlay == null and not playmates[0].is_invited, "Daytime Taguan uses the existing speech without opening another menu.")
 	for kid in playmates.slice(0, 2):
 		barrio_player.global_position = kid.global_position
 		barrio_player.interact()
 		choose(menu, "Play")
 		choose(menu, "Tumbang Preso")
-		choose(menu, "Invite")
+		check(not paused and menu.overlay == null and recruiter.roster.has(kid), "Selecting Tumbang Preso invites the friend and resumes exploration.")
 	check(recruiter.roster.size() == 2, "Tumbang recruits two barrio playmates.")
 	check(world.get_node("AgawanRecruitment").roster.is_empty(), "Tumbang has its own roster.")
+	barrio_player.interact()
+	choose(menu, "Play")
 	choose(menu, "Start Tumbang Preso")
 	barrio_player.position = start
 	var screen: Node = recruiter.court_screen
@@ -207,6 +215,12 @@ func run() -> void:
 	check(WorldCheckpoint.restore(world, data) and recruiter.totals.honesty == 5, "Reload restores Tumbang GMRC totals.")
 	data.erase("tumbang_gmrc")
 	check(WorldCheckpoint.valid(data), "Older checkpoints remain valid.")
+	cycle.set_time(20.0)
+	barrio_player.global_position = playmates[0].global_position
+	barrio_player.interact()
+	choose(menu, "Play")
+	choose(menu, "Taguan")
+	check(not paused and menu.overlay == null and playmates[0].is_invited, "Selecting Taguan at night immediately invites the friend.")
 	session.return_to_menu()
 	await scene_changed
 	DirAccess.remove_absolute(session.save_path)

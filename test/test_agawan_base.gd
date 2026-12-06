@@ -156,8 +156,10 @@ func run() -> void:
 		player.interact()
 		choose(menu, "Play")
 		choose(menu, "Agawan Base")
-		choose(menu, "Invite")
+		check(not paused and menu.overlay == null and recruiter.roster.has(actor), "Selecting Agawan Base invites the friend and resumes exploration.")
 	check(recruiter.roster.size() == 5, "The Play menu recruits all five kids, including Lino.")
+	player.interact()
+	choose(menu, "Play")
 	await process_frame
 	await process_frame
 	var start_button: Button
