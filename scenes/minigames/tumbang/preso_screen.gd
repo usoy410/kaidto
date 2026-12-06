@@ -9,6 +9,7 @@ const JOYSTICK = preload("res://scenes/ui/movement_controller/movement_controlle
 const DASH = preload("res://assets/ui/run_button.png")
 const ROLL = preload("res://assets/ui/crayon/agawan/roll.png")
 const SLIPPER = preload("res://assets/ui/crayon/tumbang/slipper.png")
+const NO_DRAG := -2
 
 enum Stage { RULES, LIVE, PAUSE, DECISION, RESULTS }
 
@@ -25,7 +26,7 @@ var dash_button: Button
 var roll_button: Button
 var modal: Control
 var message := 0.0
-var drag_id := -2
+var drag_id := NO_DRAG
 var drag_origin := Vector2.ZERO
 
 func setup(names: Array[String], art: Array[SpriteFrames]) -> void:
@@ -37,7 +38,7 @@ func setup(names: Array[String], art: Array[SpriteFrames]) -> void:
 	game.notice.connect(_notice)
 	game.close_tag.connect(_honesty)
 	game.finished.connect(_results)
-	var panel := _dialog("Tumbang Preso", "3 players ready · %s, %s, %s\n%s starts as taya.\n\nPull back on the court and release to throw your pamato at the can. Retrieve it and return behind the chalk line. The taya can tag once the can stands again. If tagged, you become taya.\n\nAs taya, stand by the fallen can to reset it, then catch the thrower before they return." % [names[0], names[1], names[2], names[2]])
+	var panel := _dialog("Tumbang Preso", "3 players ready · %s, %s, %s\n%s starts as taya.\n\nPull back on the court and release to throw your pamato at the can. Retrieve it and return behind the chalk line. The taya can tag after a brief warning when the can stands again. If tagged, you become taya.\n\nAs taya, stand by the fallen can to reset it, then catch the thrower before they return." % [names[0], names[1], names[2], names[2]])
 	_add_choice(panel, "Start round", _start, true)
 	_add_choice(panel, "Return to Barangay", _leave)
 
@@ -97,6 +98,7 @@ func _build() -> void:
 	roll_button.icon = ROLL
 
 func _fit_court() -> void:
+	if drag_id != NO_DRAG: _cancel_aim()
 	var factor := maxf(0.001, minf(board.size.x / Court.SIZE.x, board.size.y / Court.SIZE.y))
 	court.scale = Vector2.ONE * factor
 	court.position = (board.size - Court.SIZE * factor) * 0.5
@@ -139,6 +141,7 @@ func _start() -> void:
 	_notice("Your turn. Pull back and release to throw.")
 
 func _movement() -> Vector2:
+	if drag_id != NO_DRAG: return Vector2.ZERO
 	return stick.movement_vector if not stick.movement_vector.is_zero_approx() else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
 func _physics_process(delta: float) -> void:
@@ -156,11 +159,23 @@ func _physics_process(delta: float) -> void:
 	message -= delta
 	if message > 0.0: return
 	if game.taya == 0:
-		tip.text = "You are taya · Stand by the fallen can to reset it." if not game.can_up else "You are taya · Tag the thrower on the court."
+		if not game.can_up:
+			tip.text = "You are taya · Stand by the fallen can to reset it."
+		elif game.tag_grace > 0.0:
+			tip.text = "Can reset · Wait for the gold ring to disappear."
+		else:
+			tip.text = "You are taya · Tag the thrower before the chalk line."
 	elif game.thrower != 0:
 		tip.text = "%s's turn · %s is taya." % [game.runners[game.thrower].title, game.runners[game.taya].title]
 	elif game.phase == Match.Phase.RETRIEVE:
-		tip.text = "Get back behind the chalk line." if game.has_slipper else "Retrieve the slipper. Roll to evade a tag."
+		if game.has_slipper:
+			tip.text = "Get back behind the highlighted chalk line."
+		elif not game.can_up:
+			tip.text = "Can down · Run to the marked slipper."
+		else:
+			tip.text = "Run to the marked slipper. Roll to evade a tag."
+	elif drag_id != NO_DRAG:
+		tip.text = "Release to throw. Bring the drag back to its start to cancel."
 	else:
 		tip.text = "Your turn · Drag back and release, or tap Aim at can."
 
@@ -171,13 +186,14 @@ func _aim_input(event: InputEvent) -> void:
 	if not _can_aim(): return
 	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
 		var index: int = event.index if event is InputEventScreenTouch else -1
-		if event.pressed and drag_id == -2:
+		if event.pressed and drag_id == NO_DRAG:
 			drag_id = index
 			drag_origin = event.position
 		elif not event.pressed and drag_id == index:
 			var pull: Vector2 = (drag_origin - event.position) / court.scale.x
 			_cancel_aim()
-			game.toss(pull)
+			if not (event is InputEventScreenTouch and event.canceled):
+				game.toss(pull)
 		board.accept_event()
 	elif event is InputEventScreenDrag or event is InputEventMouseMotion:
 		var index: int = event.index if event is InputEventScreenDrag else -1
@@ -186,7 +202,7 @@ func _aim_input(event: InputEvent) -> void:
 		board.accept_event()
 
 func _cancel_aim() -> void:
-	drag_id = -2
+	drag_id = NO_DRAG
 	court.aim = Vector2.ZERO
 
 func _quick_toss() -> void:

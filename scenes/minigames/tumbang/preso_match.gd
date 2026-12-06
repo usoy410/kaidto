@@ -10,7 +10,11 @@ const FIELD := Rect2(44, 58, 872, 404)
 const CAN := Vector2(480, 203)
 const LINE := 365.0
 const TAG_REACH := 30.0
-const RESET_TIME := 2.2
+const RESET_TIME := 2.65
+const TAG_GRACE := 0.65
+const CAN_REACH := 34.0
+const CAN_HIT_RADIUS := 18.0
+const CAN_HEIGHT := 22.0
 const THROW_SCALE := 2.65
 const DURATION := 180.0
 const FLIGHT_TIME := 0.62
@@ -34,6 +38,7 @@ var remaining := DURATION
 var scores := [0, 0]
 var can_up := true
 var can_reset := 0.0
+var tag_grace := 0.0
 var slipper := Vector2.ZERO
 var flight_start := Vector2.ZERO
 var flight_end := Vector2.ZERO
@@ -65,6 +70,9 @@ func landing(pull: Vector2) -> Vector2:
 
 static func arc_height(progress: float) -> float:
 	return 100.0 * progress * (1.0 - progress)
+
+static func flight_position(start: Vector2, end: Vector2, progress: float) -> Vector2:
+	return start.lerp(end, progress)
 
 func toss(pull: Vector2) -> void:
 	if phase != Phase.AIM or pull.length() < 12.0: return
@@ -139,7 +147,7 @@ func _ai(i: int) -> Vector2:
 	var goal := actor.position
 	if i == taya:
 		if phase != Phase.RETRIEVE: goal = CAN + Vector2(57, -25)
-		elif not can_up: goal = CAN
+		elif not can_up or tag_grace > 0.0: goal = CAN
 		elif active.position.y < LINE - 3: goal = active.position
 		else: goal = CAN + Vector2(45, 22)
 	elif i == thrower and phase == Phase.RETRIEVE:
@@ -148,35 +156,50 @@ func _ai(i: int) -> Vector2:
 
 func _fly(delta: float) -> void:
 	var previous := slipper
+	var previous_progress := flight_time / FLIGHT_TIME
 	flight_time += delta
 	var progress := minf(flight_time / FLIGHT_TIME, 1.0)
-	slipper = flight_start.lerp(flight_end, progress)
+	slipper = flight_position(flight_start, flight_end, progress)
 	height = arc_height(progress)
 	var contact := Geometry2D.get_closest_point_to_segment(CAN, previous, slipper)
-	if can_up and contact.distance_to(CAN) <= 18.0 and height <= 27.0:
+	var step_distance := previous.distance_to(slipper)
+	var fraction := previous.distance_to(contact) / step_distance if step_distance > 0.0 else 0.0
+	var contact_height := arc_height(lerpf(previous_progress, progress, fraction))
+	if can_up and contact.distance_to(CAN) <= CAN_HIT_RADIUS and contact_height <= CAN_HEIGHT:
 		can_up = false
 		can_reset = 0.0
 		scores[int(thrower != 0)] += 1
-		notice.emit("Tin can down! Get your slipper.")
+		if thrower == 0:
+			notice.emit("Can down! Run to the marked slipper.")
+		elif taya == 0:
+			notice.emit("Can down! Stay beside it to set it upright.")
+		else:
+			notice.emit("%s knocked down the can." % runners[thrower].title)
 	if progress == 1.0:
 		phase = Phase.RETRIEVE
-		if can_up: notice.emit("Can still standing! Watch the taya.")
+		if can_up:
+			notice.emit("Can still standing! Watch the taya." if thrower == 0 else "The can is still standing.")
 
 func _retrieve(delta: float) -> void:
 	var guard := runners[taya]
 	var active := runners[thrower]
+	var previous_grace := tag_grace
+	tag_grace = maxf(0.0, tag_grace - delta)
+	if previous_grace > 0.0 and tag_grace == 0.0:
+		notice.emit("Go! Tag the thrower before the chalk line." if taya == 0 else "The taya can tag now!")
 	if not can_up:
-		if guard.position.distance_to(CAN) <= 34.0:
+		if guard.position.distance_to(CAN) <= CAN_REACH:
 			can_reset += delta
 			# A replacement takes time, giving the thrower a retrieval window.
 			if can_reset >= RESET_TIME:
 				can_up = true
-				notice.emit("Can reset! The taya can tag again.")
+				tag_grace = TAG_GRACE
+				notice.emit("Can reset! Wait for the gold ring." if taya == 0 else "Can reset! Run before the taya gives chase.")
 		else: can_reset = 0.0
 	if not has_slipper and active.position.distance_to(slipper) <= 25:
 		has_slipper = true
-		notice.emit("%s got the slipper! Return behind the chalk line." % active.title)
-	if can_up and active.position.y < LINE and active.roll <= 0.0:
+		notice.emit("Slipper recovered! Cross the highlighted chalk line." if thrower == 0 else "%s recovered the slipper." % active.title)
+	if can_up and tag_grace <= 0.0 and active.position.y < LINE and active.roll <= 0.0:
 		var distance := active.position.distance_to(guard.position)
 		if distance <= TAG_REACH:
 			if thrower == 0 and distance > 21.0:
@@ -213,3 +236,4 @@ func _begin_turn() -> void:
 	has_slipper = true
 	can_up = true
 	can_reset = 0.0
+	tag_grace = 0.0

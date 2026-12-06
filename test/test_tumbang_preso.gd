@@ -16,6 +16,14 @@ func advance(game: Match, frames: int, motion := Vector2.ZERO) -> void:
 	for i in frames:
 		game.tick(1.0 / 60.0, motion)
 
+func choose(menu: Node, caption: String) -> void:
+	for child in menu.content.get_children():
+		if child is Button and child.text.begins_with(caption):
+			child.pressed.emit()
+			return
+	check(false, "Menu action is available: " + caption)
+
+
 func run() -> void:
 	var game := Match.new()
 	game.setup(NAMES)
@@ -30,11 +38,25 @@ func run() -> void:
 	game.tick(1.0 / 60.0, Vector2.ZERO)
 	check(game.has_slipper, "Thrower retrieves the slipper by touching it.")
 	player.position.y = Match.LINE + 18.0
-	advance(game, 160)
+	advance(game, 190)
 	check(game.clean_returns == 1 and game.thrower == 1, "A safe return and can reset hand the turn to the other thrower.")
 	check(game.can_up, "Taya replaces the can before play continues.")
 	advance(game, 180)
 	check(game.scores[1] > 0 or game.phase == Match.Phase.RETRIEVE or game.thrower != 1, "NPC thrower takes a turn without player input.")
+
+	var clean := Match.new()
+	clean.setup(NAMES)
+	var landing := clean.landing((Match.CAN - clean.runners[0].position) / Match.THROW_SCALE)
+	clean.quick_aim()
+	advance(clean, 18)
+	var progress := clean.flight_time / Match.FLIGHT_TIME
+	check(clean.slipper.is_equal_approx(Match.flight_position(clean.flight_start, landing, progress)) and is_equal_approx(clean.height, Match.arc_height(progress)), "The airborne slipper follows the same position and height as the preview.")
+	for i in 220:
+		if clean.thrower != 0 or clean.phase == Match.Phase.DECISION: break
+		var runner := clean.runners[0]
+		var target := Vector2(runner.position.x, Match.LINE + 5) if clean.has_slipper and clean.phase == Match.Phase.RETRIEVE else landing
+		clean.tick(1.0 / 60.0, runner.position.direction_to(target))
+	check(clean.clean_returns == 1 and clean.taya != 0, "A direct normal-speed retrieval succeeds after a good throw.")
 
 	var miss := Match.new()
 	miss.setup(NAMES)
@@ -65,6 +87,8 @@ func run() -> void:
 	check(miss.can_up, "Kaidto can reset the fallen can as taya.")
 	miss.runners[2].position = Match.CAN + Vector2(17, 0)
 	miss._retrieve(0.0)
+	check(miss.taya == 0, "The brief post-reset warning prevents an instant tag.")
+	miss._retrieve(Match.TAG_GRACE)
 	check(miss.taya == 2 and miss.thrower == 0, "Kaidto can tag an NPC and return to throwing.")
 	miss.remaining = 0.01
 	advance(miss, 1)
@@ -84,14 +108,34 @@ func run() -> void:
 		return
 	var recruiter: Node = world.get_node("TumbangRecruitment")
 	var barrio_player: Node2D = world.get_node("Player")
+	var menu := world.get_node("PlaymateMenu")
 	var start := barrio_player.position
-	for kid in world.get_node("Playmates").get_children().slice(0, 2):
+	var playmates := world.get_node("Playmates").get_children()
+	barrio_player.global_position = playmates[0].global_position
+	var actions := world.find_child("ActionButtons", true, false) as ActionButtons
+	actions.interact_button.pressed.emit()
+	check(paused and menu.actor == playmates[0], "The HUD Interact button opens one menu for the nearby playmate.")
+	choose(menu, "Talk")
+	check(not paused and recruiter.roster.is_empty() and not playmates[0].is_invited, "Talking resumes exploration and leaves the playmate uninvited.")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_E
+	key.pressed = true
+	world.get_viewport().push_input(key)
+	check(paused and menu.actor == playmates[0], "E opens the same menu.")
+	choose(menu, "Play")
+	choose(menu, "Back")
+	choose(menu, "Close")
+	check(not paused and recruiter.roster.is_empty(), "Backing out does not recruit anyone.")
+	for kid in playmates.slice(0, 2):
 		barrio_player.global_position = kid.global_position
-		recruiter.button.pressed.emit()
+		barrio_player.interact()
+		choose(menu, "Play")
+		choose(menu, "Tumbang Preso")
+		choose(menu, "Invite")
 	check(recruiter.roster.size() == 2, "Tumbang recruits two barrio playmates.")
 	check(world.get_node("AgawanRecruitment").roster.is_empty(), "Tumbang has its own roster.")
+	choose(menu, "Start Tumbang Preso")
 	barrio_player.position = start
-	recruiter.button.pressed.emit()
 	var screen: Node = recruiter.court_screen
 	check(is_instance_valid(screen) and paused, "The Start button opens Tumbang and pauses exploration.")
 	if not is_instance_valid(screen):
@@ -121,6 +165,19 @@ func run() -> void:
 	drag.position = origin - (Match.CAN - screen.game.runners[0].position) / Match.THROW_SCALE * screen.court.scale.x
 	screen.board.gui_input.emit(drag)
 	check(screen.court.aim.length() > 12.0, "Touch drag shows the aim preview.")
+	var planted: Vector2 = screen.game.runners[0].position
+	screen.stick.movement_vector = Vector2.RIGHT
+	screen._physics_process(1.0 / 60.0)
+	check(screen.game.runners[0].position == planted, "The thrower stands still while the aiming finger is down.")
+	screen.stick.movement_vector = Vector2.ZERO
+	var cancel := InputEventScreenTouch.new()
+	cancel.index = touch.index
+	cancel.canceled = true
+	cancel.position = drag.position
+	screen.board.gui_input.emit(cancel)
+	check(screen.game.phase == Match.Phase.AIM and screen.court.aim == Vector2.ZERO, "Cancelled touches clear aim without launching.")
+	screen.board.gui_input.emit(touch)
+	screen.board.gui_input.emit(drag)
 	touch.pressed = false
 	touch.position = drag.position
 	screen.board.gui_input.emit(touch)

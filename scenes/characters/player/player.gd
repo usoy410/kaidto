@@ -167,7 +167,7 @@ var _was_moving: bool = false
 
 func _init() -> void:
 	movement_ctrl.running_mode_toggled.connect(func(r: bool) -> void: running_mode_toggled.emit(r))
-	interaction_ctrl.interacted.connect(func() -> void: interacted.emit())
+	interaction_ctrl.interacted.connect(_dispatch_interaction)
 	interaction_ctrl.on_toggle_flashlight = toggle_flashlight
 	interaction_ctrl.on_toggle_running = toggle_running_mode
 	flashlight_ctrl.equipped_changed.connect(func(eq: bool) -> void: flashlight_equipped_changed.emit(eq))
@@ -225,6 +225,14 @@ func is_running_mode_active() -> bool: return movement_ctrl.is_running
 func _is_sprinting() -> bool: return movement_ctrl.is_running
 
 ## Interaction API
+func _dispatch_interaction() -> void:
+	var parent := get_parent()
+	var menu := parent.get_node_or_null("PlaymateMenu") if parent != null else null
+	if menu != null and menu.try_open():
+		return
+	interacted.emit()
+
+
 func interact() -> void: interaction_ctrl.interact()
 
 ## Stealth & Concealment API
