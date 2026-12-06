@@ -23,6 +23,11 @@ func run():
 		query.motion = LOOP[i + 1] - LOOP[i]
 		check(space.intersect_shape(query).is_empty() and space.cast_motion(query)[0] >= 0.999, "Main loop has 96px clearance: " + str(i))
 	shape.radius = 32.0
+	var trail := VillagePaths.COURT_TRAIL
+	for i in trail.size() - 1:
+		query.transform.origin = trail[i]
+		query.motion = trail[i + 1] - trail[i]
+		check(space.intersect_shape(query).is_empty() and space.cast_motion(query)[0] >= 0.999, "North court trail has 64px clearance: " + str(i))
 	var approaches := {"House": Vector2(680, 220), "House2": Vector2(-230, -40), "House3": Vector2(650, -60), "House4": Vector2(-230, 115), "House5": Vector2(-230, -40)}
 	for house_name in approaches:
 		var house: House = map.get_node(house_name)

@@ -123,6 +123,10 @@ func run() -> void:
 	var start := player.position
 	var playground := world.get_node("AgawanPlayground") as Node2D
 	check(playground.is_visible_in_tree(), "The Agawan court is visible in the barrio before recruitment.")
+	var terrain := world.get_node("isometric_base") as TileMapLayer
+	for corner in [Match.FIELD.position, Match.FIELD.end, Vector2(Match.FIELD.position.x, Match.FIELD.end.y), Vector2(Match.FIELD.end.x, Match.FIELD.position.y)]:
+		var court_point := playground.to_global(corner - Vector2(480, 260))
+		check(terrain.get_cell_source_id(terrain.local_to_map(terrain.to_local(court_point))) >= 0, "A full-size court corner stands on walkable ground.")
 	player.global_position = playground.to_global(Playground.ENTRY)
 	player.interact()
 	check(not paused and recruiter.court_screen == null, "The court sign leaves exploration active when the roster is short.")
