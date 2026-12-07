@@ -1,10 +1,8 @@
 # Kaidto main menu
 
-The game opens on a static crayon illustration of Kaidto, Jun-jun, Carlo, Maya
-and Carla running together through the barrio. The running composition follows
-the supplied reference, using the game's character outfits and warm paper palette.
-The landscape menu sits on the left; narrow portrait screens place the controls
-below the illustration with full-size touch targets.
+The title and buttons sit in a centered column on a plain warm background.
+Landscape and portrait layouts keep the same full-size touch targets. Short
+windows show the title and controls with less spacing.
 
 ![Landscape menu](art/crayon/main_menu_landscape.png)
 ![Settings](art/crayon/main_menu_settings.png)
@@ -20,7 +18,7 @@ below the illustration with full-size touch targets.
   uses the existing environment preference. Fullscreen is disabled in browser builds.
 - **Quit** exits desktop builds. Browser users close their tab instead.
 
-The in-game **Pause icon** button or Escape pauses the world. Resume continues the live
+Escape or the Pause button pauses the world. Resume continues the live
 session; Save & Main Menu writes the checkpoint and returns to the title screen.
 A failed write keeps the player in the paused game. Normal window-close requests
 save before exiting. Saves also occur at entry, round boundaries and every 30
@@ -35,16 +33,11 @@ loops the supplied Harana at Daybreak at the same quiet base level as gameplay.
 
 ## Assets and verification
 
-`assets/ui/crayon/menu/running_barkada_v001.png` is the original 1536×1024 generated
-illustration (~3 MB), guided by the five existing character sprites. It contains
-no baked-in buttons or text; Godot renders controls and the Patrick Hand lettering.
-The artwork remains static and fits without cropping the children.
-
 `MenuStyle`, `MenuSettings` and `main_menu.gd` own the UI. `GameSession` is the
 small autoload for navigation, pause and autosave; `WorldCheckpoint` handles data
 and restoration. Direct map/test launches do not activate session autosaving.
 
-Run `test/test_main_menu.gd` for menu entry, portrait bounds, settings persistence,
+Run `test/test_main_menu.gd` for menu entry, desktop and portrait layout, settings persistence,
 checkpoint validation, save replacement confirmation, pause/return/Continue,
 unfinished-round restart, result restoration and next-seeker advancement.
 Music, Taguan identification/series and curfew regression suites also pass.

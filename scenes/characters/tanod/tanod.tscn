@@ -24,13 +24,5 @@ animation = &"south_idle"
 position = Vector2(-1, -9)
 shape = SubResource("body")
 
-[node name="Nametag" type="Label" parent="."]
-offset_left = -45.0
-offset_top = -142.0
-offset_right = 45.0
-offset_bottom = -120.0
-text = "TANOD"
-horizontal_alignment = 1
-
 [node name="SeekerVisionCone" parent="." instance=ExtResource("3")]
 view_distance = 200.0

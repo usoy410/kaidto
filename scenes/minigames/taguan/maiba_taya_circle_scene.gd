@@ -2,9 +2,8 @@ class_name MaibaTayaCircleScene
 extends Control
 
 ## Dedicated circle ritual scene for Filipino "Maiba, Taya!".
-## Displays participating player and NPC hands arranged in a circle pointing inwards,
-## starting at hand_back, flipping on reveal to either hand_back or palm,
-## and retaining only the unique minority until 1 seeker remains.
+## Displays up/down choice tokens around the circle and flips them on reveal.
+## Only the minority stays for the next throw until one seeker remains.
 ## Conforms strictly to <150 lines and global motion standards.
 
 const MaibaLogic = preload("res://scenes/minigames/taguan/maiba_taya_logic.gd")
@@ -21,9 +20,8 @@ signal ritual_completed(seeker: Node2D)
 @onready var chant_label: Label = $CircleCenter/CenterVBox/ChantLabel
 @onready var subtitle_label: Label = $CircleCenter/CenterVBox/SubtitleLabel
 @onready var choices_bar: HBoxContainer = $BottomBar/ChoicesContainer
-@onready var btn_palm_down: TextureButton = $BottomBar/ChoicesContainer/DownBox/BtnPalmDown
-@onready var btn_palm_up: TextureButton = $BottomBar/ChoicesContainer/UpBox/BtnPalmUp
-
+@onready var down_button: TextureButton = $BottomBar/ChoicesContainer/DownBox/BtnPalmDown
+@onready var up_button: TextureButton = $BottomBar/ChoicesContainer/UpBox/BtnPalmUp
 var _tween: Tween
 
 func _ensure_references() -> void:
@@ -31,19 +29,25 @@ func _ensure_references() -> void:
 	if chant_label == null: chant_label = get_node_or_null("CircleCenter/CenterVBox/ChantLabel")
 	if subtitle_label == null: subtitle_label = get_node_or_null("CircleCenter/CenterVBox/SubtitleLabel")
 	if choices_bar == null: choices_bar = get_node_or_null("BottomBar/ChoicesContainer")
-	if btn_palm_down == null: btn_palm_down = get_node_or_null("BottomBar/ChoicesContainer/DownBox/BtnPalmDown")
-	if btn_palm_up == null: btn_palm_up = get_node_or_null("BottomBar/ChoicesContainer/UpBox/BtnPalmUp")
 
 func _ready() -> void:
 	_ensure_references()
 	visible = false
-	if btn_palm_down and not btn_palm_down.pressed.is_connected(_on_btn_down_pressed):
-		btn_palm_down.pressed.connect(_on_btn_down_pressed)
-	if btn_palm_up and not btn_palm_up.pressed.is_connected(_on_btn_up_pressed):
-		btn_palm_up.pressed.connect(_on_btn_up_pressed)
+	down_button.pressed.connect(_choose.bind(MaibaLogic.PALM_DOWN))
+	up_button.pressed.connect(_choose.bind(MaibaLogic.PALM_UP))
 
-func _on_btn_down_pressed() -> void: _handle_button_click(MaibaLogic.PALM_DOWN, btn_palm_down)
-func _on_btn_up_pressed() -> void: _handle_button_click(MaibaLogic.PALM_UP, btn_palm_up)
+func _input(event: InputEvent) -> void:
+	if not (visible and choices_bar.visible and event is InputEventKey and event.pressed and not event.echo): return
+	var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+	if key not in [KEY_1, KEY_2]: return
+	get_viewport().set_input_as_handled()
+	get_window().set_input_as_handled()
+	_choose(MaibaLogic.PALM_DOWN if key == KEY_1 else MaibaLogic.PALM_UP)
+
+func _choose(choice: int) -> void:
+	if not visible or not choices_bar.visible: return
+	choices_bar.hide()
+	player_choice_selected.emit(choice)
 
 func show_selection_prompt(is_player_candidate: bool, round_num: int) -> void:
 	_ensure_references()
@@ -60,7 +64,6 @@ func show_selection_prompt(is_player_candidate: bool, round_num: int) -> void:
 	if chant_label: chant_label.text = "MAIBA, TAYA!" if round_num == 1 else "MAIBA, TAYA!\n(Round %d)" % round_num
 	if subtitle_label: subtitle_label.text = "Taob o Tihaya?" if is_player_candidate else "Ligtas ka na!\nNaglalaban ang natira..."
 	if choices_bar: choices_bar.visible = is_player_candidate
-	set_buttons_enabled(is_player_candidate)
 
 ## Only remaining candidates take part in the next throw; safe players leave the circle.
 func setup_participants(candidates: Array[Node2D], _all_participants: Array[Node2D]) -> void:
@@ -108,22 +111,12 @@ func display_round_result(round_data: Dictionary, all_participants: Array[Node2D
 					create_tween().tween_property(slot, "modulate:a", 0.45, 0.3)
 	if subtitle_label: subtitle_label.text = round_data.get("status_message", "")
 
-func set_buttons_enabled(enabled: bool) -> void:
-	if btn_palm_down: btn_palm_down.disabled = not enabled
-	if btn_palm_up: btn_palm_up.disabled = not enabled
-
 func hide_hud() -> void:
+	if choices_bar: choices_bar.hide()
 	if _tween and _tween.is_valid(): _tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(self, "modulate:a", 0.0, 0.2)
 	_tween.chain().tween_callback(func(): visible = false)
-
-func _handle_button_click(choice: int, btn: TextureButton) -> void:
-	set_buttons_enabled(false)
-	var tw := create_tween()
-	tw.tween_property(btn, "scale", Vector2(0.9, 0.9), 0.06)
-	tw.tween_property(btn, "scale", Vector2.ONE, 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	player_choice_selected.emit(choice)
 
 func _create_hand_node(p: Node2D, is_candidate: bool, angle: float) -> Control:
 	var container := Control.new()
@@ -136,8 +129,7 @@ func _create_hand_node(p: Node2D, is_candidate: bool, angle: float) -> Control:
 	hand.position = -hand_display_size * 0.5; hand.pivot_offset = hand_display_size * 0.5
 	hand.texture = TEX_HAND_BACK; hand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	# Rotate fingers inward towards circle center so participants point hands at each other
-	hand.rotation = angle - (PI * 0.5)
+	# Every token uses the same up/down orientation as the choice buttons.
 
 	var label := Label.new()
 	label.name = "NameTag"; label.text = MaibaLogic._get_name(p)
@@ -145,7 +137,7 @@ func _create_hand_node(p: Node2D, is_candidate: bool, angle: float) -> Control:
 	label.add_theme_font_size_override("font_size", 14)
 	label.modulate = Color(1.0, 0.95, 0.85) if is_candidate else Color(0.65, 0.65, 0.65)
 	label.custom_minimum_size = Vector2(110, 18); label.size = Vector2(110, 18)
-	# Position nametag outward along wrist radius to keep center chant uncrowded
+	# Position the nametag outside the circle to keep the chant clear.
 	label.position = Vector2(cos(angle), sin(angle)) * 52.0 - Vector2(55, 9)
 
 	container.add_child(hand); container.add_child(label)

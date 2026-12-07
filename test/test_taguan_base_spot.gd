@@ -28,7 +28,7 @@ func _init() -> void:
 	world.add_child(spot_b)
 
 	assert(spot_a.get_node_or_null("CollisionShape2D") != null, "CollisionShape2D missing on Spot A")
-	assert(spot_a.get_node_or_null("PromptBadge") != null, "PromptBadge missing on Spot A")
+	assert(spot_a.get_node_or_null("PromptBadge") == null, "The base has no floating prompt")
 	assert(spot_a.is_active_base == false, "Spot A should initially be unselected")
 	assert(spot_b.is_active_base == false, "Spot B should initially be unselected")
 	print("[PASS] Test 1: Base spot scene loading, nodes, and initial states verified")
@@ -42,7 +42,6 @@ func _init() -> void:
 	# Simulate Player entering Tree A zone
 	spot_a._on_body_entered(player)
 	assert(spot_a._player_inside == player, "Player not registered inside Spot A")
-	assert(spot_a.prompt_badge.text == "[E] Gawing Base", "Expected '[E] Gawing Base' prompt")
 
 	# 3. Designate Tree A via Interact
 	var selected_events := [null]
@@ -53,7 +52,6 @@ func _init() -> void:
 
 	assert(selected_events[0] == spot_a, "base_selected signal was not emitted for Spot A")
 	assert(spot_a.is_active_base == true, "Spot A should now be the active base")
-	assert(spot_a.prompt_badge.text == "★ Base ng Taguan", "Prompt text should update to active status")
 	print("[PASS] Test 2: Interactive tree designation with [E] verified")
 
 	# 4. Multi-Tree Coordination (Choosing Tree B deactivates Tree A)
@@ -63,7 +61,6 @@ func _init() -> void:
 
 	spot_b._on_body_entered(player)
 	assert(spot_b.is_active_base == false, "Spot B should still be unselected")
-	assert(spot_b.prompt_badge.text == "[E] Gawing Base", "Spot B prompt should offer selection")
 
 	# Player interacts with Tree B to make it the new base
 	var selected_b := [null]
@@ -77,7 +74,6 @@ func _init() -> void:
 
 	# 5. In-Game Taguan "Save!" Interaction
 	spot_b.is_game_active = true
-	assert(spot_b.prompt_badge.text == "[E] Save!", "Active game prompt should display '[E] Save!'")
 
 	var tagged_events := [null]
 	spot_b.base_tagged.connect(func(actor: Variant) -> void: tagged_events[0] = actor)

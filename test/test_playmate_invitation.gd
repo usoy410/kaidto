@@ -3,7 +3,7 @@ extends SceneTree
 ## Automated Headless Test Suite for Playmate Proximity Invitations & Taguan Integration
 ##
 ## Validates:
-## 1. Playmate proximity detection (PromptBadge visibility and text updates).
+## 1. Playmate proximity detection and timed dialogue.
 ## 2. Inviting playmates via [E] / Player.interact().
 ## 3. Playmate speech bubble dialogue response upon invitation.
 ## 4. Multi-friend tracking inside TaguanMatchCoordinator.
@@ -15,6 +15,9 @@ const BaseSpotScript = preload("res://scenes/objects/taguan/taguan_base_spot.gd"
 
 
 func _init() -> void:
+	call_deferred("run")
+
+func run() -> void:
 	print("\n--- Running Playmate Proximity Invitations Verification ---\n")
 
 	var world := Node2D.new()
@@ -28,7 +31,6 @@ func _init() -> void:
 	player.position = Vector2(0, 0)
 	player.global_position = player.position
 	world.add_child(player)
-	player._ready()
 
 	# 2. Instantiate Playmate (Jun-jun)
 	var playmate_scene: PackedScene = load("res://scenes/characters/npc/playmate.tscn")
@@ -37,7 +39,6 @@ func _init() -> void:
 	junjun.position = Vector2(100, 0)
 	junjun.global_position = junjun.position
 	world.add_child(junjun)
-	junjun._ready()
 	junjun.archetype = PlaymateScript.Archetype.JUN_JUN
 
 	assert(junjun.interactor != null, "PlaymateInteractor child node missing on Jun-jun")
@@ -46,12 +47,12 @@ func _init() -> void:
 	assert(junjun.collision_layer == 2, "Playmate collision_layer should be 2 to avoid blocking player")
 	print("[PASS] Test 1: Playmate scene instantiated with interactor and wander controller")
 
-	# 3. Proximity Prompt Detection
+	# 3. Detect proximity without showing a name.
 	# Simulate Player walking into Jun-jun's interaction area
 	junjun.interactor._on_body_entered(player)
-	assert(junjun.interactor.prompt_badge.visible == true, "Prompt badge should become visible on approach")
-	assert(junjun.interactor.prompt_badge.text == "[E] Yayain si Jun-jun", "Expected '[E] Yayain si Jun-jun' prompt")
-	print("[PASS] Test 2: Player approach triggers '[E] Yayain si Jun-jun' prompt")
+	assert(junjun.interactor._player_inside == player, "The player is still detected on approach")
+	assert(not junjun.interactor.dialogue_badge.visible and not junjun.nametag_label.visible, "Approach alone does not reveal a name")
+	print("[PASS] Test 2: Proximity registers without showing a name")
 
 	# 4. Invite Playmate via Interact
 	var invite_emitted := [false]
@@ -62,22 +63,20 @@ func _init() -> void:
 	assert(invite_emitted[0] == true, "playmate_invited signal was not emitted")
 	assert(junjun.is_invited == true, "Jun-jun.is_invited should be true after interaction")
 	assert(junjun.interactor.dialogue_badge.visible == true, "Dialogue badge should show speech bubble")
+	assert(junjun.interactor.dialogue_badge.text.begins_with("Jun-jun:\n"), "Speech includes the speaker name")
 	assert(junjun.interactor.dialogue_badge.text.contains("Taguan"), "Jun-jun dialogue should mention Taguan")
-	assert(junjun.interactor.prompt_badge.text == "[E] Kausapin si Jun-jun", "Prompt should update to '[E] Kausapin si Jun-jun'")
 	print("[PASS] Test 3: Interacting invites playmate and shows authentic dialogue speech bubble")
 
 	# 5. Coordinator Integration & Multi-Playmate Assembly
 	var coord_scene: PackedScene = load("res://scenes/minigames/taguan/taguan_match_coordinator.tscn")
 	var coordinator = coord_scene.instantiate()
 	world.add_child(coordinator)
-	coordinator._ready()
 
 	# Add Carlo
 	var carlo: Node = playmate_scene.instantiate()
 	carlo.position = Vector2(200, 0)
 	carlo.global_position = carlo.position
 	world.add_child(carlo)
-	carlo._ready()
 	carlo.archetype = PlaymateScript.Archetype.CARLO
 
 	# Add Maya
@@ -85,7 +84,6 @@ func _init() -> void:
 	maya.position = Vector2(300, 0)
 	maya.global_position = maya.position
 	world.add_child(maya)
-	maya._ready()
 	maya.archetype = PlaymateScript.Archetype.MAYA
 
 	# 6. Normal NPC Pause & Companion Travel Verification
@@ -136,7 +134,6 @@ func _init() -> void:
 	var base_tree: Node = base_scene.instantiate()
 	base_tree.position = Vector2(500, 500)
 	world.add_child(base_tree)
-	base_tree._ready()
 
 	# Designate Base Tree
 	base_tree.set_as_active_base()

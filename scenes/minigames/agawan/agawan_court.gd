@@ -22,6 +22,7 @@ const TAG_THREAT := Color("a33227")
 
 var match_state: Match
 var barrio_ground := false
+var ground_bounds := Rect2(Vector2.ZERO, SIZE)
 var tag_positions: Dictionary[Match.Runner, Vector2] = {}
 var replay_target: Match.Runner
 var replay_tagger: Match.Runner
@@ -64,11 +65,15 @@ func refresh(motion_paused := false) -> void:
 		if motion_paused: sprite.speed_scale = 0.0
 	queue_redraw()
 
+func fit_ground(viewport_size: Vector2) -> void:
+	ground_bounds = CourtTiles.visible_ground(self, viewport_size)
+	queue_redraw()
+
 func _draw() -> void:
 	if match_state == null: return
 	if not barrio_ground:
-		draw_rect(Rect2(Vector2.ZERO, SIZE), Color("4b6947"))
-		CourtTiles.draw(self, GRASS, Rect2(Vector2.ZERO, SIZE), Vector2(128, 64), Color("c2c491"))
+		draw_rect(ground_bounds, Color("4b6947"))
+		CourtTiles.draw(self, GRASS, ground_bounds, Vector2(128, 64), Color("c2c491"))
 	var field := Match.FIELD.grow(16)
 	draw_rect(field, Color("ba875c"))
 	draw_rect(field.grow(-5), Color("cb9a6e"))
@@ -112,22 +117,19 @@ func _draw_runner(runner: Match.Runner, controlled: bool) -> void:
 			draw_line(trail, trail - runner.facing * (12 + i * 5), CHALK, 2, true)
 	draw_line(at + Vector2(-7, 9), at + Vector2(7, 9), color, 3.0, true)
 	var player := match_state.runners[0]
+	var marker := at + Vector2(0, 22)
 	if runner.captured:
-		_caption(at + Vector2(0, 30), "CAUGHT", 18, color)
+		draw_line(marker - Vector2(5, 5), marker + Vector2(5, 5), CHALK, 3, true)
+		draw_line(marker - Vector2(5, -5), marker + Vector2(5, -5), CHALK, 3, true)
 	elif runner.team != player.team and not player.captured and at.distance_to(player.position) < 160.0 \
 		and Ground.clear(at, player.position, Ground.ROCK_RADIUS):
 		if match_state.can_tag(player, runner):
-			_caption(at + Vector2(0, 30), "TAG", 17, TAG_READY)
+			draw_arc(marker, 5, 0, TAU, 16, TAG_READY, 3, true)
 		elif match_state.can_tag(runner, player):
-			_caption(at + Vector2(0, 30), "DANGER", 17, TAG_THREAT)
+			draw_line(marker + Vector2(0, -5), marker, TAG_THREAT, 3, true)
+			draw_circle(marker + Vector2(0, 5), 1.6, TAG_THREAT, true, -1, true)
 	if controlled: _runner_pointer(at, CHALK)
 
 func _runner_pointer(at: Vector2, color: Color) -> void:
 	var tip := at + Vector2(0, -57)
 	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-8, -11), tip + Vector2(8, -11)]), color)
-
-func _caption(at: Vector2, value: String, font_size: int, color: Color) -> void:
-	var width := MenuStyle.FONT.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var origin := at - Vector2(width * 0.5, 0)
-	draw_string_outline(MenuStyle.FONT, origin, value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, CHALK)
-	draw_string(MenuStyle.FONT, origin, value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

@@ -34,7 +34,7 @@ func _init() -> void:
 
 	# Verify textures
 	assert(act_buttons.flashlight_button.texture_normal != null, "Flashlight texture missing")
-	assert(act_buttons.flashlight_button.texture_normal.resource_path == "res://assets/ui/flashlight_button.png", "Wrong flashlight texture")
+	assert(act_buttons.flashlight_button.texture_normal.resource_path == "res://assets/ui/crayon/flashlight_button_v001.png", "Wrong flashlight texture")
 	assert(act_buttons.run_button.texture_normal != null, "Run texture missing")
 	assert(act_buttons.run_button.texture_normal.resource_path == "res://assets/ui/run_button.png", "Wrong run texture")
 	assert(act_buttons.interact_button.texture_normal != null, "Interact texture missing")

@@ -2,19 +2,15 @@ class_name PlaymateInteractor
 extends Area2D
 
 ## Proximity interaction component for barrio playmates in Project Kaidto.
-## Manages Player detection, [E] prompts, Tagalog dialogue, and peer invitations (<150 lines).
+## Manages player detection, Tagalog dialogue, and peer invitations.
 
 signal playmate_invited(playmate: Node2D)
 signal dialogue_spoken(text: String)
 
 @onready var parent_playmate: Node2D = get_parent() as Node2D
-@onready var prompt_badge: Label = $PromptBadge
 @onready var dialogue_badge: Label = $DialogueBadge
 
-var is_invited: bool = false:
-	set(value):
-		is_invited = value
-		_update_prompt_text()
+var is_invited := false
 
 var _player_inside: Node2D = null
 var _dialogue_tween: Tween
@@ -23,8 +19,9 @@ var _dnc: DayNightCycle = null
 func _ready() -> void:
 	collision_layer = 0; collision_mask = 3
 	_ensure_references()
-	if prompt_badge != null: prompt_badge.visible = false
-	if dialogue_badge != null: dialogue_badge.visible = false
+	if dialogue_badge != null:
+		dialogue_badge.hide()
+		dialogue_badge.add_theme_stylebox_override("normal", MenuStyle.panel())
 	if not body_entered.is_connected(_on_body_entered): body_entered.connect(_on_body_entered)
 	if not body_exited.is_connected(_on_body_exited): body_exited.connect(_on_body_exited)
 	_get_dnc()
@@ -40,19 +37,17 @@ func _physics_process(_delta: float) -> void:
 
 func _ensure_references() -> void:
 	if parent_playmate == null: parent_playmate = get_parent() as Node2D
-	if prompt_badge == null: prompt_badge = get_node_or_null("PromptBadge")
 	if dialogue_badge == null: dialogue_badge = get_node_or_null("DialogueBadge")
 
 func _get_dnc() -> DayNightCycle:
 	if _dnc == null or not is_instance_valid(_dnc):
 		_dnc = NodeUtils.find_day_night_cycle(self)
 		if _dnc != null:
-			if not _dnc.night_started.is_connected(_update_prompt_text): _dnc.night_started.connect(_update_prompt_text)
 			if not _dnc.morning_started.is_connected(_on_morning): _dnc.morning_started.connect(_on_morning)
 	return _dnc
 
 func _on_morning() -> void:
-	is_invited = false; _update_prompt_text()
+	is_invited = false
 func is_night_time() -> bool:
 	var cycle := _get_dnc()
 	return cycle == null or cycle.is_night()
@@ -60,12 +55,11 @@ func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") or body.name == "Player":
 		_player_inside = body
 		if not body.interacted.is_connected(_on_player_interacted): body.interacted.connect(_on_player_interacted)
-		_update_prompt_text(); _show_prompt(true)
 func _on_body_exited(body: Node2D) -> void:
 	if body == _player_inside or body.is_in_group("player") or body.name == "Player":
 		if _player_inside != null and _player_inside.interacted.is_connected(_on_player_interacted):
 			_player_inside.interacted.disconnect(_on_player_interacted)
-		_player_inside = null; _show_prompt(false)
+		_player_inside = null
 func _on_player_interacted() -> void:
 	if _player_inside == null: return
 	var menu := _player_inside.get_parent().get_node_or_null("PlaymateMenu")
@@ -82,9 +76,10 @@ func interact(actor: Node2D) -> void:
 		if coord.has_method("tag_hider_directly"):
 			coord.tag_hider_directly(parent_playmate)
 			if coord.caught_hiders.has(parent_playmate): show_dialogue("Ayy! Nahuli mo ako!", 2.5)
-			_play_prompt_bounce(); return
+			return
 	if not is_night_time():
-		show_dialogue(_get_dialogue("daytime")); _play_prompt_bounce(); return
+		show_dialogue(_get_dialogue("daytime"))
+		return
 	if not is_invited:
 		is_invited = true
 		show_dialogue(_get_dialogue("accept"))
@@ -93,11 +88,10 @@ func interact(actor: Node2D) -> void:
 			var wander: Node = parent_playmate.get_node_or_null("PlaymateWanderController")
 			if wander != null and wander.has_method("try_invite_peer") and is_inside_tree() and get_tree() != null:
 				get_tree().create_timer(2.0).timeout.connect(func() -> void:
-					if is_instance_valid(wander) and randf() < 0.65: wander.try_invite_peer()
+					if is_invited and is_instance_valid(wander) and randf() < 0.65: wander.try_invite_peer()
 				)
 	else:
 		show_dialogue(_get_reminder_dialogue())
-	_play_prompt_bounce()
 
 func _get_dialogue(cat: String) -> String:
 	var n: String = parent_playmate.get("playmate_name") if parent_playmate != null else ""
@@ -115,7 +109,10 @@ func _get_reminder_dialogue() -> String:
 func show_dialogue(text: String, duration: float = 3.5) -> void:
 	_ensure_references()
 	if dialogue_badge == null: return
-	dialogue_badge.text = text; dialogue_badge.visible = true; dialogue_badge.modulate.a = 1.0
+	var speaker := parent_playmate as Playmate
+	dialogue_badge.text = "%s:\n%s" % [speaker.playmate_name, text] if speaker != null else text
+	dialogue_badge.show()
+	dialogue_badge.modulate.a = 1.0
 	if _dialogue_tween and _dialogue_tween.is_valid(): _dialogue_tween.kill()
 	if is_inside_tree():
 		_dialogue_tween = create_tween()
@@ -124,35 +121,6 @@ func show_dialogue(text: String, duration: float = 3.5) -> void:
 			_dialogue_tween.tween_property(dialogue_badge, "modulate:a", 0.0, 0.4)
 			_dialogue_tween.chain().tween_callback(func() -> void: dialogue_badge.visible = false)
 	dialogue_spoken.emit(text)
-
-func _update_prompt_text() -> void:
-	_ensure_references()
-	if prompt_badge == null: return
-	var pname: String = "Kalaro"
-	if parent_playmate != null:
-		var pm_str: String = str(parent_playmate.get("playmate_name"))
-		pname = pm_str if not pm_str.is_empty() else parent_playmate.name
-	var coord: Node = _get_coordinator()
-	if coord != null and coord.get("phase") == 3 and coord.get("taya") == _player_inside:
-		prompt_badge.text = ("[E] Bong %s!" % pname) if coord.identification.identified.has(parent_playmate) else "Kilalanin muna · Hold Identify"
-	elif _player_inside != null and _player_inside.get_parent().has_node("PlaymateMenu") and (coord == null or coord.phase == TaguanMatchCoordinator.MatchPhase.IDLE):
-		prompt_badge.text = "[E] Interact · %s" % pname
-	elif is_invited or not is_night_time():
-		prompt_badge.text = "[E] Kausapin si %s" % pname
-	else:
-		prompt_badge.text = "[E] Yayain si %s" % pname
-
-func _show_prompt(visible_state: bool) -> void:
-	_ensure_references()
-	if prompt_badge != null: prompt_badge.visible = visible_state
-
-func _play_prompt_bounce() -> void:
-	if not is_inside_tree() or prompt_badge == null: return
-	var tween := create_tween()
-	if tween != null:
-		tween.tween_property(prompt_badge, "scale", Vector2(1.15, 1.15), 0.08)
-		tween.tween_property(prompt_badge, "scale", Vector2.ONE, 0.12)
-
 
 ## Cancel the current speech bubble so round transitions cannot leave stale reactions.
 func clear_dialogue() -> void:

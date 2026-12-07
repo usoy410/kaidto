@@ -12,27 +12,18 @@ var _resolving := false
 @onready var home: House = get_node(home_path)
 @onready var coordinator: TaguanMatchCoordinator = get_node("../TaguanMatchCoordinator")
 @onready var hud: DayNightHUD = get_node("../DayNightHUD")
-var _sign: Label
 
 
 func _ready() -> void:
 	tanod.target = player
 	tanod.player_caught.connect(_on_caught)
 	player.interacted.connect(_on_interacted)
-	_sign = Label.new()
-	_sign.position = home.door_offset + Vector2(-100, 12)
-	_sign.size.x = 200
-	_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sign.text = "Bahay mo"
-	home.add_child(_sign)
 
 
 func _physics_process(_delta: float) -> void:
 	# Match menus lock movement; pause patrol fairly until play resumes.
 	var choosing := coordinator.phase in [TaguanMatchCoordinator.MatchPhase.MAIBA_TAYA, TaguanMatchCoordinator.MatchPhase.SETUP, TaguanMatchCoordinator.MatchPhase.ROUND_OVER]
 	tanod.set_on_duty(cycle.is_curfew_active and not _resolving and not choosing)
-	var near_home := player.global_position.distance_to(home.get_front_door_position()) <= home_radius
-	_sign.text = "[E] Umuwi / Magpahinga" if near_home and cycle.is_curfew_active else "Bahay mo"
 
 
 func _on_interacted() -> void:

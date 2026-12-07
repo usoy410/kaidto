@@ -241,6 +241,7 @@ horizontal_alignment = 1
 [node name="ActionButtons" parent="." unique_id=306137685 instance=ExtResource("5_actbtn")]
 
 [node name="MovementController" parent="." instance=ExtResource("6_movctrl")]
+visible = false
 
 [node name="FastForwardButton" parent="." unique_id=982716301 instance=ExtResource("9_ffbtn")]
 unique_name_in_owner = true

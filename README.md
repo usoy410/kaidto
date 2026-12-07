@@ -1,7 +1,5 @@
 # Kaidto
 
-A 2D Isometric / Top-Down game developed with **Godot 4.7**.
-
 View the [crayon asset gallery](docs/art/crayon/README.md) for Kaidto's four-facing
 idle, walk and crouch artwork, an animated preview, and environment samples.
 Free diagonal movement remains supported. Open
@@ -136,7 +134,6 @@ res://
 │           ├── day_night_cycle.gd        # Modular CanvasModulate coordinator
 │           └── day_night_cycle.tscn
 ├── test/                                 # Automated headless verification suite
-├── .agent.md                             # AI agent project manifest and task ledger
 ├── icon.svg                              # Project logo
 └── project.godot                         # Godot engine project configuration
 ```
@@ -598,18 +595,17 @@ godot --editor
 
 ## Agawan Base
 
-Approach a playmate or Lino and press **E** or tap **Interact**. Choose
-**Talk** for a greeting or **Play → Agawan Base** to recruit them.
-Invited friends follow you while you round up the group. Invite all four
-playmates and Lino, who hangs out near the north court.
-Open **Play** again and select **Start Agawan Base**.
-Follow the Agawan Base trail sign north from the village loop. You can also
-start by pressing **Interact** anywhere on the court in the clearing.
-With all six ready, either entrance starts the match countdown.
-The Play menu also offers Taguan for playmates, with its night-time and
-Base Tree rules.
+Approach a playmate or Lino and press **E** or click **Interact**, then choose
+**Invite to Play**. The Play menu opens with the party count and available
+games. Choose **Keep inviting** to grow the same party, then reopen Play with
+the **Play** button or **G**. Friends follow you between games.
 
-- Move with **WASD**, the arrow keys, or the touch joystick.
+Agawan Base opens when all six players are ready, including Kaidto. You can
+also start it by pressing **E** on the north court. Regular playmates can play
+Taguan at night with at least three players. The Play menu uses the selected
+base or picks the nearest eligible tree.
+
+- Move with **WASD** or the arrow keys.
 - Press **Shift** for Sprint Burst and **Space** to Dodge Roll, or use the
   matching buttons. Both skills have cooldowns.
 - Open team orders with **Q** or the orders button. Choose **1** to Attack,
@@ -619,10 +615,9 @@ Base Tree rules.
   previous order.
 - Returning to your own base gives you a fresh tag when you leave. On contact,
   the player who left their base more recently can tag. Home bases are safe.
-  Take a route around the rocks, which block movement and tags. Nearby
-  opponents show **TAG** or **DANGER** based on tag priority. A tag briefly pauses play and shows
+  Take a route around the rocks, which block movement and tags. A green circle marks a runner you can tag. A red exclamation mark warns you when they can tag you. A tag briefly pauses play and shows
   who was tagged, then the camera follows them to a waiting line beside the
-  enemy tree. Touch a teammate marked **CAUGHT** to free them.
+  enemy tree. Touch a teammate marked with an X to free them.
 - Capture the enemy base or capture the entire opposing team to win.
   The match draws if time expires. Results award GMRC points to the barrio save.
 
@@ -631,22 +626,27 @@ the court rules, barrio invitations, and reward persistence.
 
 ## Tumbang Preso
 
-Approach any two playmates in the barrio and use **Interact → Play →
-Tumbang Preso**. Invited friends follow you. With three players ready, open
-**Play** again and select **Start Tumbang Preso**.
+Choose **Tumbang Preso** from the Play menu with three to six players, including
+Kaidto. Everyone tosses a slipper toward the toe line to begin. The farthest
+slipper from the line picks the first *tayá*.
 
-- Move with **WASD**, the arrow keys, or the touch joystick.
-- On your turn, drag away from the can and release to throw the slipper. The
-  dotted arc shows where it will land. Kaidto stands still while you aim.
-  Bring the drag back to its starting point to cancel. Press **F** or tap **Aim at can** for
-  a quick throw toward the can.
-- Pick up the highlighted slipper, then cross the highlighted chalk line. Use **Shift** to
+- Move with **WASD** or the arrow keys.
+- On your turn, drag opposite the target and release to throw. The dotted arc
+  shows where your *pamato* will land. Return the drag to its starting point to
+  cancel, or press **F** for a quick throw toward the current target.
+- Hitters throw from behind the toe line. Once you throw, you can cross to pick
+  up your highlighted slipper while others take their turns. If you miss, you
+  can stay behind the line and use a spare on your next turn. Use **Shift** to
   dash or **Space** to roll while retrieving, or tap the matching buttons.
-- If you become *taya*, stand near the fallen can to reset it. Once it is
-  upright, a brief warning gives the thrower time to run. Tag them after the
-  warning ends and before they cross the chalk line.
+- As *tayá*, let throws reach the can. Set a fallen can upright and carry it
+  back to the circle if it was knocked out. With the can upright, you can tag a
+  hitter who has touched their slipper and is still on the can side of the toe
+  line. The tagged hitter becomes *tayá*.
 - A close tag asks whether you felt the contact. Admitting it earns Honesty.
-  The three-minute round also tracks safe retrievals and awards GMRC points.
+  After three minutes, see your stats and GMRC rewards, then play again with
+  the same party or return to the barangay.
+
+The minigame follows the main [wikiHow Tumbang Preso rules](https://www.wikihow.com/Tumbang-Preso).
 
 Run `godot --headless --fixed-fps 60 --script test/test_tumbang_preso.gd`
 to check throwing, retrieval, role changes, and reward persistence.

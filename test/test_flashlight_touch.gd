@@ -35,6 +35,9 @@ func run():
 	var button: ActionButton = map.find_child("ActionButtons",true,false).flashlight_button
 	var at := button.get_global_rect().get_center()
 	var movement: MovementController = map.find_child("MovementController",true,false)
+	button.get_parent().show()
+	movement.show()
+	await process_frame
 	var move_at := movement.get_global_rect().get_center() + Vector2(25,0)
 	player.flashlight_toggled.connect(func(_on): transitions += 1)
 	for hour in [6.1,12.0,20.0]:

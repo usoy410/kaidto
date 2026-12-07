@@ -1,0 +1,542 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "assets/CREDITS.md#rounded-character-artwork",
+  "assets": [
+    {
+      "id": "kaidto",
+      "role": "Playable character",
+      "textures": [
+        "assets/sprites/characters/player/crayon/idle/kaidto_idle_down_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_down_00_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_down_01_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_down_02_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_down_03_v001.png",
+        "assets/sprites/characters/player/crayon/crouch/kaidto_crouch_down_v001.png",
+        "assets/sprites/characters/player/crayon/idle/kaidto_idle_left_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_left_00_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_left_01_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_left_02_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_left_03_v001.png",
+        "assets/sprites/characters/player/crayon/crouch/kaidto_crouch_left_v001.png",
+        "assets/sprites/characters/player/crayon/idle/kaidto_idle_right_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_right_00_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_right_01_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_right_02_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_right_03_v001.png",
+        "assets/sprites/characters/player/crayon/crouch/kaidto_crouch_right_v001.png",
+        "assets/sprites/characters/player/crayon/idle/kaidto_idle_up_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_up_00_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_up_01_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_up_02_v001.png",
+        "assets/sprites/characters/player/crayon/walk/kaidto_walk_up_03_v001.png",
+        "assets/sprites/characters/player/crayon/crouch/kaidto_crouch_up_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/south_0_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/south_1_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/south_2_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/west_0_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/west_1_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/west_2_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/east_0_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/east_1_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/east_2_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/north_0_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/north_1_v001.png",
+        "assets/sprites/characters/player/crayon/crouch_motion/north_2_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "128x128"
+        ],
+        "alpha": true,
+        "anchor": "Bottom center at y=116 in grounded poses",
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license.",
+        "prompt_or_source_record": "User-supplied pixel art reference and rounded silhouette study from OpenAI ImageGen. Final sprite rendered from project curves."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      },
+      "sprite_frames": "scenes/characters/common/kaidto_crayon_sprite_frames.tres"
+    },
+    {
+      "id": "junjun",
+      "role": "Playmate",
+      "textures": [
+        "assets/sprites/characters/playmates/crayon/junjun/south_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/south_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/south_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/west_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/west_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/west_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/east_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/east_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/east_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/north_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/north_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/north_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/south_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/south_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/south_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/west_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/west_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/west_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/east_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/east_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/east_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/north_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/north_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/junjun/crouch/north_2_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "128x128"
+        ],
+        "alpha": true,
+        "anchor": "Bottom center at y=116 in grounded poses",
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      },
+      "sprite_frames": "scenes/characters/common/junjun_crayon_sprite_frames.tres"
+    },
+    {
+      "id": "carlo",
+      "role": "Playmate",
+      "textures": [
+        "assets/sprites/characters/playmates/crayon/carlo/south_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/south_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/south_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/west_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/west_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/west_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/east_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/east_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/east_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/north_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/north_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/north_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/south_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/south_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/south_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/west_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/west_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/west_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/east_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/east_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/east_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/north_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/north_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carlo/crouch/north_2_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "128x128"
+        ],
+        "alpha": true,
+        "anchor": "Bottom center at y=116 in grounded poses",
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      },
+      "sprite_frames": "scenes/characters/common/carlo_crayon_sprite_frames.tres"
+    },
+    {
+      "id": "maya",
+      "role": "Playmate",
+      "textures": [
+        "assets/sprites/characters/playmates/crayon/maya/south_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/south_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/south_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/west_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/west_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/west_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/east_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/east_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/east_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/north_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/north_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/north_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/south_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/south_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/south_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/west_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/west_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/west_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/east_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/east_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/east_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/north_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/north_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/maya/crouch/north_2_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "128x128"
+        ],
+        "alpha": true,
+        "anchor": "Bottom center at y=116 in grounded poses",
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      },
+      "sprite_frames": "scenes/characters/common/maya_crayon_sprite_frames.tres"
+    },
+    {
+      "id": "carla",
+      "role": "Playmate",
+      "textures": [
+        "assets/sprites/characters/playmates/crayon/carla/south_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/south_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/south_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/west_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/west_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/west_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/east_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/east_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/east_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/north_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/north_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/north_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/south_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/south_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/south_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/west_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/west_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/west_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/east_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/east_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/east_2_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/north_0_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/north_1_v001.png",
+        "assets/sprites/characters/playmates/crayon/carla/crouch/north_2_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "128x128"
+        ],
+        "alpha": true,
+        "anchor": "Bottom center at y=116 in grounded poses",
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      },
+      "sprite_frames": "scenes/characters/common/carla_crayon_sprite_frames.tres"
+    },
+    {
+      "id": "lino",
+      "role": "Resident and minigame player",
+      "textures": [
+        "assets/sprites/characters/playmates/crayon/lino/lino_walk_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "288x512"
+        ],
+        "alpha": true,
+        "anchor": "Bottom center at y=116 in grounded poses",
+        "filtering": "linear",
+        "frame_grid": "3 columns by 4 rows, 96x128 per cell"
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      },
+      "sprite_frames": "scenes/characters/common/lino_animated_frames.tres"
+    },
+    {
+      "id": "tanod",
+      "role": "Neighborhood watch",
+      "textures": [
+        "assets/sprites/characters/tanod/crayon/south_0_v001.png",
+        "assets/sprites/characters/tanod/crayon/south_1_v001.png",
+        "assets/sprites/characters/tanod/crayon/south_2_v001.png",
+        "assets/sprites/characters/tanod/crayon/west_0_v001.png",
+        "assets/sprites/characters/tanod/crayon/west_1_v001.png",
+        "assets/sprites/characters/tanod/crayon/west_2_v001.png",
+        "assets/sprites/characters/tanod/crayon/east_0_v001.png",
+        "assets/sprites/characters/tanod/crayon/east_1_v001.png",
+        "assets/sprites/characters/tanod/crayon/east_2_v001.png",
+        "assets/sprites/characters/tanod/crayon/north_0_v001.png",
+        "assets/sprites/characters/tanod/crayon/north_1_v001.png",
+        "assets/sprites/characters/tanod/crayon/north_2_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "96x128"
+        ],
+        "alpha": true,
+        "anchor": "Bottom center at y=124 in grounded poses",
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      },
+      "sprite_frames": "scenes/characters/common/tanod_crayon_sprite_frames.tres"
+    },
+    {
+      "id": "aling_nena",
+      "role": "Resident",
+      "textures": [
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/south_0_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/south_1_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/south_2_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/east_0_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/east_1_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/east_2_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/west_0_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/west_1_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/west_2_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/north_0_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/north_1_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/aling_nena/north_2_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "96x128"
+        ],
+        "alpha": true,
+        "anchor": "Bottom center at y=124 in grounded poses",
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      },
+      "sprite_frames": "scenes/characters/common/aling_nena_animated_frames.tres"
+    },
+    {
+      "id": "mang_bert",
+      "role": "Resident",
+      "textures": [
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/south_0_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/south_1_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/south_2_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/west_0_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/west_1_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/west_2_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/east_0_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/east_1_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/east_2_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/north_0_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/north_1_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/mang_bert/north_2_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "96x128"
+        ],
+        "alpha": true,
+        "anchor": "Bottom center at y=124 in grounded poses",
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      },
+      "sprite_frames": "scenes/characters/common/mang_bert_animated_frames.tres"
+    },
+    {
+      "id": "yard_chicken",
+      "role": "Ambient animal",
+      "textures": [
+        "assets/sprites/characters/residents/crayon/animations/yard_chicken/east_0_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/yard_chicken/east_1_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/yard_chicken/east_2_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/yard_chicken/east_3_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/yard_chicken/east_4_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/yard_chicken/east_5_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/yard_chicken/east_fly_0_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/yard_chicken/east_fly_1_v001.png",
+        "assets/sprites/characters/residents/crayon/animations/yard_chicken/east_fly_2_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "48x40",
+          "64x64"
+        ],
+        "alpha": true,
+        "anchor": "Bottom center at y=37 in grounded poses",
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      },
+      "sprite_frames": "scenes/characters/common/yard_chicken_animated_frames.tres"
+    },
+    {
+      "id": "action-buttons",
+      "role": "Crouch, sprint and interact",
+      "textures": [
+        "assets/ui/crayon/crouch_button_v001.png",
+        "assets/ui/run_button.png",
+        "assets/ui/interact_button.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "256x256"
+        ],
+        "alpha": true
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license.",
+        "prompt_or_source_record": "Frame adapted from assets/raw/crayon/ui/flashlight_button_v001.png."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      }
+    },
+    {
+      "id": "stamina",
+      "role": "Stamina HUD",
+      "textures": [
+        "assets/ui/crayon/stamina_arm_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "256x256"
+        ],
+        "alpha": true
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      }
+    },
+    {
+      "id": "motion-sound",
+      "role": "Sound cue in the barrio and HUD",
+      "textures": [
+        "assets/sprites/effects/footstep.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "341x341"
+        ],
+        "alpha": true
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      }
+    },
+    {
+      "id": "maiba-taya",
+      "role": "Taob and Tihaya tokens",
+      "textures": [
+        "assets/ui/maiba_taya/hand_back.png",
+        "assets/ui/maiba_taya/palm.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "700x700"
+        ],
+        "alpha": true
+      },
+      "source": {
+        "kind": "authored",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "tools/art/export_rounded_characters.py and librsvg",
+        "license": "Original project contribution. No separate third-party asset license."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      }
+    },
+    {
+      "id": "title-cast",
+      "role": "Main menu cast and setting",
+      "textures": [
+        "assets/ui/crayon/menu/running_barkada_v001.png"
+      ],
+      "technical": {
+        "dimensions": [
+          "1536x1024"
+        ],
+        "alpha": false
+      },
+      "source": {
+        "kind": "image-generated-background-and-authored-characters",
+        "creator": "Kaidto project contribution",
+        "url_or_tool": "OpenAI ImageGen and tools/art/export_rounded_characters.py",
+        "license": "Uses existing Kaidto artwork and OpenAI-generated edits under the applicable OpenAI Terms of Use.",
+        "prompt_or_source_record": "Existing running_barkada_v001.png edited to clear the path, then composited with the rounded cast. Edit output exec-0e12ec36-07f7-42af-815d-e0629d6a0b9e.png."
+      },
+      "verification": {
+        "technical_checks_passed": true
+      }
+    }
+  ]
+}

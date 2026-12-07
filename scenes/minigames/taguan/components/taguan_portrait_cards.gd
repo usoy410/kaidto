@@ -18,12 +18,12 @@ static func face(texture: Texture2D) -> AtlasTexture:
 	var bounds := texture.get_image().get_used_rect()
 	var crop := AtlasTexture.new()
 	crop.atlas = texture
-	crop.region = Rect2(bounds.position, Vector2(bounds.size.x, roundf(bounds.size.y * 0.55)))
+	crop.region = Rect2(bounds.position, Vector2(bounds.size.x, roundf(bounds.size.y * 0.59)))
 	crop.filter_clip = true
 	faces[texture] = crop
 	return crop
 
-static func populate(panel: PanelContainer, actors: Array[Node2D]) -> Array[Control]:
+static func populate(panel: PanelContainer, actors: Array[Node2D], numbered := false) -> Array[Control]:
 	var cards: Array[Control] = []
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",6)
@@ -48,7 +48,8 @@ static func populate(panel: PanelContainer, actors: Array[Node2D]) -> Array[Cont
 		if sprite != null: portrait.texture = face(sprite.sprite_frames.get_frame_texture("south_idle",0))
 		column.add_child(portrait)
 		var label := Label.new()
-		label.text = MaibaTayaLogic._get_name(actor)
+		var title := MaibaTayaLogic._get_name(actor)
+		label.text = "%d  %s" % [cards.size() + 1, title] if numbered else title
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_override("font",preload("res://assets/fonts/PatrickHand-Regular.ttf"))
 		label.add_theme_font_size_override("font_size",16)

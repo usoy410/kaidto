@@ -114,8 +114,6 @@ func _init() -> void:
 	interactor._player_inside = player
 	player.global_position = junjun.global_position + Vector2(10, 0)
 	assert(coordinator.identification.submit(junjun,junjun), "Identify Jun-jun before interaction tag")
-	interactor._update_prompt_text()
-	assert(interactor.prompt_badge.text.contains("Bong Jun-jun"), "Prompt badge should display '[E] Bong Jun-jun!'")
 	# Model a real nearby interaction; a forged overlap must not tag a remote hider.
 	player.global_position = junjun.global_position + Vector2(10, 0)
 	interactor.interact(player)

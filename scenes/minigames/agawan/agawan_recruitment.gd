@@ -1,40 +1,33 @@
 extends Node
-## The barrio owns the roster. The court runs while exploration is paused.
+## Starts a court with the shared barrio party while exploration is paused.
 
 const Screen = preload("res://scenes/minigames/agawan/agawan_screen.gd")
 const PresoScreen = preload("res://scenes/minigames/tumbang/preso_screen.gd")
+const PresoMatch = preload("res://scenes/minigames/tumbang/preso_match.gd")
 
 @export var tumbang := false
 
 @onready var world := get_parent()
 @onready var player: Player = world.get_node("Player")
 @onready var taguan: TaguanMatchCoordinator = world.get_node("TaguanMatchCoordinator")
+@onready var party: PartyCompanions = world.get_node("PartyCompanions")
 
-var roster: Array[Node2D] = []
 var totals := {"cooperation": 0, "respect": 0}
 var court_screen: CanvasLayer
 @onready var game_name := "Tumbang Preso" if tumbang else "Agawan Base"
-@onready var party_size := 3 if tumbang else 6
+@onready var minimum_players := PresoMatch.MIN_PLAYERS if tumbang else PartyCompanions.MAX_PLAYERS
 
 func _ready() -> void:
 	if tumbang: totals = {"honesty": 0, "fair_play": 0, "sportsmanship": 0}
 
-func accepts(actor: Node2D) -> bool:
-	return actor is Playmate or (not tumbang and actor is BarrioResident and actor.agawan_playmate)
-
 func is_ready() -> bool:
-	return roster.size() + 1 == party_size
-
-func invite(actor: Node2D) -> void:
-	if is_ready() or not accepts(actor) or roster.has(actor): return
-	roster.append(actor)
-	if actor is Playmate: actor.interactor.show_dialogue("Tara, %s tayo!" % game_name)
-	else: actor.speak("Sali ako!")
+	return party.members().size() + 1 >= minimum_players
 
 func start_problem() -> String:
 	if not is_ready():
-		return "%d/%d players ready. Invite more players from the Play menu." % [roster.size() + 1, party_size]
-	if is_instance_valid(court_screen) or taguan.phase != TaguanMatchCoordinator.MatchPhase.IDLE:
+		return "%d/%d players ready. Invite more friends to play." % [party.members().size() + 1, minimum_players]
+	var other_game := world.get_node("AgawanRecruitment" if tumbang else "TumbangRecruitment")
+	if is_instance_valid(court_screen) or is_instance_valid(other_game.court_screen) or taguan.phase != TaguanMatchCoordinator.MatchPhase.IDLE:
 		return "Finish the current game first."
 	return ""
 
@@ -49,18 +42,19 @@ func _title(actor: Node2D) -> String:
 func _open_court() -> void:
 	var names: Array[String] = ["Kaidto" if tumbang else "You"]
 	var frames: Array[SpriteFrames] = [player.get_node("AnimatedSprite2D").sprite_frames]
-	for member in roster:
+	for member in party.members():
 		names.append(_title(member))
 		frames.append(member.animated_sprite.sprite_frames if member is Playmate else member.animation_frames)
 	court_screen = PresoScreen.new() if tumbang else Screen.new()
 	get_tree().root.add_child(court_screen)
 	court_screen.returned.connect(_return_to_barrio, CONNECT_ONE_SHOT)
-	court_screen.completed.connect(_award, CONNECT_ONE_SHOT)
+	court_screen.completed.connect(_award)
 	court_screen.setup(names, frames, false)
 	get_tree().paused = true
 
-func _return_to_barrio() -> void:
+func _return_to_barrio(ended: bool) -> void:
 	court_screen = null
+	if ended: party.disband()
 	get_tree().paused = false
 
 func _award(reward: Dictionary) -> void:

@@ -8,7 +8,7 @@ signal replay_requested
 signal leave_requested
 var title: Label
 var detail: Label
-var rounds: OptionButton
+var round_choice: OptionButton
 var primary: Button
 var leave: Button
 var mode := "setup"
@@ -41,16 +41,15 @@ func _build_controls() -> void:
 	detail = Label.new(); detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	detail.add_theme_font_size_override("font_size", 20)
 	column.add_child(detail)
-	rounds = OptionButton.new()
-	rounds.add_item("3 rounds", 3); rounds.add_item("5 rounds", 5)
-	rounds.custom_minimum_size.y = 44
-	column.add_child(rounds)
-	primary = Button.new(); primary.custom_minimum_size.y = 44
-	primary.pressed.connect(_on_primary)
-	column.add_child(primary)
-	leave = Button.new(); leave.text = "Bumalik sa barrio"; leave.custom_minimum_size.y = 44
-	leave.pressed.connect(func(): leave_requested.emit())
-	column.add_child(leave)
+	round_choice = OptionButton.new()
+	round_choice.add_item("3 rounds [3]", 3)
+	round_choice.add_item("5 rounds [5]", 5)
+	round_choice.custom_minimum_size.y = 42
+	round_choice.add_theme_font_override("font", MenuStyle.FONT)
+	round_choice.add_theme_font_size_override("font_size", 20)
+	column.add_child(round_choice)
+	primary = MenuStyle.action_button(column, "", _on_primary, true)
+	leave = MenuStyle.action_button(column, "", func(): leave_requested.emit())
 	hide()
 
 func show_setup() -> void:
@@ -58,15 +57,15 @@ func show_setup() -> void:
 	mode = "setup"
 	title.text = "TAGUAN"
 	detail.text = "Ilang rounds ang lalaruin?\nMaiba Taya muna para sa unang taya."
-	rounds.visible = true
-	primary.text = "Simulan ang Maiba Taya"
+	round_choice.show()
+	primary.text = "Simulan ang Maiba Taya [Enter]"
+	leave.text = "Bumalik sa barrio [Esc]"
 	show()
-	if primary.is_inside_tree(): primary.grab_focus()
 
 func show_results(series: TaguanSeries) -> void:
 	_build_controls()
 	mode = "final" if series.is_complete() else "round"
-	rounds.visible = false
+	round_choice.hide()
 	title.text = "TAPOS ANG LARO!" if mode == "final" else "ROUND %d / %d" % [series.round_number, series.round_limit]
 	var lines: Array[String] = []
 	for result in series.results:
@@ -82,12 +81,25 @@ func show_results(series: TaguanSeries) -> void:
 		lines.append("\nSusunod na taya: " + MaibaTayaLogic._get_name(series.next_seeker))
 		lines.append("Unang nahuli ang taya." if series.first_caught != null else "Walang nahuli — parehong taya.")
 	detail.text = "\n".join(lines)
-	primary.text = "Laro ulit" if mode == "final" else "Susunod na round"
+	primary.text = "Laro ulit [Enter]" if mode == "final" else "Susunod na round [Enter]"
+	leave.text = "Tapusin ang laro [Esc]"
 	show()
-	if primary.is_inside_tree(): primary.grab_focus()
 
 func _on_primary() -> void:
 	match mode:
-		"setup": start_requested.emit(rounds.get_selected_id())
+		"setup": start_requested.emit(round_choice.get_selected_id())
 		"round": next_requested.emit()
 		"final": replay_requested.emit()
+
+func _input(event: InputEvent) -> void:
+	if not (visible and event is InputEventKey and event.pressed and not event.echo): return
+	var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+	match key:
+		KEY_3, KEY_5:
+			if mode != "setup": return
+			round_choice.select(0 if key == KEY_3 else 1)
+		KEY_ENTER, KEY_KP_ENTER: _on_primary()
+		KEY_ESCAPE: leave_requested.emit()
+		_: return
+	get_viewport().set_input_as_handled()
+	get_window().set_input_as_handled()

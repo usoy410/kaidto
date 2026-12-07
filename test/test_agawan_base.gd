@@ -124,6 +124,7 @@ func run() -> void:
 		return
 	var world: Node = session.world
 	var recruiter: Node = world.get_node("AgawanRecruitment")
+	var shared_party := world.get_node("PartyCompanions") as PartyCompanions
 	var player: Node2D = world.get_node("Player")
 	var party := world.get_node("Playmates").get_children()
 	var lino: BarrioResident
@@ -131,12 +132,11 @@ func run() -> void:
 	for resident in world.get_node("BarrioLife").residents:
 		if resident.greeting_name == "Lino": lino = resident
 		if resident.greeting_name == "Mang Bert": bert = resident
-	check(is_instance_valid(lino) and recruiter.accepts(lino), "Lino is a visible recruit for Agawan Base.")
-	check(is_instance_valid(bert) and not recruiter.accepts(bert), "Mang Bert remains a resident and cannot be recruited.")
+	check(is_instance_valid(lino) and shared_party.accepts(lino), "Lino is a visible recruit for Agawan Base.")
+	check(is_instance_valid(bert) and not shared_party.accepts(bert), "Mang Bert remains a resident and cannot be recruited.")
 	if lino == null or bert == null:
 		quit(1)
 		return
-	check(not lino.is_in_group("playmates") and not world.get_node("TumbangRecruitment").accepts(lino), "The new recruit stays outside Taguan and Tumbang Preso rosters.")
 	for direction in ["south", "west", "east", "north"]:
 		check(lino.animation_frames.has_animation(direction + "_idle") and lino.animation_frames.get_frame_count(direction + "_walk") == 4, "Lino has an idle and walking animation facing " + direction)
 	party.append(lino)
@@ -154,20 +154,22 @@ func run() -> void:
 	for actor in party:
 		player.global_position = actor.global_position
 		player.interact()
-		choose(menu, "Play")
-		choose(menu, "Agawan Base")
-		check(not paused and menu.overlay == null and recruiter.roster.has(actor), "Selecting Agawan Base invites the friend and resumes exploration.")
-	check(recruiter.roster.size() == 5, "The Play menu recruits all five kids, including Lino.")
-	player.interact()
-	choose(menu, "Play")
+		choose(menu, "Invite to Play")
+		check(not paused and menu.overlay == null and shared_party.has_member(actor), "Inviting a child resumes the barrio without opening the game picker.")
+		if shared_party.members().size() < 5:
+			check(not recruiter.is_ready(), "Agawan Base stays locked below six players.")
+	check(shared_party.members().size() == 5, "The party includes all five kids, including Lino.")
+	var play_button := world.get_node("DayNightHUD/PlayButton") as Button
+	check(play_button.visible, "The play button is available after recruiting.")
+	play_button.pressed.emit()
 	await process_frame
 	await process_frame
 	var start_button: Button
 	for child in menu.content.get_children():
-		if child is Button and child.text == "Start Agawan Base":
+		if child is Button and child.text == "Agawan Base · 6/6":
 			start_button = child
 			break
-	check(start_button != null, "A full party shows Start Agawan Base.")
+	check(start_button != null and not start_button.disabled, "A full party can start Agawan Base.")
 	if start_button != null:
 		var motion := InputEventMouseMotion.new()
 		motion.position = start_button.get_global_rect().get_center()
@@ -191,7 +193,9 @@ func run() -> void:
 		return
 	await process_frame
 	await process_frame
-	check(screen.court.scale.x > 0.0 and screen.root_ui.size.x > 0.0, "Court HUD fits the game viewport.")
+	check(screen.field.size.is_equal_approx(root.get_visible_rect().size), "Court uses the full game viewport.")
+	check(screen.shortcuts.get_child_count() == 4, "Court shows its four action buttons.")
+	check(screen.root_ui.find_children("*", "MovementController", true, false).is_empty(), "Court has no on-screen movement pad.")
 	check(screen.stage == screen.Stage.COUNTDOWN, "Start launches the countdown directly.")
 	check(screen.state.runners[5].title == "Lino" and screen.court.sprites[5].sprite_frames == lino.animation_frames, "Agawan Base uses Lino’s sprite and name.")
 	screen.countdown = 0.0
@@ -201,18 +205,28 @@ func run() -> void:
 	shortcut.physical_keycode = KEY_Q
 	shortcut.pressed = true
 	root.push_input(shortcut)
-	check(screen.orders.visible and screen.rescue_button.disabled, "Q opens the orders menu and disables Rescue when Blue is free.")
+	check(screen.orders.visible and screen.rescue_button.disabled, "Q shows the orders and marks Rescue unavailable when Blue is free.")
 	shortcut = InputEventKey.new()
 	shortcut.physical_keycode = KEY_2
 	shortcut.pressed = true
 	root.push_input(shortcut)
 	check(screen.state.order == Match.Order.DEFEND and not screen.orders.visible, "Keyboard selection issues a team order.")
-	screen._pause()
+	screen.orders_button.pressed.emit()
+	screen.orders.get_child(0).pressed.emit()
+	check(screen.state.order == Match.Order.ATTACK and not screen.orders.visible, "The attack button issues an order.")
+	shortcut = InputEventKey.new()
+	shortcut.physical_keycode = KEY_ESCAPE
+	shortcut.pressed = true
+	root.push_input(shortcut)
 	var paused_time: float = screen.state.time_left
 	await physics_frame
 	await physics_frame
 	check(screen.stage == screen.Stage.PAUSED and screen.state.time_left == paused_time, "Pause stops the court clock.")
-	screen._pause()
+	shortcut = InputEventKey.new()
+	shortcut.physical_keycode = KEY_ENTER
+	shortcut.pressed = true
+	root.push_input(shortcut)
+	check(screen.stage == screen.Stage.LIVE, "Enter resumes the match.")
 	var controlled: Match.Runner = screen.state.runners[0]
 	var first_caught: Match.Runner = screen.state.runners[3]
 	var second_caught: Match.Runner = screen.state.runners[4]
@@ -233,7 +247,7 @@ func run() -> void:
 	check(screen.stage == screen.Stage.TAG and screen.feedback.text == "You tagged %s" % first_caught.title, "The tag pause identifies the player as You.")
 	check(screen._tag_caption(first_caught, controlled) == "Tagged by %s" % first_caught.title, "A tag on the player never displays a personal name.")
 	check(screen.timer_label.text == "05:00", "The match header shows the timer alone.")
-	check(not screen.controls.visible and screen.court.replay_target == first_caught, "The recap hides gameplay controls and focuses on the caught runner.")
+	check(not screen.shortcuts.visible and screen.court.replay_target == first_caught, "The recap hides keyboard hints and focuses on the caught runner.")
 	check(screen.court.tag_positions.get(first_caught) == first_contact, "The tag recap starts at the original point of contact.")
 	screen._physics_process(0.20)
 	check(screen.state.time_left == match_time and screen.court.scale.x > fitted_scale, "The camera zooms while match time is paused.")
@@ -246,13 +260,24 @@ func run() -> void:
 	check(screen.stage == screen.Stage.TAG and screen.feedback.text.contains(second_caught.title), "Simultaneous tags each show a recap.")
 	screen._physics_process(1.40)
 	check(screen.stage == screen.Stage.RESULT and screen.state.time_left == match_time and is_equal_approx(screen.court.scale.x, fitted_scale), "The last recap restores the court view and shows results.")
-	check(screen.controls.visible and screen.court.replay_target == null, "The usual presentation returns after the last recap.")
-	screen._return()
+	check(screen.shortcuts.visible and screen.court.replay_target == null, "The usual presentation returns after the last recap.")
+	var replay := InputEventKey.new()
+	replay.physical_keycode = KEY_F
+	replay.pressed = true
+	root.push_input(replay)
+	check(screen.stage == screen.Stage.COUNTDOWN and screen.state.winner == -2 and paused, "Keep playing starts a fresh Agawan Base match.")
+	check(screen.state.runners.size() == 6 and screen.state.runners[5].title == "Lino" and screen.state.tags == [0, 0], "Replay preserves the roster and resets match stats.")
+	screen.state._finish(0)
+	root.push_input(shortcut.duplicate())
 	await process_frame
 	check(not paused and player.position.distance_to(start) < 3.0, "Results return to the same barrio location.")
 	var data := WorldCheckpoint.read(session.save_path)
-	check(data.get("agawan_gmrc", {}).get("cooperation") == 10, "Match rewards are saved with the barrio checkpoint.")
+	check(data.get("agawan_gmrc", {}).get("cooperation") == 20, "Both matches award rewards saved with the barrio checkpoint.")
+	check(shared_party.members().is_empty() and not play_button.visible, "Ending a completed match disbands the party and hides Play.")
 	player.global_position = playground.global_position
+	player.interact()
+	check(not paused and recruiter.court_screen == null, "The court requires a fresh party after ending a match.")
+	for actor in party: shared_party.invite(actor)
 	player.interact()
 	check(paused and is_instance_valid(recruiter.court_screen), "Interact starts the game from inside the unlabelled court.")
 	if is_instance_valid(recruiter.court_screen): recruiter.court_screen._return()

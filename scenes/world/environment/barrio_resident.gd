@@ -6,7 +6,7 @@ var animation_frames: SpriteFrames
 var home := Vector2.ZERO
 var stops := PackedVector2Array()
 var chicken := false
-var agawan_playmate := false
+var party_playmate := false
 var greeting_name := "Aling Nena"
 var sprite: AnimatedSprite2D
 var bubble: Label
@@ -36,13 +36,15 @@ func _ready() -> void:
 	_set_pose(false)
 	if chicken: chicken_behavior = ChickenBehavior.new(self)
 	bubble = Label.new()
-	bubble.position = Vector2(-135, -145)
-	bubble.size = Vector2(270, 60)
+	bubble.position = Vector2(-105, -190)
+	bubble.size = Vector2(210, 70)
+	bubble.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bubble.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bubble.add_theme_font_size_override("font_size", 18)
-	bubble.add_theme_color_override("font_shadow_color", Color("382219"))
-	bubble.add_theme_constant_override("shadow_offset_x", 2)
-	bubble.add_theme_constant_override("shadow_offset_y", 2)
+	bubble.add_theme_color_override("font_color", MenuStyle.INK)
+	bubble.add_theme_stylebox_override("normal", MenuStyle.panel())
 	bubble.hide()
 	add_child(bubble)
 
@@ -58,6 +60,7 @@ func _physics_process(delta: float) -> void:
 		delta = _ambient_delta
 	_ambient_delta = 0.0
 	speaking = maxf(0.0, speaking - delta)
+	if speaking == 0.0 and bubble.visible: bubble.hide()
 	if _party_speed > 0.0:
 		_walk_route(delta, _party_speed)
 		return
@@ -149,7 +152,7 @@ func _set_pose(moving: bool, direction := Vector2.ZERO) -> void:
 		if not sprite.is_playing(): sprite.play()
 
 func greet() -> void:
-	if agawan_playmate:
+	if party_playmate:
 		speak("Kumusta? Tara, laro tayo!")
 		return
 	var hour := cycle.current_hour if cycle != null else 13.0

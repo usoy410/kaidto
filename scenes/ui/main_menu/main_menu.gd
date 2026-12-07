@@ -1,13 +1,12 @@
 extends Control
 
-var artwork: TextureRect
 var column: VBoxContainer
 var heading: Label
-var note: Label
 var continue_button: Button
 var start_button: Button
 var settings_layer: ColorRect
 var replace_dialog: ConfirmationDialog
+var launch_error: AcceptDialog
 var music: AudioStreamPlayer
 
 func _ready() -> void:
@@ -17,19 +16,16 @@ func _ready() -> void:
 	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(paper)
-	artwork = TextureRect.new()
-	artwork.texture = preload("res://assets/ui/crayon/menu/running_barkada_v001.png")
-	artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(artwork)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
 	column = VBoxContainer.new()
-	column.add_theme_constant_override("separation",10)
-	add_child(column)
-	column.add_child(MenuStyle.label("MGA LARO NG ATING KABATAAN",16))
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(column)
 	heading = MenuStyle.label("Kaidto",88)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(heading)
-	column.add_child(MenuStyle.label("Takbo. Tago. Tawanan.\nBalik tayo sa barrio.",21))
 	start_button = MenuStyle.button("Start Game",true)
 	start_button.pressed.connect(_start)
 	column.add_child(start_button)
@@ -45,16 +41,14 @@ func _ready() -> void:
 	quit.tooltip_text = "Close the browser tab to quit." if quit.disabled else ""
 	quit.pressed.connect(func(): get_tree().quit())
 	column.add_child(quit)
-	note = MenuStyle.label("",17)
-	note.custom_minimum_size.x = 250
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(note)
-	_refresh_note()
 	replace_dialog = ConfirmationDialog.new()
 	replace_dialog.title = "Start a new visit?"
 	replace_dialog.dialog_text = "This replaces your saved barrio visit and round history."
 	replace_dialog.confirmed.connect(func(): _launch(false))
 	add_child(replace_dialog)
+	launch_error = AcceptDialog.new()
+	launch_error.title = "Could not open the barrio"
+	add_child(launch_error)
 	GameSession.launch_failed.connect(_on_launch_failed)
 	music = AudioStreamPlayer.new()
 	var stream := preload("res://assets/audio/music/harana_at_daybreak.mp3").duplicate() as AudioStreamMP3
@@ -71,23 +65,11 @@ func _ready() -> void:
 
 func _layout() -> void:
 	var portrait := size.y > size.x
-	artwork.position = Vector2.ZERO
-	artwork.size = Vector2(size.x,minf(size.x*2.0/3.0,maxf(0,size.y-490))) if portrait else size
-	column.size.x = 270 if portrait else 250
-	column.position = Vector2((size.x-column.size.x)/2.0, artwork.size.y+8) if portrait else Vector2(maxf(28,(size.x-size.y*1.5)/2.0+32),maxf(20,size.y*0.065))
-	heading.add_theme_font_size_override("font_size",54 if portrait or size.y < 620 else 88)
-	column.add_theme_constant_override("separation",6 if portrait or size.y < 620 else 10)
-	column.set_deferred("size",Vector2(column.size.x,0))
-
-func _refresh_note() -> void:
-	var data := WorldCheckpoint.read(GameSession.save_path)
-	if data.is_empty():
-		note.text = "Your next childhood memory starts here."
-		continue_button.tooltip_text = "Start a game to create your first save."
-	else:
-		note.text = "Saved visit · Day %d" % data.day
-		if not data.match.is_empty() and not bool(data.match.get("over",false)):
-			note.text += "\nContinue restarts this round from counting."
+	var compact := size.y < 400
+	var small := portrait or size.y < 620
+	column.custom_minimum_size.x = 270 if portrait else 250
+	heading.add_theme_font_size_override("font_size", 38 if compact else (54 if small else 88))
+	column.add_theme_constant_override("separation", 4 if compact else (6 if small else 10))
 
 func _start() -> void:
 	if GameSession.has_save(): replace_dialog.popup_centered(Vector2i(420,160))
@@ -96,13 +78,13 @@ func _start() -> void:
 func _launch(resume: bool) -> void:
 	start_button.disabled = true
 	continue_button.disabled = true
-	note.text = "Pabalik sa barrio…"
 	GameSession.enter_world(resume)
 
 func _on_launch_failed(message: String) -> void:
-	note.text = message
 	start_button.disabled = false
 	continue_button.disabled = not GameSession.has_save()
+	launch_error.dialog_text = message
+	launch_error.popup_centered(Vector2i(420, 160))
 
 func _open_settings() -> void:
 	if is_instance_valid(settings_layer): return

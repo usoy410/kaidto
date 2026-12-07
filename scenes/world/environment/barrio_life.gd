@@ -18,7 +18,7 @@ func _build() -> void:
 
 	var lino := _add_resident("lino", "Lino", Vector2(205, -480), PackedVector2Array([Vector2(192, -495), Vector2(251, -475), Vector2(282, -505)]))
 	if lino != null:
-		lino.agawan_playmate = true
+		lino.party_playmate = true
 		lino.sprite.offset.y = -52.0
 
 func _add_resident(art: String, title: String, home: Vector2, stops: PackedVector2Array, chicken := false) -> BarrioResident:
@@ -48,7 +48,6 @@ func _process(_delta: float) -> void:
 	var nearest := 60.0
 	for resident in residents:
 		if resident.chicken: continue
-		if resident.speaking <= 0.0: resident.bubble.hide()
 		var distance := resident.global_position.distance_to(player.global_position)
 		if available and distance < nearest:
 			selected = resident
@@ -56,9 +55,6 @@ func _process(_delta: float) -> void:
 	# Existing game interactions take priority when their proximity areas overlap.
 	for kid in get_parent().get_node("Playmates").get_children():
 		if kid.global_position.distance_to(player.global_position) < 70.0: selected = null
-	if selected != null and selected.speaking <= 0.0:
-		selected.bubble.text = selected.greeting_name + " · Interact"
-		selected.bubble.show()
 
 func _interact() -> void:
 	if selected != null: selected.greet()
