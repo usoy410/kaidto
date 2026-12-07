@@ -51,10 +51,10 @@ func _init() -> void:
 	assert(circle_light == null, "Playmate must NOT contain PointLight2D circle light below feet (player only)")
 	assert(junjun.interactor.collision_mask == 3, "PlaymateInteractor must monitor layer 2 to detect Player")
 
-	# Proximity prompt verification
+	# Proximity detection
 	player.global_position = junjun.global_position + Vector2(30, 0)
 	junjun.interactor._physics_process(0.016)
-	assert(junjun.interactor.prompt_badge.visible == true, "Interaction prompt must show when player is within range")
+	assert(junjun.interactor._player_inside == player, "Interaction detects the player within range")
 	print("[PASS] Test 2: Feet light removed from NPC & reliable interaction detection (mask=3) verified")
 
 	# 3. Test Seeker Vision Cone Flashlight Light

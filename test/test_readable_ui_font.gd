@@ -28,11 +28,13 @@ func _run() -> void:
 	coordinator.hud.update_chant("Tagu-taguan, maliwanag ang buwan!")
 	coordinator.hud.update_status("Nakatago: 3\nLigtas: 0\nTaya: Kaidto")
 	var interactor: PlaymateInteractor = map.get_node("Playmates/Junjun/PlaymateInteractor")
+	_check(not interactor.dialogue_badge.visible, "Idle playmates have no dialogue label")
+	_check(not map.get_node("Playmates/Junjun/Nametag").visible, "Idle playmates have no visible nametag")
 	interactor.show_dialogue("Tara, Taguan tayo! Maghanap ka ng Base Tree!", 30.0)
 	await process_frame
 	await process_frame
 	var labels := map.find_children("*", "Label", true, false)
-	_check(labels.size() > 20, "Must exercise HUD, prompts, dialogue, and minigame text")
+	_check(labels.size() > 20, "Must exercise HUD, dialogue, and minigame text")
 	for label: Label in labels:
 		var font := label.label_settings.font if label.label_settings != null and label.label_settings.font != null else label.get_theme_font("font")
 		_check(font.resource_path == FONT_PATH, "%s uses a different font" % label.get_path())
@@ -49,12 +51,12 @@ func _run() -> void:
 		_check(label.get_minimum_size().x <= 316, "Taguan text must fit its banner")
 	print("[PASS] Notification wraps inside its frame and Taguan banner text fits")
 	var dialogue: Label = interactor.dialogue_badge
-	var prompt: Label = interactor.prompt_badge
-	_check(dialogue.size.y <= 70.1 and dialogue.get_line_count() >= 2, "Speech must fit the allocated multi-line bubble")
-	_check(dialogue.position.y + dialogue.size.y < prompt.position.y, "Speech must not overlap interaction prompt")
-	var name_label := map.get_node("Playmates/Junjun/Nametag") as Label
-	_check(prompt.position.y + prompt.size.y < name_label.position.y, "Prompt must not overlap NPC name")
-	print("[PASS] Multi-line speech, interaction prompt, and NPC name remain separated")
+	_check(dialogue.get_line_count() >= 2, "Speech supports multiple lines")
+	_check(dialogue.visible and dialogue.text.begins_with("Jun-jun:\n"), "Speaker name appears in active dialogue")
+	_check(dialogue.get_global_rect().end.y <= interactor.global_position.y - 105.0, "Dialogue stays above the sprite")
+	interactor.clear_dialogue()
+	_check(not dialogue.visible, "Closing dialogue also hides the speaker name")
+	print("[PASS] Names are visible only with dialogue")
 	map.free()
 	if failures == 0: print("ALL READABLE UI FONT TESTS PASSED")
 	quit(1 if failures else 0)

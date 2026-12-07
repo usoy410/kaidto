@@ -31,7 +31,7 @@ func run():
 				var image := texture.get_image()
 				if image.is_compressed(): image.decompress()
 				var box := image.get_used_rect()
-				check(box.position.x > 0 and box.position.y > 0 and box.end.x < expected.x and box.end.y < expected.y, "Complete head and feet inside frame")
+				check(box.position.x > 0 and box.position.y > 0 and box.end.x < expected.x and box.end.y < expected.y, "Complete silhouette inside frame")
 	for hour in [13.0,18.0]:
 		clock.set_time(hour)
 		var travelled := {}

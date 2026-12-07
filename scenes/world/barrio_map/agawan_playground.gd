@@ -7,7 +7,6 @@ const Ground = preload("res://scenes/minigames/agawan/agawan_ground.gd")
 const COURT_SCALE := 1.22
 const ENTRY := Vector2(0, 231) * COURT_SCALE
 const REACH := 56.0
-const TRAILHEAD := Vector2(152, -110)
 
 @onready var recruiter := get_parent().get_node("AgawanRecruitment")
 @onready var hud: DayNightHUD = get_parent().get_node("DayNightHUD")
@@ -32,14 +31,6 @@ func _ready() -> void:
 		collider.shape = shape
 		collider.position = layout.position + point * COURT_SCALE
 		rocks.add_child(collider)
-
-func _draw() -> void:
-	var at := to_local(TRAILHEAD)
-	var sign := Rect2(at - Vector2(83, 18), Vector2(166, 36))
-	draw_style_box(MenuStyle.panel(), sign)
-	var caption := "Agawan Base ↑"
-	var size := MenuStyle.FONT.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
-	draw_string(MenuStyle.FONT, at + Vector2(-size.x * 0.5, 7), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MenuStyle.INK)
 
 func try_interact(player: Player) -> bool:
 	var local_position := to_local(player.global_position)

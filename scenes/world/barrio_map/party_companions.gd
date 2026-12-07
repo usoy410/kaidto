@@ -1,6 +1,11 @@
+class_name PartyCompanions
 extends Node
-## Walk the invited minigame rosters alongside the player during exploration.
+## Owns the shared party and walks its members alongside the player.
 
+signal member_joined
+signal disbanded
+
+const MAX_PLAYERS := 6
 const UPDATE_INTERVAL := 0.20
 const ROW_DISTANCE := 33.0
 const FIRST_ROW := 44.0
@@ -8,34 +13,59 @@ const SIDE_DISTANCE := 23.0
 
 @onready var player: Player = $"../Player"
 @onready var taguan: TaguanMatchCoordinator = $"../TaguanMatchCoordinator"
-@onready var agawan: Node = $"../AgawanRecruitment"
-@onready var tumbang: Node = $"../TumbangRecruitment"
-
+var _invited: Array[Node2D] = []
 var _following: Array[Node2D] = []
 var _update_in := 0.0
 
 func is_following(member: Node2D) -> bool:
 	return _following.has(member)
 
+func accepts(member: Node2D) -> bool:
+	if not is_instance_valid(member): return false
+	return member is Playmate or (member is BarrioResident and member.party_playmate)
+
+func members() -> Array[Node2D]:
+	return _invited.filter(func(member: Node2D) -> bool: return is_instance_valid(member))
+
+func has_member(member: Node2D) -> bool:
+	return _invited.has(member)
+
+func invite(member: Node2D) -> bool:
+	if not accepts(member) or has_member(member) or members().size() + 1 >= MAX_PLAYERS:
+		return false
+	_invited.append(member)
+	member_joined.emit()
+	return true
+
+func disband() -> void:
+	taguan.clear_playmate_invitations()
+	for member in members():
+		if member is Playmate and member.is_invited: member.clear_invitation()
+		if _following.has(member): _release(member)
+	_following.clear()
+	_invited.clear()
+	disbanded.emit()
+
 func _physics_process(delta: float) -> void:
 	_update_in -= delta
 	if _update_in > 0.0: return
 	_update_in = UPDATE_INTERVAL
-	var members: Array[Node2D] = []
+	var companions: Array[Node2D] = []
 	var exploring := taguan.phase == TaguanMatchCoordinator.MatchPhase.IDLE
 	if exploring:
-		_collect(agawan.roster, members)
-		_collect(tumbang.roster, members)
+		for member in members():
+			if member.is_visible_in_tree() and (not member is Playmate or (member.taguan_state == Playmate.TaguanState.IDLE and not member.is_invited)):
+				companions.append(member)
 	for member in _following:
-		if is_instance_valid(member) and not members.has(member):
+		if is_instance_valid(member) and not companions.has(member):
 			_release(member)
-	_following = members
-	if members.is_empty(): return
+	_following = companions
+	if companions.is_empty(): return
 
 	var heading := Direction8.to_vector(player.facing_direction)
 	var space := player.get_world_2d().direct_space_state
-	for slot in members.size():
-		var member := members[slot]
+	for slot in companions.size():
+		var member := companions[slot]
 		var row := FIRST_ROW + ROW_DISTANCE * floorf(slot / 2.0)
 		var side := -SIDE_DISTANCE if slot % 2 == 0 else SIDE_DISTANCE
 		var trailing := player.global_position - heading * row
@@ -47,15 +77,6 @@ func _physics_process(delta: float) -> void:
 		if not PlaymatePathPlanner.is_segment_clear(player.global_position, goal, space):
 			goal = member.global_position
 		_follow(member, goal)
-
-func _collect(roster: Array[Node2D], members: Array[Node2D]) -> void:
-	for member in roster:
-		if not is_instance_valid(member) or not member.is_visible_in_tree() or members.has(member):
-			continue
-		if member is Playmate and (member.taguan_state != Playmate.TaguanState.IDLE or member.is_invited):
-			# A Taguan invitation keeps its existing peer and base-tree behavior.
-			continue
-		members.append(member)
 
 func _follow(member: Node2D, goal: Vector2) -> void:
 	var distance := member.global_position.distance_to(goal)

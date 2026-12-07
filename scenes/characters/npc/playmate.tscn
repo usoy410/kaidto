@@ -38,6 +38,7 @@ position = Vector2(-1, -9)
 shape = SubResource("CapsuleShape2D_playmate")
 
 [node name="Nametag" type="Label" parent="." unique_id=509182743]
+visible = false
 offset_left = -40.0
 offset_top = -112.0
 offset_right = 40.0

@@ -26,7 +26,7 @@ var playmate_name: String = "Jun-jun"
 var playmate_color: Color = Color.WHITE
 
 ## Whether to render the floating retro nametag above the character.
-var show_nametag: bool = true
+var show_nametag: bool = false
 
 
 ## Applies preset color, name, and speeds to the navigator for the selected archetype.

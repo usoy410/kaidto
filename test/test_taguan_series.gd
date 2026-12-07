@@ -2,6 +2,12 @@ extends SceneTree
 
 func _init(): call_deferred("run")
 
+func press(key: Key):
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = true
+	root.push_input(event)
+
 func run():
 	var map = load("res://scenes/world/barrio_map/barrio_map.tscn").instantiate()
 	root.add_child(map)
@@ -18,13 +24,15 @@ func run():
 		kid.set_physics_process(false)
 		kid.wander_controller.set_physics_process(false)
 	for limit in [3, 5]:
+		var party := map.get_node("PartyCompanions") as PartyCompanions
+		for kid in kids: party.invite(kid)
 		coord.active_base = base
 		coord.invited_playmates.assign(kids)
 		coord._trigger_game_start_from_base(player)
 		assert(coord.phase == coord.MatchPhase.SETUP)
 		assert(coord.series_panel.visible and not player.is_physics_processing())
-		coord.series_panel.rounds.select(1 if limit == 5 else 0)
-		coord.series_panel.primary.pressed.emit()
+		press(KEY_5 if limit == 5 else KEY_3)
+		press(KEY_ENTER)
 		assert(coord.series.round_limit == limit and coord.phase == coord.MatchPhase.MAIBA_TAYA)
 		# Deterministically select the first seeker after checking setup -> Maiba.
 		coord.start_match(base, kids[0], participants)
@@ -51,7 +59,7 @@ func run():
 			assert(coord.series.results.size() == index, "Duplicate result signals cannot append twice")
 			if index < limit:
 				var next = coord.series.next_seeker
-				coord.series_panel.primary.pressed.emit()
+				press(KEY_ENTER)
 				assert(coord.taya == next and coord.phase == coord.MatchPhase.COUNTING)
 				assert(coord.caught_hiders.is_empty() and coord.saved_hiders.is_empty())
 				assert(coord.series.first_caught == null)
@@ -59,11 +67,16 @@ func run():
 		assert(coord.series_panel.mode == "final")
 		coord.advance_round()
 		assert(coord.series.round_number == limit, "No extra round after match end")
-		coord.series_panel.primary.pressed.emit()
-		assert(coord.phase == coord.MatchPhase.SETUP and coord.series.results.is_empty())
-		coord.confirm_series_setup(3)
-		assert(coord.phase == coord.MatchPhase.MAIBA_TAYA, "Replay chooses a fresh first seeker")
-		coord.cancel_match()
+		if limit == 3:
+			press(KEY_ENTER)
+			assert(coord.phase == coord.MatchPhase.SETUP and coord.series.results.is_empty())
+			assert(party.members().size() == kids.size(), "Replay keeps the same playmates")
+			coord.confirm_series_setup(3)
+			assert(coord.phase == coord.MatchPhase.MAIBA_TAYA, "Replay chooses a fresh first seeker")
+			coord.cancel_match()
+		else:
+			press(KEY_ESCAPE)
+		assert(party.members().is_empty(), "Ending Taguan disbands the party")
 		assert(coord.phase == coord.MatchPhase.IDLE and not coord.series_panel.visible)
 		assert(player.is_physics_processing() and coord.series.round_number == 0)
 	# Save All specifically clears caught roster, but must preserve first-catch succession.

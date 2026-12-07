@@ -24,7 +24,8 @@ func run():
 					sprite.frame = frame
 					held.sync_pose()
 					assert(held.visible)
-					assert(Rect2(0,0,128,128).encloses(held.hand_texture.region), "Hand crop remains within source frame")
+					assert(held.get_child_count() == 1, "Only the flashlight prop is drawn")
+					assert(held.position.y == (-16 if pose.begins_with("crouch") else -23), "Flashlight follows torso height")
 					assert(held.lamp.global_position.distance_to(held.to_global(Vector2(18,0))) < 0.01, "Beam starts at lens")
 					assert(held.show_behind_parent == (facing == "north"))
 	player.flashlight_equipped = false

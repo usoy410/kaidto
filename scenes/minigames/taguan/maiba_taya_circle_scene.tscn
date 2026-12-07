@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/minigames/taguan/maiba_taya_circle_scene.gd" id="1_circle_script"]
+
 [ext_resource type="Texture2D" path="res://assets/ui/maiba_taya/hand_back.png" id="2_hand_back"]
 [ext_resource type="Texture2D" path="res://assets/ui/maiba_taya/palm.png" id="3_palm"]
 
@@ -20,7 +21,7 @@ outline_size = 1
 outline_color = Color(0.12, 0.08, 0.04, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_btn"]
-font_size = 14
+font_size = 20
 font_color = Color(1, 0.96, 0.88, 1)
 outline_size = 1
 outline_color = Color(0.15, 0.1, 0.05, 1)
@@ -124,6 +125,7 @@ alignment = 1
 [node name="BtnPalmDown" type="TextureButton" parent="BottomBar/ChoicesContainer/DownBox"]
 custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
+focus_mode = 0
 pivot_offset = Vector2(34, 34)
 texture_normal = ExtResource("2_hand_back")
 ignore_texture_size = true
@@ -131,7 +133,7 @@ stretch_mode = 5
 
 [node name="LabelDown" type="Label" parent="BottomBar/ChoicesContainer/DownBox"]
 layout_mode = 2
-text = "Taob (Down)"
+text = "1  Taob (Down)"
 label_settings = SubResource("LabelSettings_btn")
 horizontal_alignment = 1
 
@@ -142,6 +144,7 @@ alignment = 1
 [node name="BtnPalmUp" type="TextureButton" parent="BottomBar/ChoicesContainer/UpBox"]
 custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
+focus_mode = 0
 pivot_offset = Vector2(34, 34)
 texture_normal = ExtResource("3_palm")
 ignore_texture_size = true
@@ -149,6 +152,6 @@ stretch_mode = 5
 
 [node name="LabelUp" type="Label" parent="BottomBar/ChoicesContainer/UpBox"]
 layout_mode = 2
-text = "Tihaya (Up)"
+text = "2  Tihaya (Up)"
 label_settings = SubResource("LabelSettings_btn")
 horizontal_alignment = 1

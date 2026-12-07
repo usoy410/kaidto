@@ -5,18 +5,17 @@ func check(ok: bool, text: String):
 	if not ok:
 		failures += 1
 		push_error(text)
-func touch(index: int, at: Vector2, down: bool):
-	var event := InputEventScreenTouch.new()
-	event.index = index
-	event.position = at * Vector2(root.size) / root.get_visible_rect().size
-	event.pressed = down
+func press(key: Key):
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = true
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
-func tap(at: Vector2, index := 0):
-	touch(index,at,true)
-	await process_frame
-	touch(index,at,false)
-	await process_frame
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 func run():
 	var values := GamePreferences.load_values()
 	values.graphics = 1
@@ -35,8 +34,10 @@ func run():
 	check(presentation.world_viewport.find_world_2d() != root.find_world_2d(),"World canvas is isolated so it is not drawn twice")
 	var map = presentation.world
 	var player: Player = map.get_node("Player")
-	var button = map.find_child("ActionButtons",true,false).flashlight_button
-	var movement = map.find_child("MovementController",true,false)
+	var hud = map.get_node("DayNightHUD")
+	check(not hud.get_node("MovementController").visible, "Gameplay hides the movement pad")
+	for control in ["ActionButtons", "FastForwardButton", "CrouchButton"]:
+		check(hud.get_node(control).visible, "Gameplay shows " + control)
 	for quality in 3:
 		GraphicsProfile.selected = quality
 		presentation.resize_world()
@@ -45,23 +46,20 @@ func run():
 		check(map.get_node("DayNightHUD").custom_viewport == root,"HUD draws in full-resolution root")
 		check(presentation.world_viewport.get_visible_rect().size == root.get_visible_rect().size,"World and HUD keep the same logical coordinates")
 		var old := player.is_flashlight_on()
-		var move_at: Vector2 = movement.get_global_rect().get_center()+Vector2(25,0)
-		touch(0,move_at,true)
-		await tap(button.get_global_rect().get_center(),1)
-		check(player.is_flashlight_on() != old,"Second-finger flashlight toggles at every scale")
-		check(player.touch_movement_vector.length()>0,"Joystick survives second-finger input")
-		touch(0,move_at,false)
+		press(KEY_F)
 		await process_frame
+		check(player.is_flashlight_on() != old,"Keyboard flashlight toggles at every scale")
 	var session = root.get_node("GameSession")
 	session.world = map
 	session._build_pause_menu()
 	await process_frame
 	await process_frame
-	await tap(session.pause_layer.get_node("PauseButton").get_global_rect().get_center())
-	check(paused,"Pause input reaches custom viewport HUD")
-	var resume = session.pause_panel.find_children("*","Button",true,false)[0]
-	await tap(resume.get_global_rect().get_center())
-	check(not paused,"Resume remains interactive while world is paused")
+	press(KEY_ESCAPE)
+	await process_frame
+	check(paused,"Escape pauses from the root viewport")
+	press(KEY_ESCAPE)
+	await process_frame
+	check(not paused,"Escape resumes the world")
 	paused = false
 	# Cosmetic pausing must not disable active participants' physics or navigation.
 	var kid: Playmate = map.get_node("Playmates").get_child(0)
@@ -73,7 +71,7 @@ func run():
 	kid.global_position = player.global_position
 	kid._update_animation()
 	check(kid.animated_sprite.is_playing(),"Animation resumes near camera")
-	# Hold-and-drag uses _input coordinates, not only GUI button coordinates.
+	# The portrait keyboard picker works across the full-resolution HUD and scaled world.
 	var coord: TaguanMatchCoordinator = map.get_node("TaguanMatchCoordinator")
 	var other: Playmate = map.get_node("Playmates").get_child(1)
 	for node in [player,kid,other,coord]: node.set_physics_process(false)
@@ -98,14 +96,19 @@ func run():
 		await physics_frame
 		await process_frame
 		var ui: TaguanIdentifyControl = coord.get_node("CanvasLayer/IdentifyControl")
-		touch(0,ui.action.get_global_rect().get_center(),true)
+		check(ui.action.visible, "Identify shows its action button")
+		press(KEY_K)
 		await process_frame
+		check(ui.popup.visible, "K opens portrait picker at every resolution")
+		press(KEY_ESCAPE)
 		await process_frame
-		check(ui.popup.visible,"Hold opens portrait picker at every resolution")
+		check(not ui.popup.visible and not paused, "Escape closes the picker without pausing")
+		press(KEY_K)
+		await process_frame
 		if ui.cards.size() > 0:
-			touch(0,ui.cards[0].get_global_rect().get_center(),false)
+			press(KEY_1)
 			await process_frame
-			check(coord.identification.identified.has(kid),"Portrait release coordinates match sharp HUD at every resolution")
+			check(coord.identification.identified.has(kid), "Number key identifies the selected portrait at every resolution")
 		coord.cancel_match()
 	var resident: BarrioResident = map.get_node("BarrioLife").residents[0]
 	GraphicsProfile.selected = 0

@@ -6,7 +6,7 @@ extends SceneTree
 ## 1. Algorithmic resolution of palm up vs palm down choices.
 ## 2. Minority candidate reduction (the unique one(s) remain, majority safe).
 ## 3. Tie handling (all same or equal 2v2 split results in re-roll).
-## 4. UI scene instantiation, buttons, and participant cards.
+## 4. UI scene instantiation, keyboard choices, and participant cards.
 ## 5. Match Coordinator integration: Selecting base launches Maiba Taya,
 ##    and choosing the unique one assigns Seeker and starts Taguan.
 
@@ -17,6 +17,9 @@ const HUDScript = preload("res://scenes/minigames/taguan/maiba_taya_hud.gd")
 
 
 func _init() -> void:
+	call_deferred("run")
+
+func run() -> void:
 	print("\n--- Running Maiba Taya Seeker Selection Verification ---\n")
 
 	# =========================================================================
@@ -127,31 +130,29 @@ func _init() -> void:
 	assert(circle_scene != null, "Failed to load maiba_taya_circle_scene.tscn")
 	var maiba_circle: Control = circle_scene.instantiate()
 	root.add_child(maiba_circle)
-	maiba_circle._ready()
 
-	assert(maiba_circle.btn_palm_down != null, "BtnPalmDown must exist")
-	assert(maiba_circle.btn_palm_up != null, "BtnPalmUp must exist")
+	assert(maiba_circle.down_button != null and maiba_circle.up_button != null, "Choice screen has both action buttons")
 
 	maiba_circle.setup_participants(candidates, candidates)
 	assert(maiba_circle.hands_pivot.get_child_count() == 4, "Should have 4 radial hand instances for participants")
 
-	# Verify hands start with back_hand texture and point inwards towards center (pointing at each other)
-	var first_hand: TextureRect = maiba_circle.hands_pivot.get_child(0).get_node("HandIcon")
-	assert(first_hand != null, "HandIcon child must exist")
-	assert(first_hand.texture.resource_path.contains("hand_back"), "Hands should start as hand_back")
-	# Hand 0 (top, angle = -PI/2): rotation should be approx PI or -PI (facing downwards into center)
-	assert(is_equal_approx(abs(first_hand.rotation), PI), "Top hand should point downwards towards circle center")
-	var second_hand: TextureRect = maiba_circle.hands_pivot.get_child(1).get_node("HandIcon")
-	# Hand 1 (right, angle = 0): rotation should be approx -PI/2 (facing leftwards into center)
-	assert(is_equal_approx(second_hand.rotation, -PI * 0.5), "Right hand should point leftwards towards circle center")
+	for slot in maiba_circle.hands_pivot.get_children():
+		var token := slot.get_node("HandIcon") as TextureRect
+		assert(token.texture.resource_path.contains("hand_back"), "Tokens start with the Taob artwork")
+		assert(is_zero_approx(token.rotation), "Choice arrows stay upright around the circle")
+		assert(is_equal_approx(slot.position.length(), maiba_circle.circle_radius), "Tokens retain their circular layout")
 
 	maiba_circle.show_selection_prompt(true, 1)
 	assert(maiba_circle.visible == true, "HUD should be visible")
-	assert(maiba_circle.choices_bar.visible == true, "Choices buttons must be visible for player candidate")
+	assert(maiba_circle.choices_bar.visible == true, "Keyboard prompts must be visible for player candidate")
+	var submitted := [-1]
+	maiba_circle.player_choice_selected.connect(func(value: int): submitted[0] = value)
+	maiba_circle.down_button.pressed.emit()
+	assert(submitted[0] == LogicScript.PALM_DOWN and not maiba_circle.choices_bar.visible, "Clicking Taob registers a choice")
 
 	maiba_circle.display_round_result(res_1, candidates)
 	assert(maiba_circle.subtitle_label.text.contains("Naiba si Maya"), "Subtitle should announce unique candidate")
-	print("[PASS] Test 5: MaibaTayaCircleScene displays inward pointing radial hands, palm buttons, and flip outcomes")
+	print("[PASS] Test 5: MaibaTayaCircleScene displays choice tokens, keyboard prompts, and flip outcomes")
 	maiba_circle.setup_participants(res_narrow.remaining, five_cand)
 	assert(maiba_circle.hands_pivot.get_child_count() == 5, "Everyone returns on the retry")
 	maiba_circle.setup_participants(res_final.remaining, five_cand)
@@ -193,8 +194,11 @@ func _init() -> void:
 	assert(coord.maiba_candidates.size() == 4, "Should register 4 initial candidates")
 	assert(mock_gameplay_hud.visible == false, "Gameplay HUD should be hidden during Maiba Taya selection")
 
-	# Simulate player clicking Palm Up
-	coord._on_maiba_player_choice(LogicScript.PALM_UP)
+	# Select Tihaya with the displayed shortcut.
+	var choice := InputEventKey.new()
+	choice.physical_keycode = KEY_2
+	choice.pressed = true
+	root.push_input(choice)
 	# Either resolved or repeated depending on randomized NPC choices
 	assert(coord.phase == CoordinatorScript.MatchPhase.MAIBA_TAYA or coord.phase == CoordinatorScript.MatchPhase.COUNTING,
 		"Phase should remain MAIBA_TAYA or transition to COUNTING")

@@ -8,6 +8,7 @@ const REACH := 72.0
 @onready var taguan: TaguanMatchCoordinator = world.get_node("TaguanMatchCoordinator")
 @onready var agawan: Node = world.get_node("AgawanRecruitment")
 @onready var tumbang: Node = world.get_node("TumbangRecruitment")
+@onready var party: PartyCompanions = world.get_node("PartyCompanions")
 
 var actor: Node2D
 var overlay: CanvasLayer
@@ -16,6 +17,16 @@ var content: VBoxContainer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var play_button := MenuStyle.action_button(world.get_node("DayNightHUD"), "Play [G]", _open_party)
+	play_button.name = "PlayButton"
+	play_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	play_button.offset_left = -137
+	play_button.offset_right = -24
+	play_button.offset_top = 88
+	play_button.offset_bottom = 130
+	play_button.visible = not party.members().is_empty()
+	party.member_joined.connect(play_button.show)
+	party.disbanded.connect(play_button.hide)
 
 func handles_playmates() -> bool:
 	return taguan.phase == TaguanMatchCoordinator.MatchPhase.IDLE
@@ -24,15 +35,14 @@ func try_open() -> bool:
 	if is_instance_valid(overlay): return true
 	if not handles_playmates() or get_tree().paused: return false
 	var candidates := world.get_node("Playmates").get_children()
-	var companions := world.get_node_or_null("PartyCompanions")
 	for resident in world.get_node("BarrioLife").residents:
-		if agawan.accepts(resident): candidates.append(resident)
+		if party.accepts(resident): candidates.append(resident)
 	var distance := REACH
 	for candidate in candidates:
 		if not candidate.is_visible_in_tree(): continue
 		var gap: float = player.global_position.distance_to(candidate.global_position)
 		# Leave room to approach someone new while companions stand nearby.
-		if companions != null and companions.is_following(candidate) and gap > 34.0: continue
+		if party.is_following(candidate) and gap > 34.0: continue
 		if gap < distance:
 			distance = gap
 			actor = candidate
@@ -46,6 +56,11 @@ func try_open() -> bool:
 	_open()
 	_show_actions()
 	return true
+
+func _open_party() -> void:
+	if is_instance_valid(overlay) or not handles_playmates() or get_tree().paused or party.members().is_empty(): return
+	_open()
+	_show_games()
 
 func _open() -> void:
 	overlay = CanvasLayer.new()
@@ -89,7 +104,8 @@ func _choice(caption: String, action: Callable, primary := false) -> Button:
 func _show_actions() -> void:
 	_page(actor.playmate_name if actor is Playmate else actor.greeting_name)
 	_choice("Talk", _talk)
-	_choice("Play", _show_games, true)
+	if not party.has_member(actor):
+		_choice("Invite to Play", _invite, true)
 	_choice("Close", _close)
 
 func _talk() -> void:
@@ -101,27 +117,32 @@ func _talk() -> void:
 		contact.greet()
 
 func _show_games() -> void:
-	_page("Play")
-	if actor is Playmate:
-		var caption := "Taguan" if actor.interactor.is_night_time() else "Taguan · After 6 PM"
-		_choice(caption, _invite_taguan)
-	for game in [agawan, tumbang]:
-		if game.is_ready():
-			_choice("Start %s" % game.game_name, _start.bind(game), true)
-		elif game.accepts(actor):
-			var button := _choice("%s · %d/%d" % [game.game_name, game.roster.size() + 1, game.party_size], _invite.bind(game))
-			button.disabled = game.roster.has(actor)
-	_choice("Back", _show_actions)
+	var count := party.members().size() + 1
+	_page("Play", "Party · %d/%d players" % [count, PartyCompanions.MAX_PLAYERS])
+	_choice("Agawan Base · %d/%d" % [count, agawan.minimum_players], _start.bind(agawan), agawan.is_ready()).disabled = not agawan.is_ready()
+	_choice("Tumbang Preso · 3–6 players", _start.bind(tumbang), tumbang.is_ready()).disabled = not tumbang.is_ready()
+	var taguan_count := taguan.invited_party_playmates().size() + 1
+	var night := taguan.is_night_time()
+	var taguan_ready := night and taguan_count >= taguan.MIN_PLAYERS
+	var taguan_caption := "Taguan · After 6 PM"
+	if night:
+		taguan_caption = "Taguan · %d players" % taguan_count if taguan_ready else "Taguan · %d/%d" % [taguan_count, taguan.MIN_PLAYERS]
+	_choice(taguan_caption, _start_taguan, taguan_ready).disabled = not taguan_ready
+	_choice("Keep inviting" if count < PartyCompanions.MAX_PLAYERS else "Close", _close)
 
-func _invite_taguan() -> void:
-	var playmate := actor as Playmate
+func _invite() -> void:
+	if not party.invite(actor):
+		_page("Party is full", "Up to %d players can play together." % PartyCompanions.MAX_PLAYERS)
+		_choice("Close", _close)
+		return
+	var recruit := actor
 	_close()
-	playmate.interactor.interact(player)
+	if recruit is Playmate: recruit.interactor.show_dialogue("Sali ako!")
+	else: recruit.speak("Sali ako!")
 
-func _invite(game: Node) -> void:
-	var contact := actor
-	_close()
-	game.invite(contact)
+func _start_taguan() -> void:
+	if taguan.start_from_party(player):
+		_close()
 
 func _start(game: Node) -> void:
 	if game.start_match(true):
@@ -143,6 +164,11 @@ func _input(event: InputEvent) -> void:
 	if is_instance_valid(overlay) and event.is_action_pressed("ui_cancel"):
 		get_tree().root.set_input_as_handled()
 		_close()
+	elif event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode) == KEY_G:
+		_open_party()
+		if is_instance_valid(overlay):
+			get_viewport().set_input_as_handled()
+			get_window().set_input_as_handled()
 
 func _exit_tree() -> void:
 	_close()

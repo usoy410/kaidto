@@ -166,6 +166,12 @@ var _is_invited: bool = false
 var _patrol_locations: Array[Vector2] = []
 
 
+func clear_invitation() -> void:
+	is_invited = false
+	if wander_controller != null: wander_controller.cancel_peer_invitation()
+	stop_movement()
+
+
 func _init() -> void:
 	navigator.reached_target.connect(func(pos: Vector2) -> void: reached_target.emit(pos))
 	navigator.stuck_detected.connect(func(pos: Vector2, norm: Vector2) -> void: stuck_detected.emit(pos, norm))

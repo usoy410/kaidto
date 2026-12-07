@@ -18,7 +18,6 @@ config/icon="res://icon.svg"
 [autoload]
 
 LightCompatibility="*res://scenes/world/environment/light_compatibility.gd"
-
 GameSession="*res://scenes/session/game_session.gd"
 
 [display]
@@ -104,10 +103,9 @@ pointing/emulate_touch_from_mouse=true
 
 [rendering]
 
-textures/vram_compression/import_etc2_astc=true
-
 textures/canvas_textures/default_texture_filter=2
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.956863, 0.917647, 0.839216, 1)

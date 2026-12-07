@@ -21,14 +21,18 @@ func run():
 	current_scene = menu
 	await process_frame
 	check(menu.continue_button.disabled,"Continue disabled without valid save")
-	root.size = Vector2i(480,854)
-	await process_frame
-	await process_frame
-	menu._layout()
-	await process_frame
-	await process_frame
-	check(menu.column.get_global_rect().end.y < root.size.y, "Portrait menu fits on screen")
-	check(menu.start_button.size.y >= 48, "Portrait buttons retain touch-friendly height")
+	check(menu.column.get_child_count() == 5 and menu.heading.text == "Kaidto", "Menu contains only the title and four buttons")
+	for viewport_size in [Vector2i(1080,720), Vector2i(480,854), Vector2i(640,360)]:
+		root.size = viewport_size
+		await process_frame
+		await process_frame
+		var bounds: Rect2 = menu.column.get_global_rect()
+		check(Rect2(Vector2.ZERO, Vector2(root.size)).encloses(bounds), "Menu fits at %s" % viewport_size)
+		check(bounds.get_center().distance_to(Vector2(root.size) * 0.5) < 2.0, "Menu is centered at %s" % viewport_size)
+		check(menu.start_button.size.y >= 48, "Buttons retain touch-friendly height")
+		for control in menu.column.get_children():
+			if control is Button:
+				check(absf(control.get_global_rect().get_center().x - root.size.x * 0.5) < 2.0, "Each button is horizontally centered")
 	root.size = Vector2i(1080,720)
 	await process_frame
 	menu._open_settings()
@@ -76,14 +80,17 @@ func run():
 	check(session.save_now() == OK,"Active round checkpoint writes")
 	data = WorldCheckpoint.read(SAVE)
 	check(data.match.round == 2 and data.match.limit == 5 and data.match.results.size() == 1,"Completed history survives current-round checkpoint")
-	var pause_button = session.pause_layer.get_node("PauseButton")
-	check(pause_button is ActionButton and pause_button.size == Vector2(64,64),"Pause uses matching icon button")
-	pause_button.pressed.emit()
+	check(session.pause_layer.get_node("PauseButton").visible, "Gameplay shows the pause button")
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	root.push_input(escape)
 	check(paused and session.pause_panel.visible,"Menu pauses world")
 	session.return_to_menu()
 	await scene_changed
 	await process_frame
 	check(not paused and current_scene.continue_button.disabled == false,"Return to menu enables Continue")
+	check(current_scene.column.get_child_count() == 5, "A saved visit adds no text to the menu")
 	current_scene._start()
 	check(current_scene.replace_dialog.visible,"New game asks before replacing save")
 	current_scene.replace_dialog.hide()

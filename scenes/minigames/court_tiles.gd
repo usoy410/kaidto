@@ -1,5 +1,11 @@
 extends RefCounted
 
+static func visible_ground(court: Node2D, viewport_size: Vector2) -> Rect2:
+	var tile := Vector2(128, 64)
+	var origin := ((-court.position / court.scale) / tile).floor() * tile
+	var end := (((viewport_size - court.position) / court.scale) / tile).ceil() * tile
+	return Rect2(origin, end - origin)
+
 static func draw(canvas: CanvasItem, texture: Texture2D, bounds: Rect2, tile_size: Vector2, tint: Color) -> void:
 	# Stagger neighboring diamonds by half their height.
 	var texture_scale := texture.get_size() / tile_size

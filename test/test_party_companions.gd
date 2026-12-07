@@ -26,24 +26,23 @@ func run() -> void:
 	var second := kids[1] as Playmate
 	var lino: BarrioResident
 	for resident in world.get_node("BarrioLife").residents:
-		if resident.agawan_playmate: lino = resident
+		if resident.party_playmate: lino = resident
 	check(is_instance_valid(lino), "Lino is available to join the party.")
 	if lino == null:
 		quit(1)
 		return
-	var agawan := world.get_node("AgawanRecruitment")
 	var tumbang := world.get_node("TumbangRecruitment")
-	var companions := world.get_node("PartyCompanions")
+	var companions := world.get_node("PartyCompanions") as PartyCompanions
 	var group: Array[Node2D] = [first, second, lino]
 	player.global_position = Vector2(130, -490)
 	player.facing_direction = Direction8.FacingDirection.EAST
 	first.global_position = Vector2(78, -470)
 	second.global_position = Vector2(73, -525)
 	lino.global_position = Vector2(44, -478)
-	agawan.invite(first)
-	agawan.invite(lino)
-	tumbang.invite(first)
-	tumbang.invite(second)
+	check(companions.invite(first), "A friend can join the shared party.")
+	check(companions.invite(lino), "Lino can join the shared party.")
+	check(not companions.invite(first), "A duplicate invitation never adds another slot.")
+	check(companions.invite(second), "A second playmate can join the shared party.")
 
 	# Walk along the open south edge of the north court.
 	for i in 150:
@@ -51,7 +50,7 @@ func run() -> void:
 		await physics_frame
 	for i in 115:
 		await physics_frame
-	check(companions._following.size() == 3, "Overlapping game rosters yield one companion per friend.")
+	check(companions._following.size() == 3, "The shared party has one companion per friend.")
 	for member in group:
 		check(companions.is_following(member), "Invited friend follows the player: " + str(member.name))
 		check(member.global_position.distance_to(player.global_position) < 105.0, "Invited friend catches up: " + str(member.name))
@@ -86,7 +85,12 @@ func run() -> void:
 	for i in 25:
 		await physics_frame
 	check(second.global_position == before, "The barrio party pauses while a match is open.")
-	if is_instance_valid(tumbang.court_screen): tumbang.court_screen._leave()
+	if is_instance_valid(tumbang.court_screen):
+		tumbang.court_screen.game.finished.emit()
+		tumbang.court_screen._leave()
+	check(companions.members().is_empty() and companions._following.is_empty(), "Ending the game immediately clears the party and its followers.")
+	check(not first.is_invited and not first.wander_controller.party_following and not second.wander_controller.party_following, "The children stop following through both movement systems.")
+	check(lino._party_speed == 0.0, "Lino resumes his resident movement.")
 	world.free()
 	await process_frame
 	print("PARTY COMPANIONS: %d failures" % failures)

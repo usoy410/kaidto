@@ -77,7 +77,7 @@ func _run() -> void:
 		coord.seeker_ai.reset()
 		var spotted := coord.seeker_ai.check_sight_and_sound(taya, [player], [], [])
 		_check(spotted == null and taya.target_position.is_equal_approx(origin), "Seeker investigates sound origin without tracking unseen runner")
-		_check(taya.interactor.dialogue_badge.text == "May narinig ako!", "Seeker announces heard noise")
+		_check(taya.interactor.dialogue_badge.text == "%s:\nMay narinig ako!" % taya.playmate_name, "Seeker announces heard noise")
 		taya.global_position = Vector2(500, 500)
 		coord.seeker_ai.reset()
 		taya.stop_movement()

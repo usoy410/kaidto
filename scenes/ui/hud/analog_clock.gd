@@ -39,8 +39,8 @@ var _glow_tween: Tween
 var _last_tap_time_msec: int = 0
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	mouse_filter = Control.MOUSE_FILTER_STOP if click_enabled else Control.MOUSE_FILTER_IGNORE
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if click_enabled else Control.CURSOR_ARROW
 	for child in find_children("*", "Control"):
 		if child is Control and child != self:
 			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE

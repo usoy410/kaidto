@@ -128,6 +128,10 @@ func try_invite_peer() -> bool:
 	_shout_dialogue("Yayain ko si %s!" % [fname]); playmate.move_to(_get_pos(_peer_target) + Vector2(28.0, 0.0), false)
 	return true
 
+func cancel_peer_invitation() -> void:
+	_is_inviting_peer = false
+	_peer_target = null
+
 func _process_peer_invitation() -> void:
 	if _peer_target == null or _peer_target.get("is_invited"): _is_inviting_peer = false; return
 	if _get_pos(playmate).distance_to(_get_pos(_peer_target)) <= 55.0:
