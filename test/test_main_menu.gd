@@ -61,9 +61,20 @@ func run():
 	var player: Player = world.get_node("Player")
 	player.set_physics_process(false)
 	player.position = Vector2(160,180)
+	var party := world.get_node("PartyCompanions") as PartyCompanions
+	var recruit := world.get_node("Playmates").get_child(0) as Playmate
+	var lino: BarrioResident
+	for resident in world.get_node("BarrioLife").residents:
+		if resident.party_playmate: lino = resident
+	check(party.invite(recruit) and party.invite(lino), "A playmate and Lino join the party")
 	check(session.save_now() == OK,"World save succeeds")
 	var data := WorldCheckpoint.read(SAVE)
 	check(data.day == 3 and is_equal_approx(data.hour,18.0),"Clock persists")
+	var party_paths := data.get("party", []) as Array
+	check(party_paths.size() == 2, "Checkpoint stores both invited friends")
+	var legacy_data := data.duplicate()
+	legacy_data.erase("party")
+	check(WorldCheckpoint.valid(legacy_data), "Checkpoints written before party persistence remain valid")
 	check(not WorldCheckpoint.valid({"version":999}),"Invalid save rejected")
 	check(WorldCheckpoint.write(SAVE,{"version":999}) == ERR_INVALID_DATA,"Invalid save cannot overwrite good checkpoint")
 	check(WorldCheckpoint.read(SAVE).day == 3,"Previous checkpoint survives failed save")
@@ -97,6 +108,11 @@ func run():
 	session.enter_world(true)
 	await wait_launch()
 	world = session.world
+	party = world.get_node("PartyCompanions") as PartyCompanions
+	var restored_paths: Array[String] = []
+	for member in party.members():
+		restored_paths.append(str(world.get_path_to(member)))
+	check(restored_paths == party_paths, "Continue restores both friends in party order")
 	coord = world.get_node("TaguanMatchCoordinator")
 	coord.set_physics_process(false)
 	check(coord.phase == coord.MatchPhase.COUNTING,"Continue restarts unfinished round at counting")

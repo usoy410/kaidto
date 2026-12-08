@@ -3,7 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 art_source=assets/raw/crayon
-player_output=assets/sprites/characters/player/crayon
+preview_output=build/legacy-crayon
+mkdir -p "$preview_output"
+touch "$preview_output/.gdignore"
+player_output="$preview_output/characters/player"
 export_tmp=$(mktemp -d)
 trap 'rm -rf "$export_tmp"' EXIT
 
@@ -39,9 +42,9 @@ for direction in down up left right; do
     done
 done
 
-terrain_output=assets/sprites/environment/crayon/terrain
-props_output=assets/sprites/environment/crayon/props
-house_output=assets/sprites/objects/buildings/crayon
+terrain_output="$preview_output/environment/terrain"
+props_output="$preview_output/environment/props"
+house_output="$preview_output/buildings"
 mkdir -p "$terrain_output" "$props_output" "$house_output"
 for terrain in grass dirt; do
     terrain_source="$art_source/environment/terrain/${terrain}_v001.png"
@@ -69,7 +72,7 @@ for house in timber bungalow amakan; do
 done
 
 # GitHub-readable contact sheets and a looping preview at 7 frames per second.
-review_output=docs/art/crayon
+review_output="$preview_output/previews"
 mkdir -p "$review_output"
 magick montage "$player_output"/idle/*.png "$player_output"/crouch/*.png \
     -background '#f4ead6' -geometry 128x128+8+8 -tile 4x2 "$review_output/character_poses.png"

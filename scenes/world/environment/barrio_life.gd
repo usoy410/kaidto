@@ -18,6 +18,7 @@ func _build() -> void:
 
 	var lino := _add_resident("lino", "Lino", Vector2(205, -480), PackedVector2Array([Vector2(192, -495), Vector2(251, -475), Vector2(282, -505)]))
 	if lino != null:
+		lino.name = "Lino" # Checkpoints use the recruitable resident’s scene path.
 		lino.party_playmate = true
 		lino.sprite.offset.y = -52.0
 

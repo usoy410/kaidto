@@ -225,8 +225,9 @@ func run() -> void:
 		barrio_player.global_position = kid.global_position
 		barrio_player.interact()
 		choose(menu, "Invite to Play")
-		check(not paused and menu.overlay == null and party.has_member(kid), "Inviting a friend closes the interaction without opening the picker.")
+		check(paused and is_instance_valid(menu.overlay) and party.has_member(kid), "Inviting a friend opens the updated Play menu.")
 		check(recruiter.is_ready() == (i >= 1), "Tumbang Preso unlocks with three players and stays ready as the party grows.")
+		choose(menu, "Keep inviting" if i < recruits.size() - 1 else "Close")
 		if i == 1:
 			key = InputEventKey.new()
 			key.physical_keycode = KEY_G

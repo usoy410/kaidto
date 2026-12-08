@@ -13,7 +13,6 @@ extends SceneTree
 const CoordinatorScript = preload("res://scenes/minigames/taguan/taguan_match_coordinator.gd")
 const PlaymateScript = preload("res://scenes/characters/npc/playmate.gd")
 const LogicScript = preload("res://scenes/minigames/taguan/maiba_taya_logic.gd")
-const HUDScript = preload("res://scenes/minigames/taguan/maiba_taya_hud.gd")
 
 
 func _init() -> void:

@@ -96,6 +96,7 @@ func _init() -> void:
 	assert(auto_occ.occluder != null, "GroundOccluder2D should auto-generate OccluderPolygon2D")
 	assert(auto_occ.occluder.polygon.size() == 4, "Rectangle occluder should have 4 vertices")
 	assert(auto_occ.occluder.cull_mode == OccluderPolygon2D.CULL_DISABLED, "Auto occluder cull_mode should be CULL_DISABLED")
+	test_body.free()
 	print("[PASS] GroundOccluder2D auto-generation verified for procedural/new assets")
 
 	# 7. Verify HidingBush Occluder Placement

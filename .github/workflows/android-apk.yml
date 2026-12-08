@@ -23,6 +23,15 @@ on:
       - 'scenes/world/environment/barrio_light*.gd'
       - 'test/test_handheld_flashlight.gd'
       - 'test/test_flashlight_persistence.gd'
+      - 'scenes/minigames/taguan/**'
+      - 'scenes/objects/taguan/**'
+      - 'scenes/objects/trees/**'
+      - 'scenes/ui/hud/**'
+      - 'scenes/session/world_checkpoint.gd'
+      - 'test/test_crayon_trees.gd'
+      - 'test/test_notification_popup.gd'
+      - 'test/test_taguan_nocturnal_base.gd'
+      - 'test/test_taya_player_vision.gd'
 
 permissions:
   contents: read
@@ -63,9 +72,11 @@ jobs:
       - name: Import and check gameplay
         run: bash tools/ci/check-project.sh
       - name: Verify sustained rendered flashlight pixels
+        shell: bash
         run: |
           timeout 180 xvfb-run -a godot --path . --display-driver x11 --audio-driver Dummy --rendering-method gl_compatibility --resolution 1080x720 --windowed --script tools/diagnostics/check_flashlight_render.gd 2>&1 | tee build/logs/flashlight-render.log
       - name: Verify native mobile presentation and capture presets
+        shell: bash
         run: |
           timeout 90 xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --display-driver x11 --audio-driver Dummy --resolution 1440x960 --windowed --fixed-fps 60 --script test/test_mobile_presentation.gd 2>&1 | tee build/logs/mobile-presentation-native.log
           timeout 90 xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --display-driver x11 --audio-driver Dummy --resolution 1920x1200 --windowed --script tools/art/preview_mobile_graphics.gd 2>&1 | tee build/logs/mobile-presets.log

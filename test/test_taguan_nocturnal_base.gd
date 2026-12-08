@@ -155,6 +155,19 @@ func run() -> void:
 	assert(spot1.is_game_active == true, "Spot 1 is_game_active should be true")
 	print("[PASS] Test 7: Active base tree interaction launches Taguan match")
 
+	coordinator._begin_seeking_phase()
+	spot2.interact(player)
+	if coordinator.active_base != spot1 or not spot1.is_active_base or spot2.is_active_base:
+		push_error("A second tree must not replace the active Taguan base during seeking")
+		quit(1)
+		return
+	var saved_before := coordinator.saved_hiders.size()
+	spot1.interact(player)
+	if coordinator.saved_hiders.size() != saved_before + 1:
+		push_error("The active tree must still save hiders during seeking")
+		quit(1)
+		return
+
 	map.queue_free()
 	print("\n=========================================================")
 	print("ALL TAGUAN NOCTURNAL BASE TESTS PASSED SUCCESSFULLY!")

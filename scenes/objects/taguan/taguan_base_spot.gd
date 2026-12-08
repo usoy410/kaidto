@@ -120,6 +120,11 @@ func _on_player_interacted() -> void:
 
 ## Primary interaction hook for choosing or tagging a base.
 func interact(actor: Node2D) -> void:
+	var coordinator := NodeUtils.find_taguan_coordinator(self) as TaguanMatchCoordinator
+	if coordinator != null and coordinator.phase != TaguanMatchCoordinator.MatchPhase.IDLE:
+		if coordinator.active_base == self:
+			base_tagged.emit(actor)
+		return
 	if not is_night_time() and not is_game_active:
 		# Taguan is strictly nocturnal in Philippine culture ("maliwanag ang buwan")
 		_notify_hud("Sa gabi pa ang Taguan!", "Maliwanag pa ang araw. Hintayin ang 6:00 PM.")
