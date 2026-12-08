@@ -11,6 +11,7 @@ const REACH := 72.0
 @onready var party: PartyCompanions = world.get_node("PartyCompanions")
 
 var actor: Node2D
+var pending_greeting: Node2D
 var overlay: CanvasLayer
 var backdrop: ColorRect
 var content: VBoxContainer
@@ -135,10 +136,9 @@ func _invite() -> void:
 		_page("Party is full", "Up to %d players can play together." % PartyCompanions.MAX_PLAYERS)
 		_choice("Close", _close)
 		return
-	var recruit := actor
-	_close()
-	if recruit is Playmate: recruit.interactor.show_dialogue("Sali ako!")
-	else: recruit.speak("Sali ako!")
+	pending_greeting = actor
+	actor = null
+	_show_games()
 
 func _start_taguan() -> void:
 	if taguan.start_from_party(player):
@@ -158,7 +158,12 @@ func _close(resume_barrio := true) -> void:
 	overlay.queue_free()
 	overlay = null
 	actor = null
-	if resume_barrio: get_tree().paused = false
+	if resume_barrio:
+		get_tree().paused = false
+		if is_instance_valid(pending_greeting):
+			if pending_greeting is Playmate: pending_greeting.interactor.show_dialogue("Sali ako!")
+			else: pending_greeting.speak("Sali ako!")
+	pending_greeting = null
 
 func _input(event: InputEvent) -> void:
 	if is_instance_valid(overlay) and event.is_action_pressed("ui_cancel"):
@@ -171,4 +176,5 @@ func _input(event: InputEvent) -> void:
 			get_window().set_input_as_handled()
 
 func _exit_tree() -> void:
+	pending_greeting = null
 	_close()

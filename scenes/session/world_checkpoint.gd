@@ -11,6 +11,12 @@ static func capture(world: Node) -> Dictionary:
 	var coord: TaguanMatchCoordinator = world.get_node("TaguanMatchCoordinator")
 	var data := {"version":VERSION,"day":clock.current_day,"hour":clock.current_hour,
 		"position":player.position,"flashlight":player.is_flashlight_on(),"match":{}}
+	var party := world.get_node_or_null("PartyCompanions") as PartyCompanions
+	if party != null:
+		var paths: Array[String] = []
+		for member in party.members():
+			paths.append(str(world.get_path_to(member)))
+		data.party = paths
 	for field in MINIGAME_POINTS:
 		var recruitment := world.get_node_or_null(MINIGAME_POINTS[field][0])
 		if recruitment != null: data[field] = recruitment.totals.duplicate()
@@ -32,6 +38,10 @@ static func valid(data: Dictionary) -> bool:
 		if not gmrc is Dictionary: return false
 		for key in MINIGAME_POINTS[field][1]:
 			if not gmrc.get(key) is int or gmrc[key] < 0: return false
+	var party_paths = data.get("party", [])
+	if not party_paths is Array or party_paths.size() >= PartyCompanions.MAX_PLAYERS: return false
+	for path in party_paths:
+		if not path is String or path.is_empty(): return false
 	var state: Dictionary = data.match
 	if state.is_empty(): return true
 	if not (state.get("participants") is Array and state.participants.size() >= 3 and state.participants.size() <= 5 and state.get("results") is Array and state.results.size() <= 5): return false
@@ -74,6 +84,12 @@ static func restore(world: Node, data: Dictionary) -> bool:
 		if recruitment != null and data.has(field):
 			for key in MINIGAME_POINTS[field][1]:
 				recruitment.totals[key] = data[field][key]
+	var party := world.get_node_or_null("PartyCompanions") as PartyCompanions
+	if party != null:
+		for path in data.get("party", []):
+			var member := world.get_node_or_null(NodePath(path)) as Node2D
+			if member != null and world.is_ancestor_of(member):
+				party.invite(member)
 	var match_data: Dictionary = data.match
 	if match_data.is_empty(): return true
 	var coord: TaguanMatchCoordinator = world.get_node("TaguanMatchCoordinator")

@@ -13,7 +13,6 @@ const PlaymateScript = preload("res://scenes/characters/npc/playmate.gd")
 const BaseSpotScript = preload("res://scenes/objects/taguan/taguan_base_spot.gd")
 const TaguanHUDScript = preload("res://scenes/minigames/taguan/taguan_hud.gd")
 const MaibaTayaLogicScript = preload("res://scenes/minigames/taguan/maiba_taya_logic.gd")
-const MaibaTayaHUDScript = preload("res://scenes/minigames/taguan/maiba_taya_hud.gd")
 
 const TaguanChantDirector = preload("res://scenes/minigames/taguan/components/taguan_chant_director.gd")
 const TaguanRosterManager = preload("res://scenes/minigames/taguan/components/taguan_roster_manager.gd")
@@ -109,7 +108,7 @@ var _maiba_pending_participants: Array[Node2D] = []
 var _selection_version: int = 0
 
 @onready var hud: Control = get_node_or_null("CanvasLayer/TaguanHUD") if has_node("CanvasLayer/TaguanHUD") else get_node_or_null("TaguanHUD")
-@onready var maiba_hud: Control = get_node_or_null("CanvasLayer/MaibaTayaCircleScene") if has_node("CanvasLayer/MaibaTayaCircleScene") else (get_node_or_null("CanvasLayer/MaibaTayaHUD") if has_node("CanvasLayer/MaibaTayaHUD") else get_node_or_null("MaibaTayaHUD"))
+@onready var maiba_hud: Control = get_node_or_null("CanvasLayer/MaibaTayaCircleScene")
 var _day_night_cycle: DayNightCycle = null
 
 
@@ -885,9 +884,7 @@ func _ensure_hud() -> void:
 	if hud == null and has_node("CanvasLayer/TaguanHUD"): hud = get_node_or_null("CanvasLayer/TaguanHUD")
 	if hud == null: hud = get_node_or_null("TaguanHUD")
 	if maiba_hud == null and has_node("CanvasLayer/MaibaTayaCircleScene"): maiba_hud = get_node_or_null("CanvasLayer/MaibaTayaCircleScene")
-	if maiba_hud == null and has_node("CanvasLayer/MaibaTayaHUD"): maiba_hud = get_node_or_null("CanvasLayer/MaibaTayaHUD")
 	if maiba_hud == null: maiba_hud = get_node_or_null("MaibaTayaCircleScene")
-	if maiba_hud == null: maiba_hud = get_node_or_null("MaibaTayaHUD")
 
 
 func _get_day_night_cycle() -> DayNightCycle:

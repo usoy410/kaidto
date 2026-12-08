@@ -72,6 +72,11 @@ func run() -> void:
 	player.interact()
 	var menu := world.get_node("PlaymateMenu")
 	check(menu.actor == newcomer, "A nearby recruit takes priority over companions.")
+	if menu.actor == newcomer:
+		menu._invite()
+		check(companions.has_member(newcomer) and is_instance_valid(menu.overlay) and paused, "Inviting a new friend keeps the Play menu open.")
+		if is_instance_valid(menu.overlay):
+			check(menu.content.get_child(0).text == "Play" and menu.content.get_child(1).text.contains("5/6"), "The Play menu shows the updated party count.")
 	menu._close()
 
 	first.is_invited = true

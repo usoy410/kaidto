@@ -37,6 +37,7 @@ func _run() -> void:
 	npc.position = Vector2(160, 0)
 	_check(not npc.visible and not npc.get_node("Nametag").is_visible_in_tree(), "Counting hides hider and nametag")
 	_check(npc.has_target, "Masked hiders retain their AI destination")
+	npc.stop_movement() # Hold a standing pose for the beam-range checks.
 	coord._begin_seeking_phase()
 	_check(not npc.visible, "No flashlight means no distant hider")
 	player.set_flashlight_on(true)
@@ -48,6 +49,10 @@ func _run() -> void:
 	_check(is_equal_approx(npc.modulate.a, 1.0), "Beam reveal finishes smoothly")
 	_check(coord.seeker_ai.check_player_seeker_sight(player, [npc], [], []) == npc, "Visible hider is detectable")
 	_check(FootstepSpawner.can_player_see_target(player, npc), "Sound cues agree with beam visibility")
+	npc.taguan_state = Playmate.TaguanState.HIDDEN
+	coord._update_hider_visibility()
+	_check(not npc.visible, "Crouching keeps the hider outside the shortened beam range")
+	npc.taguan_state = Playmate.TaguanState.HIDING
 	print("[PASS] Counting concealment, smooth beam reveal, and spotting agree")
 	player.facing_direction = Direction8.FacingDirection.WEST
 	player._update_flashlight_transform(0.0, true)

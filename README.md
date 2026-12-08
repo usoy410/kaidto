@@ -1,9 +1,8 @@
 # Kaidto
 
-View the [crayon asset gallery](docs/art/crayon/README.md) for Kaidto's four-facing
-idle, walk and crouch artwork, an animated preview, and environment samples.
-Free diagonal movement remains supported. Open
-`scenes/art_preview/crayon_preview.tscn` and press F6 for the art preview.
+Open the [art preview scene](scenes/art_preview/crayon_preview.tscn) in Godot and
+press F6 to see Kaidto's four-facing idle, walk and crouch artwork and environment
+samples. Free diagonal movement remains supported.
 The main barrio now uses a compact 256×128-tile crayon ground layout with
 ground-based depth sorting for characters, houses and props.
 
@@ -94,7 +93,7 @@ res://
 │   │       │   └── taguan_seeker_ai.gd         # Seeker patrol sweeps, stealth spotting & sneaking
 │   │       ├── maiba_taya_logic.gd       # Pure Filipino palm-reveal elimination game logic
 │   │       ├── maiba_taya_circle_scene.gd # Radial hand arrangement & flip animation scene
-│   │       ├── maiba_taya_hud.gd         # Traditional palm selection UI
+│   │       ├── maiba_taya_circle_scene.gd # Traditional palm selection UI
 │   │       ├── taguan_hud.gd             # Timer and chant display HUD
 │   │       ├── taguan_match_coordinator.gd # Match coordinator & game state orchestrator
 │   │       └── taguan_match_coordinator.tscn
@@ -731,5 +730,3 @@ Between rounds, review the results and next seeker before continuing. After the
 last round, review the match history and totals, then replay or return to the
 barrio. Replay starts a fresh Maiba Taya selection. Returning home or being
 escorted home by the Tanod cancels the match cleanly.
-
-[Setup and results previews](docs/art/crayon/README.md#taguan-match-flow)

@@ -4,13 +4,10 @@ The title and buttons sit in a centered column on a plain warm background.
 Landscape and portrait layouts keep the same full-size touch targets. Short
 windows show the title and controls with less spacing.
 
-![Landscape menu](art/crayon/main_menu_landscape.png)
-![Settings](art/crayon/main_menu_settings.png)
-
 - **Start Game** opens a fresh barrio visit. If a valid save exists, confirmation
   is required before replacing it. Settings are retained.
 - **Continue** is disabled until a valid checkpoint exists. It restores the day,
-  time, safe player position and completed Taguan round history. An unfinished
+  time, safe player position, recruited party, and completed Taguan round history. An unfinished
   round restarts at its counting checkpoint, preserving prior rounds. A completed
   round restores its result screen and first-caught next seeker. It is a checkpoint
   system, not a frame-exact snapshot of moving NPCs or an ongoing chase.

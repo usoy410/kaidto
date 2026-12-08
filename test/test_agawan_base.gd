@@ -155,9 +155,13 @@ func run() -> void:
 		player.global_position = actor.global_position
 		player.interact()
 		choose(menu, "Invite to Play")
-		check(not paused and menu.overlay == null and shared_party.has_member(actor), "Inviting a child resumes the barrio without opening the game picker.")
+		check(paused and is_instance_valid(menu.overlay) and shared_party.has_member(actor), "Inviting a child opens the updated Play menu.")
 		if shared_party.members().size() < 5:
 			check(not recruiter.is_ready(), "Agawan Base stays locked below six players.")
+			choose(menu, "Keep inviting")
+		else:
+			choose(menu, "Close")
+		check(not paused and menu.overlay == null, "Closing Play resumes the barrio.")
 	check(shared_party.members().size() == 5, "The party includes all five kids, including Lino.")
 	var play_button := world.get_node("DayNightHUD/PlayButton") as Button
 	check(play_button.visible, "The play button is available after recruiting.")

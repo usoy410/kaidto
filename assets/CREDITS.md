@@ -13,9 +13,11 @@ The original font file is distributed without modification.
 Kaidto's crayon character and environment samples were generated with OpenAI
 image generation, using the project owner's supplied visual guide and approved
 front idle pose as references. The owner explicitly authorized AI-assisted art.
-Sources are preserved under `assets/raw/crayon/`; mechanical exports and review
-images are reproducible with `bash tools/art/export_crayon.sh` (ImageMagick 7).
-See the [asset gallery](../docs/art/crayon/README.md) for scope and dimensions.
+Sources are preserved under `assets/raw/crayon/`. Run
+`bash tools/art/export_crayon.sh` with ImageMagick 7 to generate the legacy
+exports and contact sheets in `build/legacy-crayon/`. Open the
+[art preview scene](../scenes/art_preview/crayon_preview.tscn) to see the current
+in-game artwork.
 This credit applies only to the new crayon directories, not the legacy artwork.
 
 Lino’s four-direction sprite sheet adapts Carlo’s walk frames with a green
